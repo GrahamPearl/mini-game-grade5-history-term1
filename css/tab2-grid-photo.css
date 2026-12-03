@@ -1,0 +1,48 @@
+.photo-circle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #fffbeb;
+  border: 3px solid var(--accent);
+  border-radius: 999px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.photo-circle.matched {
+  background: #dcfce7;
+  border-color: #15803d;
+}
+
+.photo-choices-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.photo-choice-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+}
+
+.choice-thumb svg {
+  width: 76px;
+  height: 52px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: block;
+}

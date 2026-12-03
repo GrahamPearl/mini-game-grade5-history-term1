@@ -1,0 +1,33 @@
+.river-selector-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.river-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+@media (max-width: 560px) {
+  .river-slots { grid-template-columns: repeat(2, 1fr); }
+}
+
+.river-slot {
+  border: 2px dashed var(--primary);
+  background: #f0f9f7;
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.river-slot.filled {
+  border-style: solid;
+  background: #d1fae5;
+  border-color: #15803d;
+}

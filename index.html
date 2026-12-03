@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Port Natal &amp; KZN Chronicles (1824–1920s)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:,">
+</head>
+<body data-show-labels="true">
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title font-archival">Port Natal &amp; KZN Chronicles</h1>
+      <p class="brand-sub">Social Sciences CAPS • 30×42 Regional Hex Map (~5 km/hex) • Sloping KZN Topography &amp; Water Catchments</p>
+    </div>
+    <div class="topbar-controls">
+      <button id="themeToggleBtn" type="button" class="btn-secondary">Theme: Sepia</button>
+      <button id="labelsToggleBtn" type="button" class="btn-secondary">Labels: ON</button>
+      <button id="readAloudBtn" type="button" class="btn-secondary">🔊 Read Aloud</button>
+      <button id="exportLanBtn" type="button" class="btn-gold">📡 Teacher LAN Report</button>
+    </div>
+  </header>
+
+  <section class="hud-strip" aria-label="Resource and Status HUD">
+    <div class="stat-pills">
+      <div class="stat-pill">💰 Funds: <strong id="hudFunds">150</strong></div>
+      <div class="stat-pill">🌾 Crops: <strong id="hudCrops">40</strong></div>
+      <div class="stat-pill">💧 Catchment Water: <strong id="hudWater">35</strong></div>
+      <div class="stat-pill">👥 Town Pop: <strong id="hudPop">150</strong></div>
+      <div class="stat-pill">❤️ Social Well-being: <strong id="hudWellbeing">75%</strong></div>
+      <div class="stat-pill">🌦️ Season: <strong id="hudSeason">Mid-Summer</strong></div>
+    </div>
+    <div style="font-size:0.82rem;">
+      Selected Hex: <strong id="hudSelectedHex">Durban (Port Natal)</strong>
+    </div>
+  </section>
+
+  <section class="timeline-bar" aria-label="1824 to 1920s Timeline Scrubber">
+    <div>
+      <span style="font-size:0.75rem;" class="text-muted-theme">Historical Date</span><br />
+      <strong id="timelineDateDisplay" style="font-size:1.05rem;">January 1824</strong>
+    </div>
+    <div class="timeline-track">
+      <input id="timelineSlider" class="time-slider" type="range" min="0" max="1200" step="1" value="0" aria-label="Historical Timeline Slider" />
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;" class="text-muted-theme">
+        <span>1824 (Port Natal)</span>
+        <span>1838 (PMB)</span>
+        <span>1860 (Sugar &amp; Indian Settlers)</span>
+        <span>1879 (Anglo-Zulu War)</span>
+        <span>1898 (Lourenço Marques)</span>
+        <span>1920s</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.45rem;">
+      <button id="nextMonthBtn" type="button" class="btn-secondary">+1 Month</button>
+      <button id="nextYearBtn" type="button" class="btn-primary">+1 Year</button>
+    </div>
+  </section>
+
+  <main class="main-grid">
+    <section class="panel-card map-wrapper" aria-label="Interactive 30x42 Regional Hex Map">
+      <div class="compass-overlay" aria-label="8-Point Compass Navigation">
+        <button type="button" data-dir="NW" title="North-West">NW</button>
+        <button type="button" data-dir="N" title="North">N</button>
+        <button type="button" data-dir="NE" title="North-East">NE</button>
+        <button type="button" data-dir="W" title="West">W</button>
+        <button type="button" data-dir="CENTER" title="Center on Durban">🧭</button>
+        <button type="button" data-dir="E" title="East">E</button>
+        <button type="button" data-dir="SW" title="South-West">SW</button>
+        <button type="button" data-dir="S" title="South">S</button>
+        <button type="button" data-dir="SE" title="South-East">SE</button>
+      </div>
+
+      <div class="zoom-overlay" aria-label="Map Zoom Controls">
+        <button type="button" id="zoomInBtn" title="Zoom In (+)">+</button>
+        <button type="button" id="zoomOutBtn" title="Zoom Out (-)">−</button>
+        <button type="button" id="zoomFocusHexBtn" title="Zoom to Selected Hex">🎯</button>
+        <button type="button" id="zoomResetBtn" title="Reset Full 30x42 View">↺</button>
+      </div>
+
+      <svg id="hexMapSvg" class="hex-svg" viewBox="0 0 1850 1620" role="img" aria-label="30 by 42 regional hex map with sloping KZN elevation"></svg>
+
+      <div class="legend-row" aria-label="Terrain Colour & Elevation Key">
+        <strong>Terrain Colour &amp; Elevation Key (~5 km/hex):</strong>
+        <span><i class="legend-swatch" style="background:#3b73a8;"></i>Deep Indian Ocean (0 m)</span>
+        <span><i class="legend-swatch" style="background:#5b9bd5;"></i>Shallow Coastal Waters (0 m)</span>
+        <span><i class="legend-swatch" style="background:#7db863;"></i>Lower Coastal Plain (20–120 m)</span>
+        <span><i class="legend-swatch" style="background:#9cc267;"></i>Upper Coastal Terrace (120–320 m)</span>
+        <span><i class="legend-swatch" style="background:#c4ab68;"></i>Lower Escarpment / Valley of 1000 Hills (320–650 m)</span>
+        <span><i class="legend-swatch" style="background:#b69462;"></i>Upper Escarpment / Midlands (650–1,050 m)</span>
+        <span><i class="legend-swatch" style="background:#9c886b;"></i>Highland Foothills (1,050–1,450 m)</span>
+        <span><i class="legend-swatch" style="background:#85745c;"></i>Highland Plateau / Drakensberg (1,450–1,900+ m)</span>
+        <span><i class="legend-swatch" style="background:#cbbda6;"></i>Unexplored (~5 km)</span>
+        <span><i class="legend-swatch" style="background:#2b8cbe;"></i>River Valley</span>
+        <span>💧 Dam / Catchment</span>
+        <span>🏛️ Town</span>
+        <span><i class="legend-swatch" style="background:#7c2d12;border-radius:999px;"></i>🛡️ Visible Zulu Group (Click Sprite)</span>
+      </div>
+    </section>
+
+    <aside class="panel-card" style="padding:0.9rem;">
+      <div id="activityCardContainer" class="activity-card-box"></div>
+
+      <div class="sub-tabs" role="tablist">
+        <button type="button" class="sub-tab-btn active" data-subtab="terrain">Terrain &amp; Dams</button>
+        <button type="button" class="sub-tab-btn" data-subtab="crops">Seasonal Crops &amp; Labour</button>
+        <button type="button" class="sub-tab-btn" data-subtab="corridors">Towns &amp; Corridors</button>
+        <button type="button" class="sub-tab-btn" data-subtab="learner">Learner Profile</button>
+      </div>
+
+      <div id="subpanel-terrain" class="sub-panel active">
+        <div class="panel-sub" style="padding:0.65rem;margin-bottom:0.6rem;font-size:0.82rem;" id="hexInspectorText"></div>
+        <div class="action-grid">
+          <button id="scoutHexBtn" type="button" class="btn-secondary">🔭 Scout Selected Hex (Cost: 10 Funds)</button>
+          <button id="foundTownBtn" type="button" class="btn-primary">🏛️ Found / Expand Town on Hex (Cost: 35 Funds)</button>
+          <button id="buildDamBtn" type="button" class="btn-secondary">💧 Build River Dam / Water Catchment (Cost: 25 Funds)</button>
+        </div>
+      </div>
+
+      <div id="subpanel-crops" class="sub-panel">
+        <div style="font-size:0.8rem;margin-bottom:0.35rem;"><strong>1. Choose Crop &amp; Check KZN Season:</strong></div>
+        <div id="cropSelectorGrid" class="crop-selector-grid"></div>
+        <div id="cropSeasonForecast" class="panel-sub" style="padding:0.5rem;font-size:0.78rem;margin-bottom:0.6rem;"></div>
+
+        <div style="font-size:0.8rem;margin-bottom:0.35rem;"><strong>2. Assign Fair Labour &amp; Co-op Group:</strong></div>
+        <div id="labourGroupList" class="action-grid" style="margin-bottom:0.6rem;"></div>
+
+        <button id="plantCropBtn" type="button" class="btn-primary" style="width:100%;">🌱 Plant Selected Crop on Hex</button>
+        <div id="activePlantingsList" style="margin-top:0.55rem;font-size:0.78rem;"></div>
+      </div>
+
+      <div id="subpanel-corridors" class="sub-panel">
+        <p style="font-size:0.8rem;margin-top:0;" class="text-muted-theme">
+          Connect Durban to Pietermaritzburg, the Rand (Johannesburg/Pretoria), Eastern Cape (East London), and Mozambique.
+        </p>
+        <div id="corridorList" class="corridor-list"></div>
+      </div>
+
+      <div id="subpanel-learner" class="sub-panel">
+        <div style="display:grid;gap:0.5rem;font-size:0.82rem;">
+          <label>Learner Full Name
+            <input id="learnerNameInput" class="themed-input" type="text" placeholder="e.g., Thabo Ndlovu" style="width:100%;margin-top:0.2rem;" />
+          </label>
+          <label>Class / Grade Section
+            <input id="learnerClassInput" class="themed-input" type="text" placeholder="e.g., Grade 6A" style="width:100%;margin-top:0.2rem;" />
+          </label>
+          <button id="saveLearnerBtn" type="button" class="btn-primary">Save Learner Profile</button>
+        </div>
+        <div id="masterySummaryBox" class="panel-sub" style="padding:0.65rem;margin-top:0.65rem;font-size:0.8rem;"></div>
+      </div>
+
+      <div id="actionFeedback" class="feedback-banner" role="status">
+        Select a hex (~5 km across) or advance the timeline to explore KZN's sloping terrain, seasonal crops, and historical trade routes.
+      </div>
+    </aside>
+  </main>
+
+  <div id="zuluSpriteModal" class="modal-backdrop" hidden>
+    <div class="panel-card modal-dialog" role="dialog" aria-modal="true" aria-labelledby="zuluModalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+        <div>
+          <span class="card-tag" id="zuluEraBadge">Historical Movement</span>
+          <h2 id="zuluModalTitle" style="margin:0.1rem 0 0;font-size:1.1rem;">Zulu Community Encounter</h2>
+        </div>
+        <button id="closeZuluModalBtn" type="button" class="btn-secondary">Close</button>
+      </div>
+      <p id="zuluModalContext" style="font-size:0.82rem;margin:0 0 0.7rem;" class="text-muted-theme"></p>
+
+      <div class="panel-sub" style="padding:0.65rem;margin-bottom:0.7rem;">
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.4rem;">Choose an Activity with This Group:</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.45rem;">
+          <button id="zuluTradeBtn" type="button" class="btn-primary">🏺 Trade Goods</button>
+          <button id="zuluEnvoyBtn" type="button" class="btn-secondary">🕊️ Request Safe Passage / Envoy</button>
+          <button id="zuluObserveBtn" type="button" class="btn-secondary">👀 Observe Homestead &amp; Economy</button>
+        </div>
+      </div>
+
+      <div id="zuluHistoryQuestionBox" class="panel-sub" style="padding:0.7rem;font-size:0.82rem;">
+        <div style="font-weight:700;margin-bottom:0.35rem;">📜 Historical Check-In (CAPS Mastery Points)</div>
+        <p id="zuluQuestionText" style="margin:0 0 0.5rem;"></p>
+        <div id="zuluQuestionOptions" style="display:flex;flex-direction:column;gap:0.38rem;"></div>
+        <div id="zuluModalStatus" style="margin-top:0.55rem;font-weight:600;color:var(--accent-secondary);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lanModal" class="modal-backdrop" hidden>
+    <div class="panel-card modal-dialog" role="dialog" aria-modal="true" aria-labelledby="lanModalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+        <h2 id="lanModalTitle" style="margin:0;font-size:1.05rem;">Teacher LAN Assessment Report (Offline JSON)</h2>
+        <button id="closeLanModalBtn" type="button" class="btn-secondary">Close</button>
+      </div>
+      <p style="font-size:0.82rem;margin-top:0;" class="text-muted-theme">
+        Saved offline in <code>localStorage</code> for classroom LAN collection without internet access.
+      </p>
+      <pre id="lanJsonPreview" class="json-box"></pre>
+      <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:flex-end;">
+        <button id="copyLanJsonBtn" type="button" class="btn-secondary">Copy JSON</button>
+        <button id="downloadLanJsonBtn" type="button" class="btn-primary">Download .json File</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/lan-mastery.js"></script>
+  <script src="./js/timeline-cards.js"></script>
+  <script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
