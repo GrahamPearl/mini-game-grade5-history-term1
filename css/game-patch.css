@@ -1,0 +1,9 @@
+/* Map interaction fixes */
+.hex-svg { touch-action: none; }
+.hex-label { pointer-events: none; }
+.hex-tile { cursor: pointer; }
+.compass-overlay button:focus-visible, .zoom-overlay button:focus-visible,
+.btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-gold:focus-visible,
+.crop-chip:focus-visible, .labour-option:focus-visible, .sub-tab-btn:focus-visible {
+  outline: 3px solid var(--accent-gold); outline-offset: 2px;
+}

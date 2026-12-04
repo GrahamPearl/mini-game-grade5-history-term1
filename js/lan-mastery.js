@@ -10,6 +10,8 @@ const LanMastery = (() => {
     completedTopics: []
   };
 
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
   function getProfile() {
     try {
       return JSON.parse(localStorage.getItem(PROFILE_KEY)) || { name: "", classSection: "" };
@@ -53,7 +55,7 @@ const LanMastery = (() => {
     if (!box) return;
     const p = getProfile();
     box.innerHTML = `
-      <strong>Learner:</strong> ${p.name || "Not entered"} (${p.classSection || "No class"})<br/>
+      <strong>Learner:</strong> ${esc(p.name) || "Not entered"} (${esc(p.classSection) || "No class"})<br/>
       <strong>CAPS Mastery Score:</strong> ${getTotalScore()} / 400 pts<br/>
       • Compass &amp; Sloping Terrain: ${mastery.compassAndTerrain}/100<br/>
       • Seasonal Crops &amp; Water Catchments: ${mastery.seasonalCropsAndCatchments}/100<br/>
@@ -112,7 +114,7 @@ const LanMastery = (() => {
     if (classInput) classInput.value = p.classSection || "";
     if (saveBtn) {
       saveBtn.addEventListener("click", () => {
-        saveProfile(nameInput?.value, classInput?.value);
+        saveProfile(nameInput ? nameInput.value : "", classInput ? classInput.value : "");
       });
     }
     renderSummary();

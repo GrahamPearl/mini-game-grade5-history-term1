@@ -1,4 +1,12 @@
+/**
+ * Hex map renderer — classic script (works when index.html is opened straight
+ * from disk; ES modules are blocked on file:// in Chrome/Edge).
+ * Draws only the hexes near the viewport, so panning stays fast on school PCs.
+ */
 const HexMapRenderer = (() => {
+  "use strict";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
   const ELEV_META = {
     0: { topColor: "#3b73a8", sideColor: "#264e75", height: 2 },
     1: { topColor: "#5b9bd5", sideColor: "#3b73a8", height: 3 },
@@ -9,336 +17,320 @@ const HexMapRenderer = (() => {
     6: { topColor: "#9c886b", sideColor: "#6e5f49", height: 25 },
     7: { topColor: "#85745c", sideColor: "#594c3b", height: 31 }
   };
+  const FOG_TOP = "#cbbda6", FOG_SIDE = "#9c8d77", FOG_HEIGHT = 8;
 
-  const HEX_R = 16;
-  const ORIGIN_X = 50;
-  const ORIGIN_Y = 45;
+  const HEX_R = 16, ORIGIN_X = 50, ORIGIN_Y = 45;
+  const COL_W = HEX_R * 1.72, ROW_H = HEX_R * 1.38, ODD_SHIFT = HEX_R * 0.86;
+  const DEFAULT_ASPECT = 0.68;
+  const VX = [], VY = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 180) * (60 * i - 30);
+    VX.push(HEX_R * Math.cos(a)); VY.push(HEX_R * Math.sin(a));
+  }
 
-  const FULL_W = 2420;
-  const FULL_H = 2940;
+  let cols = 84, rows = 120;
+  let svg = null;
+  const layers = {};
+  let view = { cx: 1750, cy: 1460, w: 900 };
+  let last = null;
+  let drawnBox = null, drawnLite = null;
+  let labelHexes = [];
+  let isPanning = false, dragMoved = false, downPos = { x: 0, y: 0 }, panStart = { x: 0, y: 0 };
 
-  let viewBox = { x: 1180, y: 1220, w: 920, h: 980 };
-  let isPanning = false;
-  let panStart = { x: 0, y: 0 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   function hexCenter(q, r) {
-    const x = ORIGIN_X + q * (HEX_R * 1.72) + (r % 2) * (HEX_R * 0.86);
-    const y = ORIGIN_Y + r * (HEX_R * 1.38);
-    return { x, y };
+    return { x: ORIGIN_X + q * COL_W + (r % 2) * ODD_SHIFT, y: ORIGIN_Y + r * ROW_H };
+  }
+  function bounds() {
+    return {
+      minX: ORIGIN_X - HEX_R - 30, maxX: ORIGIN_X + (cols - 1) * COL_W + ODD_SHIFT + HEX_R + 30,
+      minY: ORIGIN_Y - HEX_R - 50, maxY: ORIGIN_Y + (rows - 1) * ROW_H + HEX_R + 30
+    };
+  }
+  function poly(cx, cy) {
+    let s = "";
+    for (let i = 0; i < 6; i++) s += (i ? " " : "") + (cx + VX[i]).toFixed(1) + "," + (cy + VY[i]).toFixed(1);
+    return s;
+  }
+  // 10-point wall so each hex looks like a raised block
+  function wall(cx, cy, h) {
+    const idx = [4, 3, 2, 1, 0];
+    let top = "", bot = "";
+    idx.forEach((i) => { top += (cx + VX[i]).toFixed(1) + "," + (cy + VY[i]).toFixed(1) + " "; });
+    idx.slice().reverse().forEach((i) => { bot += (cx + VX[i]).toFixed(1) + "," + (cy + h + VY[i]).toFixed(1) + " "; });
+    return top + bot.trim();
+  }
+  function elevHeight(hex) {
+    return hex.explored ? (ELEV_META[hex.elev] || ELEV_META[2]).height : FOG_HEIGHT;
   }
 
-  function polyPoints(cx, cy, radius) {
-    const pts = [];
-    for (let i = 0; i < 6; i++) {
-      const angle = (Math.PI / 180) * (60 * i - 30);
-      pts.push(`${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`);
-    }
-    return pts.join(" ");
+  function aspect() {
+    if (!svg) return DEFAULT_ASPECT;
+    const w = svg.clientWidth, h = svg.clientHeight;
+    return (w > 20 && h > 20) ? h / w : DEFAULT_ASPECT;
+  }
+  function maxWidth() {
+    const b = bounds();
+    return Math.max(b.maxX - b.minX, (b.maxY - b.minY) / aspect()) * 1.04;
+  }
+  function currentBox() {
+    const h = view.w * aspect();
+    return { x: view.cx - view.w / 2, y: view.cy - h / 2, w: view.w, h };
+  }
+  function contains(outer, inner) {
+    return inner.x >= outer.x && inner.y >= outer.y &&
+      inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
   }
 
-  function applyViewBox(svg) {
+  function ensureLayers() {
+    if (!svg || layers.tiles) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    ["tiles", "routes", "selection", "sprites", "labels"].forEach((name) => {
+      const g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("id", "layer-" + name);
+      if (name === "labels" || name === "selection" || name === "routes") g.setAttribute("pointer-events", "none");
+      svg.appendChild(g);
+      layers[name] = g;
+    });
+  }
+
+  function applyView() {
     if (!svg) return;
-    svg.setAttribute("viewBox", `${viewBox.x.toFixed(1)} ${viewBox.y.toFixed(1)} ${viewBox.w.toFixed(1)} ${viewBox.h.toFixed(1)}`);
+    const b = bounds();
+    view.w = clamp(view.w, 240, maxWidth());
+    view.cx = clamp(view.cx, b.minX, b.maxX);
+    view.cy = clamp(view.cy, b.minY, b.maxY);
+    const box = currentBox();
+    svg.setAttribute("viewBox", `${box.x.toFixed(1)} ${box.y.toFixed(1)} ${box.w.toFixed(1)} ${box.h.toFixed(1)}`);
+    const lite = box.w > 1500;
+    if (!drawnBox || lite !== drawnLite || !contains(drawnBox, box)) drawTiles();
+    drawLabels();
   }
 
-  function zoomBy(factor) {
-    const svg = document.getElementById("hexMapSvg");
-    const cx = viewBox.x + viewBox.w / 2;
-    const cy = viewBox.y + viewBox.h / 2;
-    const nw = Math.max(220, Math.min(2800, viewBox.w * factor));
-    const nh = Math.max(240, Math.min(3200, viewBox.h * factor));
-    viewBox = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh };
-    applyViewBox(svg);
+  /* ---------- tiles (only those near the viewport) ---------- */
+  function drawTiles() {
+    if (!last || !layers.tiles) return;
+    const hexes = last.hexes, year = last.year;
+    const box = currentBox();
+    const m = 0.35 * Math.max(box.w, box.h);
+    const x0 = box.x - m, y0 = box.y - m, x1 = box.x + box.w + m, y1 = box.y + box.h + m;
+    drawnBox = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    const lite = box.w > 1500;
+    drawnLite = lite;
+
+    const rMin = clamp(Math.floor((y0 - ORIGIN_Y) / ROW_H) - 1, 0, rows - 1);
+    const rMax = clamp(Math.ceil((y1 - ORIGIN_Y) / ROW_H) + 1, 0, rows - 1);
+    const qMin = clamp(Math.floor((x0 - ORIGIN_X - ODD_SHIFT) / COL_W) - 1, 0, cols - 1);
+    const qMax = clamp(Math.ceil((x1 - ORIGIN_X) / COL_W) + 1, 0, cols - 1);
+    const plantByHex = new Map((last.plantings || []).map((p) => [p.hexId, p]));
+    const spriteHexes = new Set((last.sprites || []).map((s) => s.q + "_" + s.r));
+
+    const out = [];
+    for (let r = rMin; r <= rMax; r++) {
+      for (let q = qMin; q <= qMax; q++) {
+        const hex = hexes[r * cols + q];
+        if (!hex || hex.q !== q || hex.r !== r) continue;
+        const meta = ELEV_META[hex.elev] || ELEV_META[2];
+        const { x, y } = hexCenter(q, r);
+        const h = elevHeight(hex);
+        const topY = y - h;
+        const top = hex.explored ? meta.topColor : FOG_TOP;
+        const side = hex.explored ? meta.sideColor : FOG_SIDE;
+        out.push(`<g class="hex-tile" data-hex="${hex.id}">`);
+        if (!lite) out.push(`<polygon points="${wall(x, topY, h)}" fill="${side}" stroke="#5a4632" stroke-width="0.5"/>`);
+        out.push(`<polygon points="${poly(x, topY)}" fill="${top}" stroke="#6e553a" stroke-width="${lite ? 0.35 : 0.65}"/>`);
+
+        if (hex.river && hex.explored) {
+          out.push(`<path d="M ${(x - 10).toFixed(1)},${(topY - 1).toFixed(1)} Q ${x.toFixed(1)},${(topY + 4).toFixed(1)} ${(x + 10).toFixed(1)},${(topY + 1).toFixed(1)}" fill="none" stroke="#2b8cbe" stroke-width="${lite ? 2.8 : 2.4}" stroke-linecap="round"/>`);
+        }
+        const icons = [];
+        if (hex.town) icons.push("🏛️");
+        if (hex.dam) icons.push("💧");
+        const pl = plantByHex.get(hex.id);
+        if (pl) icons.push(pl.icon || "🌾");
+        if (icons.length && (!lite || hex.town)) {
+          const shift = spriteHexes.has(q + "_" + r) ? -5 : 0;
+          out.push(`<text x="${(x + shift).toFixed(1)}" y="${(topY + 3).toFixed(1)}" text-anchor="middle" font-size="10">${icons.join("")}</text>`);
+        }
+        out.push("</g>");
+      }
+    }
+    layers.tiles.innerHTML = out.join("");
   }
 
-  function focusOnHex(hex) {
-    const svg = document.getElementById("hexMapSvg");
+  /* ---------- labels: constant on-screen size, drawn on top ---------- */
+  function drawLabels() {
+    if (!layers.labels) return;
+    if (!last) { layers.labels.innerHTML = ""; return; }
+    const box = currentBox();
+    const px = (svg && svg.clientWidth) || 900;
+    const fs = clamp(11.5 * box.w / px, 6, 46);
+    const mg = 40;
+    const out = [];
+    labelHexes.forEach((hex) => {
+      const { x, y } = hexCenter(hex.q, hex.r);
+      if (x < box.x - mg || x > box.x + box.w + mg || y < box.y - mg || y > box.y + box.h + mg) return;
+      const major = Boolean(hex.town || hex.targetTown);
+      if (box.w > 1300 && !major) return;
+      const text = hex.town || getHexDisplayName(hex, last.year);
+      const ly = y - elevHeight(hex) + HEX_R + fs * 0.75;
+      out.push(`<text class="hex-label" x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="#1f160e" stroke="rgba(255,250,236,0.93)" stroke-width="${(fs * 0.3).toFixed(1)}" paint-order="stroke" stroke-linejoin="round">${esc(String(text).slice(0, 24))}</text>`);
+    });
+    layers.labels.innerHTML = out.join("");
+  }
+
+  function getHexDisplayName(hex, year) {
+    if (!hex.dynamicPort) return hex.name;
+    if (year < 1898) return "Delagoa Bay (Portuguese port)";
+    if (year < 1975) return "Lourenço Marques";
+    return "Maputo";
+  }
+
+  /* ---------- corridors, selection, sprites ---------- */
+  function drawRoutes() {
+    const out = [];
+    (last.corridors || []).forEach((c) => {
+      if (!c.built || !c.route) return;
+      const pts = c.route.map(([q, r]) => {
+        const p = hexCenter(q, r);
+        return `${p.x.toFixed(1)},${(p.y - 8).toFixed(1)}`;
+      }).join(" ");
+      out.push(`<polyline points="${pts}" fill="none" stroke="#fff7e0" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`);
+      out.push(`<polyline points="${pts}" fill="none" stroke="#8b3a1e" stroke-width="3.4" stroke-dasharray="7 4" stroke-linecap="round" stroke-linejoin="round"/>`);
+    });
+    layers.routes.innerHTML = out.join("");
+  }
+
+  function drawSelection() {
+    const hex = last.hexes.find((h) => h.id === last.selectedHexId);
+    if (!hex) { layers.selection.innerHTML = ""; return; }
+    const { x, y } = hexCenter(hex.q, hex.r);
+    layers.selection.innerHTML =
+      `<polygon points="${poly(x, y - elevHeight(hex))}" fill="rgba(255,230,120,0.25)" stroke="#c8961e" stroke-width="3.2"/>`;
+  }
+
+  function drawSprites() {
+    const out = [];
+    (last.sprites || []).forEach((s) => {
+      const hex = last.hexes[s.r * cols + s.q];
+      if (!hex) return;
+      const { x, y } = hexCenter(s.q, s.r);
+      const sx = x + 6, sy = y - elevHeight(hex) - 4;
+      out.push(`<g class="zulu-sprite-node" data-sprite="${esc(s.id)}" role="button" tabindex="0">` +
+        `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9.5" fill="${esc(s.accentColor || "#7c2d12")}" stroke="#fde68a" stroke-width="1.8"/>` +
+        `<text x="${sx.toFixed(1)}" y="${(sy + 3.6).toFixed(1)}" text-anchor="middle" font-size="10">${s.badge || "🛡️"}</text>` +
+        `<title>${esc(s.name)} — ${esc(s.eraLabel)} (click to meet this group)</title></g>`);
+    });
+    layers.sprites.innerHTML = out.join("");
+  }
+
+  /* ---------- public: render ---------- */
+  function render(hexes, selectedHexId, corridors, plantings, sprites, year, onSelectHex, onClickSprite) {
+    if (!svg) { svg = document.getElementById("hexMapSvg"); if (!svg) return; }
+    ensureLayers();
+    if (typeof KZN_GAME_DATA !== "undefined") { cols = KZN_GAME_DATA.COLS; rows = KZN_GAME_DATA.ROWS; }
+    last = { hexes, selectedHexId, corridors, plantings, sprites, year, onSelectHex, onClickSprite };
+    labelHexes = hexes.filter((h) => (h.isNamedLandmark && h.explored) || h.town);
+    drawnBox = null;
+    drawRoutes();
+    drawSelection();
+    drawSprites();
+    applyView();
+  }
+
+  /* ---------- public: camera ---------- */
+  function zoomBy(factor, fx = 0.5, fy = 0.5) {
+    const b = currentBox();
+    const px = b.x + fx * b.w, py = b.y + fy * b.h;
+    view.w = clamp(view.w * factor, 240, maxWidth());
+    const nh = view.w * aspect();
+    view.cx = px - fx * view.w + view.w / 2;
+    view.cy = py - fy * nh + nh / 2;
+    applyView();
+  }
+  function panByFraction(fx, fy) {
+    view.cx += fx * view.w;
+    view.cy += fy * view.w * aspect();
+    applyView();
+  }
+  function centerOnHex(hex, width) {
     if (!hex) return;
     const { x, y } = hexCenter(hex.q, hex.r);
-    const nw = 560;
-    const nh = 600;
-    viewBox = { x: x - nw / 2, y: y - nh / 2, w: nw, h: nh };
-    applyViewBox(svg);
+    view.cx = x; view.cy = y;
+    if (width) view.w = width;
+    applyView();
   }
-
+  function focusOnHex(hex) { centerOnHex(hex, 520); }
   function resetView() {
-    const svg = document.getElementById("hexMapSvg");
-    viewBox = { x: 0, y: 0, w: FULL_W, h: FULL_H };
-    applyViewBox(svg);
+    const b = bounds();
+    view.cx = (b.minX + b.maxX) / 2; view.cy = (b.minY + b.maxY) / 2; view.w = maxWidth();
+    applyView();
+  }
+  function setStartView(hex) {
+    if (!hex) return;
+    const { x, y } = hexCenter(hex.q, hex.r);
+    view.cx = x - 100; view.cy = y - 60; view.w = 900;
   }
 
+  /* ---------- public: input (pan / wheel / click) ---------- */
   function initPanAndWheel() {
-    const svg = document.getElementById("hexMapSvg");
+    svg = document.getElementById("hexMapSvg");
     if (!svg) return;
+    ensureLayers();
 
     svg.addEventListener("wheel", (e) => {
       e.preventDefault();
-      zoomBy(e.deltaY > 0 ? 1.12 : 0.88);
+      const rect = svg.getBoundingClientRect();
+      zoomBy(e.deltaY > 0 ? 1.12 : 0.88,
+        rect.width ? (e.clientX - rect.left) / rect.width : 0.5,
+        rect.height ? (e.clientY - rect.top) / rect.height : 0.5);
     }, { passive: false });
 
     svg.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".hex-tile") || e.target.closest(".zulu-sprite-node")) return;
-      isPanning = true;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      isPanning = true; dragMoved = false;
+      downPos = { x: e.clientX, y: e.clientY };
       panStart = { x: e.clientX, y: e.clientY };
     });
-
     window.addEventListener("pointermove", (e) => {
       if (!isPanning) return;
+      if (!dragMoved && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) return;
+      dragMoved = true;
       const rect = svg.getBoundingClientRect();
-      const scaleX = viewBox.w / Math.max(1, rect.width);
-      const scaleY = viewBox.h / Math.max(1, rect.height);
-      viewBox.x -= (e.clientX - panStart.x) * scaleX;
-      viewBox.y -= (e.clientY - panStart.y) * scaleY;
+      const scale = view.w / Math.max(1, rect.width);
+      view.cx -= (e.clientX - panStart.x) * scale;
+      view.cy -= (e.clientY - panStart.y) * scale;
       panStart = { x: e.clientX, y: e.clientY };
-      applyViewBox(svg);
+      applyView();
     });
+    const stop = () => { isPanning = false; };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("resize", () => applyView());
 
-    window.addEventListener("pointerup", () => {
-      isPanning = false;
+    svg.addEventListener("click", (e) => {
+      if (dragMoved) { dragMoved = false; return; }
+      if (!last) return;
+      const spriteEl = e.target.closest && e.target.closest("[data-sprite]");
+      if (spriteEl) {
+        const s = (last.sprites || []).find((sp) => sp.id === spriteEl.getAttribute("data-sprite"));
+        if (s && typeof last.onClickSprite === "function") last.onClickSprite(s);
+        return;
+      }
+      const tile = e.target.closest && e.target.closest("[data-hex]");
+      if (tile && typeof last.onSelectHex === "function") last.onSelectHex(tile.getAttribute("data-hex"));
+    });
+    svg.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const spriteEl = e.target.closest && e.target.closest("[data-sprite]");
+      if (!spriteEl || !last) return;
+      const s = (last.sprites || []).find((sp) => sp.id === spriteEl.getAttribute("data-sprite"));
+      if (s && typeof last.onClickSprite === "function") { e.preventDefault(); last.onClickSprite(s); }
     });
   }
 
-  function getHexDisplayName(hex, currentYear) {
-    if (!hex.dynamicPort) return hex.name;
-    if (currentYear < 1898) return "Island of Moz. (1507–1898)";
-    if (currentYear < 1975) return "Lourenço Marques (1898–1975)";
-    return "Maputo (1975–present)";
-  }
-
-  function render(hexes, selectedHexId, corridors, activePlantings, visibleZuluSprites, currentYear, onSelectHex, onClickZuluSprite) {
-    const svg = document.getElementById("hexMapSvg");
-    if (!svg) return;
-    applyViewBox(svg);
-
-    const frag = document.createDocumentFragment();
-    const sorted = [...hexes].sort((a, b) => a.r - b.r || a.q - b.q);
-
-    sorted.forEach((hex) => {
-      const meta = ELEV_META[hex.elev] || ELEV_META[2];
-      const { x, y } = hexCenter(hex.q, hex.r);
-      const topY = y - meta.height;
-      const dispName = getHexDisplayName(hex, currentYear);
-
-      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      g.setAttribute("class", "hex-tile");
-      g.addEventListener("click", () => onSelectHex(hex.id));
-
-      const basePoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-      basePoly.setAttribute("points", polyPoints(x, y, HEX_R));
-      basePoly.setAttribute("fill", hex.explored ? meta.sideColor : "#9c8d77");
-      basePoly.setAttribute("stroke", "#5a4632");
-      basePoly.setAttribute("stroke-width", "0.65");
-      g.appendChild(basePoly);
-
-      const topPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-      topPoly.setAttribute("points", polyPoints(x, topY, HEX_R));
-      topPoly.setAttribute("fill", hex.explored ? meta.topColor : "#cbbda6");
-      topPoly.setAttribute("stroke", hex.id === selectedHexId ? "#a67c1e" : "#6e553a");
-      topPoly.setAttribute("stroke-width", hex.id === selectedHexId ? "2.4" : "0.65");
-      g.appendChild(topPoly);
-
-      if (hex.river && hex.explored) {
-        const riverLine = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        riverLine.setAttribute("d", `M ${x - 10},${topY - 1} Q ${x},${topY + 3} ${x + 10},${topY + 1}`);
-        riverLine.setAttribute("fill", "none");
-        riverLine.setAttribute("stroke", "#2b8cbe");
-        riverLine.setAttribute("stroke-width", "2.2");
-        riverLine.setAttribute("stroke-linecap", "round");
-        g.appendChild(riverLine);
-      }
-
-      const activeCrop = activePlantings.find((p) => p.hexId === hex.id);
-      const hasSpriteHere = visibleZuluSprites.some((s) => s.q === hex.q && s.r === hex.r);
-      const icons = [];
-      if (hex.town) icons.push("🏛️");
-      if (hex.dam) icons.push("💧");
-      if (activeCrop) icons.push(activeCrop.icon || "🌾");
-
-      if (icons.length > 0) {
-        const iconText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        iconText.setAttribute("x", hasSpriteHere ? x - 5 : x);
-        iconText.setAttribute("y", topY - 2);
-        iconText.setAttribute("text-anchor", "middle");
-        iconText.setAttribute("font-size", "8.5");
-        iconText.textContent = icons.join("");
-        g.appendChild(iconText);
-      }
-
-      if (hex.isNamedLandmark || hex.town) {
-        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        label.setAttribute("x", x);
-        label.setAttribute("y", topY + 7.5);
-        label.setAttribute("text-anchor", "middle");
-        label.setAttribute("font-size", "5.2");
-        label.setAttribute("font-weight", "700");
-        label.setAttribute("fill", "#1f160e");
-        label.setAttribute("class", "hex-label");
-        label.textContent = (hex.town || dispName).slice(0, 18);
-        g.appendChild(label);
-      }
-
-      frag.appendChild(g);
-    });
-
-    const dbn = hexCenter(66, 66);
-    const pmb = hexCenter(53, 61);
-    const el  = hexCenter(60, 114);
-    const moz = hexCenter(76, 12);
-
-    corridors.forEach((c) => {
-      if (!c.built) return;
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("stroke", "#8b3a1e");
-      line.setAttribute("stroke-width", "3.2");
-      line.setAttribute("stroke-dasharray", "6 3");
-      if (c.id === "dbn_pmb") {
-        line.setAttribute("x1", dbn.x); line.setAttribute("y1", dbn.y - 6);
-        line.setAttribute("x2", pmb.x); line.setAttribute("y2", pmb.y - 20);
-      } else if (c.id === "pmb_jhb") {
-        line.setAttribute("x1", pmb.x); line.setAttribute("y1", pmb.y - 20);
-        line.setAttribute("x2", 120);   line.setAttribute("y2", 620);
-      } else if (c.id === "dbn_el") {
-        line.setAttribute("x1", dbn.x); line.setAttribute("y1", dbn.y - 6);
-        line.setAttribute("x2", el.x);  line.setAttribute("y2", el.y - 6);
-      } else if (c.id === "dbn_moz") {
-        line.setAttribute("x1", dbn.x); line.setAttribute("y1", dbn.y - 6);
-        line.setAttribute("x2", moz.x); line.setAttribute("y2", moz.y - 6);
-      }
-      frag.appendChild(line);
-    });
-
-    visibleZuluSprites.forEach((sprite) => {
-      const targetHex = hexes.find((h) => h.q === sprite.q && h.r === sprite.r);
-      if (!targetHex || !targetHex.explored) return;
-
-      const meta = ELEV_META[targetHex.elev] || ELEV_META[2];
-      const { x, y } = hexCenter(targetHex.q, targetHex.r);
-      const sx = x + 6;
-      const sy = y - meta.height - 4;
-
-      const sg = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      sg.setAttribute("class", "zulu-sprite-node");
-      sg.setAttribute("role", "button");
-      sg.setAttribute("tabindex", "0");
-      sg.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (typeof onClickZuluSprite === "function") {
-          onClickZuluSprite(sprite);
-        }
-      });
-
-      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      circle.setAttribute("cx", sx);
-      circle.setAttribute("cy", sy);
-      circle.setAttribute("r", "7.5");
-      circle.setAttribute("fill", sprite.accentColor || "#7c2d12");
-      circle.setAttribute("stroke", "#fde68a");
-      circle.setAttribute("stroke-width", "1.6");
-      sg.appendChild(circle);
-
-      const badgeText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      badgeText.setAttribute("x", sx);
-      badgeText.setAttribute("y", sy + 3);
-      badgeText.setAttribute("text-anchor", "middle");
-      badgeText.setAttribute("font-size", "8.5");
-      badgeText.textContent = sprite.badge || "🛡️";
-      sg.appendChild(badgeText);
-
-      const titleTag = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      titleTag.textContent = `${sprite.name} — ${sprite.eraLabel} (Click to interact)`;
-      sg.appendChild(titleTag);
-
-      frag.appendChild(sg);
-    });
-
-    svg.innerHTML = "";
-    svg.appendChild(frag);
-  }
-
-  return { render, ELEV_META, zoomBy, focusOnHex, resetView, initPanAndWheel, getHexDisplayName, hexCenter };
+  return { render, zoomBy, panByFraction, centerOnHex, focusOnHex, resetView, setStartView,
+           initPanAndWheel, getHexDisplayName, hexCenter, ELEV_META };
 })();
-
-export class HexMap {
-  constructor(options = {}) {
-    this.rows = options.rows || 84;
-    this.cols = options.cols || 120;
-    this.hexSizeKm = options.hexSizeKm || 5;
-    this.landmarks = options.landmarks || {};
-    this.showElevationMeters = options.showElevationMeters ?? true;
-    this.container = null;
-    this.tiles = new Map();
-    this.pan = { x: 0, y: 0 };
-    this.zoom = 1;
-    this.renderer = HexMapRenderer;
-  }
-
-  attach(container) {
-    this.container = container;
-    this.renderer.initPanAndWheel();
-  }
-
-  setTiles(hexList = []) {
-    this.tiles.clear();
-    hexList.forEach((h) => {
-      if (typeof h.row === "number" && typeof h.col === "number") {
-        this.tiles.set(`${h.row},${h.col}`, h);
-      } else if (typeof h.q === "number" && typeof h.r === "number") {
-        this.tiles.set(`${h.r},${h.q}`, h);
-      }
-    });
-  }
-
-  isInBounds(row, col) {
-    return row >= 0 && row < this.rows && col >= 0 && col < this.cols;
-  }
-
-  getTile(row, col) {
-    return this.tiles.get(`${row},${col}`) || null;
-  }
-
-  getHexDistance(a, b) {
-    const r1 = a.row ?? a.r ?? 0;
-    const c1 = a.col ?? a.q ?? 0;
-    const r2 = b.row ?? b.r ?? 0;
-    const c2 = b.col ?? b.q ?? 0;
-
-    // Convert odd-r offset coordinates to cube coordinates
-    const x1 = c1 - ((r1 - (r1 & 1)) / 2);
-    const z1 = r1;
-    const y1 = -x1 - z1;
-
-    const x2 = c2 - ((r2 - (r2 & 1)) / 2);
-    const z2 = r2;
-    const y2 = -x2 - z2;
-
-    return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2), Math.abs(z1 - z2));
-  }
-
-  setViewport(pan, zoom) {
-    this.pan = pan || this.pan;
-    this.zoom = zoom || this.zoom;
-  }
-
-  setShowElevationMeters(enabled) {
-    this.showElevationMeters = Boolean(enabled);
-  }
-
-  render(state = {}) {
-    if (Array.isArray(state.hexes)) {
-      this.setTiles(state.hexes);
-      this.renderer.render(
-        state.hexes,
-        state.selectedHexId ?? null,
-        state.corridors ?? [],
-        state.activePlantings ?? [],
-        state.visibleZuluSprites ?? [],
-        state.year ?? 1824,
-        state.onSelectHex ?? (() => {}),
-        state.onClickZuluSprite ?? null
-      );
-    }
-  }
-}
-
-export { HexMapRenderer };
-export default HexMap;

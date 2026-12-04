@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Port Natal &amp; KZN Chronicles (1824–1920s)</title>
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/game-patch.css" />
   <link rel="icon" href="data:,">
 </head>
 <body data-show-labels="true">
   <header class="topbar">
     <div>
       <h1 class="brand-title font-archival">Port Natal &amp; KZN Chronicles</h1>
-      <p class="brand-sub">Social Sciences CAPS • 30×42 Regional Hex Map (~5 km/hex) • Sloping KZN Topography &amp; Water Catchments</p>
+      <p class="brand-sub">Social Sciences CAPS • 84×120 Regional Hex Map (~5 km/hex) • Sloping KZN Topography &amp; Water Catchments</p>
     </div>
     <div class="topbar-controls">
       <button id="themeToggleBtn" type="button" class="btn-secondary">Theme: Sepia</button>
@@ -58,7 +59,7 @@
   </section>
 
   <main class="main-grid">
-    <section class="panel-card map-wrapper" aria-label="Interactive 30x42 Regional Hex Map">
+    <section class="panel-card map-wrapper" aria-label="Interactive 84 by 120 Regional Hex Map">
       <div class="compass-overlay" aria-label="8-Point Compass Navigation">
         <button type="button" data-dir="NW" title="North-West">NW</button>
         <button type="button" data-dir="N" title="North">N</button>
@@ -75,10 +76,12 @@
         <button type="button" id="zoomInBtn" title="Zoom In (+)">+</button>
         <button type="button" id="zoomOutBtn" title="Zoom Out (-)">−</button>
         <button type="button" id="zoomFocusHexBtn" title="Zoom to Selected Hex">🎯</button>
-        <button type="button" id="zoomResetBtn" title="Reset Full 30x42 View">↺</button>
+        <button type="button" id="zoomResetBtn" title="Reset Full 84x120 View">↺</button>
       </div>
 
-      <svg id="hexMapSvg" class="hex-svg" viewBox="0 0 1850 1620" role="img" aria-label="30 by 42 regional hex map with sloping KZN elevation"></svg>
+      <svg id="hexMapSvg" class="hex-svg" viewBox="0 0 1850 1620" role="img" aria-label="84 by 120 regional hex map with sloping KZN elevation">
+        <text x="925" y="810" text-anchor="middle" font-size="48" fill="#665340">Loading map…</text>
+      </svg>
 
       <div class="legend-row" aria-label="Terrain Colour & Elevation Key">
         <strong>Terrain Colour &amp; Elevation Key (~5 km/hex):</strong>
@@ -94,7 +97,7 @@
         <span><i class="legend-swatch" style="background:#2b8cbe;"></i>River Valley</span>
         <span>💧 Dam / Catchment</span>
         <span>🏛️ Town</span>
-        <span><i class="legend-swatch" style="background:#7c2d12;border-radius:999px;"></i>🛡️ Visible Zulu Group (Click Sprite)</span>
+        <span><i class="legend-swatch" style="background:#7c2d12;border-radius:999px;"></i>🛡️ Zulu Community (Click Sprite)</span>
       </div>
     </section>
 
@@ -112,7 +115,7 @@
         <div class="panel-sub" style="padding:0.65rem;margin-bottom:0.6rem;font-size:0.82rem;" id="hexInspectorText"></div>
         <div class="action-grid">
           <button id="scoutHexBtn" type="button" class="btn-secondary">🔭 Scout Selected Hex (Cost: 10 Funds)</button>
-          <button id="foundTownBtn" type="button" class="btn-primary">🏛️ Found / Expand Town on Hex (Cost: 35 Funds)</button>
+          <button id="foundTownBtn" type="button" class="btn-primary">🏛️ Found Town on Hex (Cost: 35 Funds)</button>
           <button id="buildDamBtn" type="button" class="btn-secondary">💧 Build River Dam / Water Catchment (Cost: 25 Funds)</button>
         </div>
       </div>
@@ -142,7 +145,7 @@
             <input id="learnerNameInput" class="themed-input" type="text" placeholder="e.g., Thabo Ndlovu" style="width:100%;margin-top:0.2rem;" />
           </label>
           <label>Class / Grade Section
-            <input id="learnerClassInput" class="themed-input" type="text" placeholder="e.g., Grade 6A" style="width:100%;margin-top:0.2rem;" />
+            <input id="learnerClassInput" class="themed-input" type="text" placeholder="e.g., Grade 5A" style="width:100%;margin-top:0.2rem;" />
           </label>
           <button id="saveLearnerBtn" type="button" class="btn-primary">Save Learner Profile</button>
         </div>
@@ -169,7 +172,7 @@
       <div class="panel-sub" style="padding:0.65rem;margin-bottom:0.7rem;">
         <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.4rem;">Choose an Activity with This Group:</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.45rem;">
-          <button id="zuluTradeBtn" type="button" class="btn-primary">🏺 Trade Goods</button>
+          <button id="zuluTradeBtn" type="button" class="btn-primary">🏺 Trade Goods (10 crops)</button>
           <button id="zuluEnvoyBtn" type="button" class="btn-secondary">🕊️ Request Safe Passage / Envoy</button>
           <button id="zuluObserveBtn" type="button" class="btn-secondary">👀 Observe Homestead &amp; Economy</button>
         </div>
@@ -201,10 +204,11 @@
     </div>
   </div>
 
+  <!-- Classic scripts (NOT ES modules) so the game also runs from file:// on school PCs. Order matters. -->
   <script src="./js/data.js"></script>
   <script src="./js/lan-mastery.js"></script>
   <script src="./js/timeline-cards.js"></script>
-  <script type="module" src="./js/app.js"></script>
-
+  <script src="./js/hex-map.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

@@ -1,12 +1,11 @@
 const TimelineCardsManager = (() => {
   const START_YEAR = 1824;
+  const MAX_MONTHS = 1200;
   let turnMonths = 0;
   let lastCardIndex = -1;
   const answeredCards = new Set();
 
-  function getTurnMonths() {
-    return turnMonths;
-  }
+  function getTurnMonths() { return turnMonths; }
 
   function getCalendarInfo() {
     const year = START_YEAR + Math.floor(turnMonths / 12);
@@ -16,10 +15,7 @@ const TimelineCardsManager = (() => {
   }
 
   function formatDate() {
-    const months = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
-    ];
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const { year, monthIndex } = getCalendarInfo();
     return `${months[monthIndex]} ${year}`;
   }
@@ -27,16 +23,12 @@ const TimelineCardsManager = (() => {
   function getActiveCardIndex() {
     let idx = 0;
     for (let i = 0; i < KZN_GAME_DATA.TIMELINE_CARDS.length; i++) {
-      if (turnMonths >= KZN_GAME_DATA.TIMELINE_CARDS[i].minMonth) {
-        idx = i;
-      }
+      if (turnMonths >= KZN_GAME_DATA.TIMELINE_CARDS[i].minMonth) idx = i;
     }
     return idx;
   }
 
-  function getActiveCard() {
-    return KZN_GAME_DATA.TIMELINE_CARDS[getActiveCardIndex()];
-  }
+  function getActiveCard() { return KZN_GAME_DATA.TIMELINE_CARDS[getActiveCardIndex()]; }
 
   function renderCard(onChoiceSelected) {
     const container = document.getElementById("activityCardContainer");
@@ -70,7 +62,7 @@ const TimelineCardsManager = (() => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = cIdx === 0 ? "btn-primary" : "btn-secondary";
-      btn.textContent = isAnswered ? `✓ Decision Recorded: ${choice.label}` : choice.label;
+      btn.textContent = isAnswered ? `\u2713 Decision Recorded: ${choice.label}` : choice.label;
       btn.disabled = isAnswered;
       btn.addEventListener("click", () => {
         if (answeredCards.has(cardIdx)) return;
@@ -83,35 +75,30 @@ const TimelineCardsManager = (() => {
     });
   }
 
+  // Time only moves forward, so crops and towns never "un-grow".
   function advanceMonths(delta, onTick) {
-    turnMonths = Math.max(0, Math.min(1200, turnMonths + delta));
-    onTick(delta);
+    const before = turnMonths;
+    turnMonths = Math.max(0, Math.min(MAX_MONTHS, turnMonths + delta));
+    const actual = turnMonths - before;
+    if (actual > 0) onTick(actual);
   }
 
   function setTurnMonths(newMonths, onTick) {
-    const clamped = Math.max(0, Math.min(1200, Number(newMonths) || 0));
-    const delta = Math.max(1, clamped - turnMonths);
+    const clamped = Math.max(0, Math.min(MAX_MONTHS, Number(newMonths) || 0));
+    if (clamped <= turnMonths) {
+      const slider = document.getElementById("timelineSlider");
+      if (slider) slider.value = String(turnMonths);
+      return;
+    }
+    const delta = clamped - turnMonths;
     turnMonths = clamped;
     onTick(delta);
   }
 
   function init(onTick) {
     const slider = document.getElementById("timelineSlider");
-    if (slider) {
-      slider.addEventListener("input", (e) => {
-        setTurnMonths(e.target.value, onTick);
-      });
-    }
+    if (slider) slider.addEventListener("input", (e) => setTurnMonths(e.target.value, onTick));
   }
 
-  return {
-    getTurnMonths,
-    getCalendarInfo,
-    formatDate,
-    getActiveCard,
-    renderCard,
-    advanceMonths,
-    setTurnMonths,
-    init
-  };
+  return { getTurnMonths, getCalendarInfo, formatDate, getActiveCardIndex, getActiveCard, renderCard, advanceMonths, setTurnMonths, init };
 })();
