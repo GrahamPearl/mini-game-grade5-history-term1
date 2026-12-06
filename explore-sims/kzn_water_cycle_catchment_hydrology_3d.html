@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KwaZulu-Natal Water Cycle & Catchment Hydrology 3D</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#141c2b',
+              900: '#0d131f',
+              950: '#070b12',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070b12;
+      color: #f1f5f9;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    /* Custom thin scrollbars for glassmorphic panels */
+    .custom-scroll {
+      user-select: text;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(30, 41, 59, 0.9);
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(71, 85, 105, 0.5);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .glass-panel {
+      background: rgba(13, 19, 31, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-pill {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    /* 3D HTML Floating Labels */
+    .marker-3d {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-100">
+
+  <!-- 3D Viewport Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Labels Container -->
+  <div id="labels-overlay" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- Top Header Bar -->
+  <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Catchment Selector -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center gap-3 pointer-events-auto">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white leading-tight">KZN Hydrological System 3D</h1>
+          <p class="text-[10px] text-sky-300/90 font-mono">Drakensberg Escarpment → Indian Ocean</p>
+        </div>
+      </div>
+
+      <div class="h-6 w-px bg-slate-700/70 hidden sm:block"></div>
+
+      <!-- Catchment Switcher -->
+      <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/60" role="group" aria-label="Catchment Switcher">
+        <button id="btn-catchment-uthukela" onclick="setCatchment('uthukela')"
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow">
+          uThukela (Tugela)
+        </button>
+        <button id="btn-catchment-umngeni" onclick="setCatchment('umngeni')"
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          uMngeni System
+        </button>
+      </div>
+    </div>
+
+    <!-- Academic Level Toggle + Panel Toggles -->
+    <div class="glass-panel rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 pointer-events-auto">
+      <!-- Curriculum Level Switcher -->
+      <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/60">
+        <button id="btn-level-caps" onclick="setAcademicLevel('caps')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all bg-emerald-500 text-slate-950 shadow">
+          Grades 10–12 (CAPS)
+        </button>
+        <button id="btn-level-uni" onclick="setAcademicLevel('uni')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white">
+          University Hydrology
+        </button>
+      </div>
+
+      <!-- Vector & Labels Toggles -->
+      <button id="btn-toggle-vectors" onclick="toggleVectors()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 hover:bg-indigo-500/30 transition flex items-center gap-1.5"
+        title="Toggle 3D Force Vectors">
+        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+        <span>Force Vectors</span>
+      </button>
+
+      <button id="btn-toggle-labels" onclick="toggleLabels()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+        Labels: ON
+      </button>
+
+      <!-- Collapse HUD Buttons -->
+      <button onclick="toggleLeftDrawer()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-sky-300 border border-slate-700 hover:bg-slate-700 transition"
+        title="Toggle Simulation Controls">
+        Controls
+      </button>
+      <button onclick="toggleRightDrawer()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-amber-300 border border-slate-700 hover:bg-slate-700 transition"
+        title="Toggle Knowledge & Case Studies Drawer">
+        Knowledge Hub
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Control Drawer: Weather, Seasons, Scenarios & Dam Engineering -->
+  <aside id="left-drawer"
+    class="fixed top-20 left-3 bottom-20 w-80 max-w-[calc(100vw-1.5rem)] glass-panel rounded-2xl z-20 flex flex-col overflow-hidden transition-transform duration-300">
+    <!-- Drawer Header -->
+    <div class="px-4 py-3 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Hydrological Controls</span>
+      </div>
+      <button onclick="toggleLeftDrawer()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Controls Body -->
+    <div class="p-3.5 overflow-y-auto custom-scroll space-y-4 flex-1 text-xs">
+
+      <!-- 1. Disaster & Climate Scenarios -->
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+          KZN Hydrological Scenario
+        </label>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="scen-normal" onclick="applyScenario('normal')"
+            class="py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-sky-500/20 border-sky-400 text-sky-200">
+            Normal Flow
+          </button>
+          <button id="scen-drought" onclick="applyScenario('drought')"
+            class="py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-slate-900/70 border-slate-700 text-slate-300 hover:border-amber-400/60">
+            Severe Drought
+          </button>
+          <button id="scen-flood" onclick="applyScenario('flood')"
+            class="py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-slate-900/70 border-slate-700 text-slate-300 hover:border-rose-400/60">
+            Cut-off Flood
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. KwaZulu-Natal Seasons -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">KZN Season</label>
+          <span id="season-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+            Summer (Convective)
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button id="season-summer" onclick="setSeason('summer')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-emerald-500 text-slate-950 font-semibold">
+            Summer
+          </button>
+          <button id="season-autumn" onclick="setSeason('autumn')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+            Autumn
+          </button>
+          <button id="season-winter" onclick="setSeason('winter')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+            Winter
+          </button>
+          <button id="season-spring" onclick="setSeason('spring')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+            Spring
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Atmospheric & Terrain Sliders -->
+      <div class="space-y-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Atmospheric & Fluvial Forces</div>
+
+        <!-- Rainfall Volume -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Precipitation Volume</span>
+            <span id="val-rainfall" class="font-mono text-sky-300">45 mm/hr</span>
+          </div>
+          <input id="slider-rainfall" type="range" min="0" max="150" value="45" class="w-full" oninput="updateParams()" />
+        </div>
+
+        <!-- Storm / Wind Intensity -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Storm Intensity & Uplift</span>
+            <span id="val-intensity" class="font-mono text-sky-300">60%</span>
+          </div>
+          <input id="slider-intensity" type="range" min="5" max="100" value="60" class="w-full" oninput="updateParams()" />
+        </div>
+
+        <!-- Rain / Wind Angle -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Onshore Wind / Rain Angle</span>
+            <span id="val-angle" class="font-mono text-sky-300">-18° (SE Trades)</span>
+          </div>
+          <input id="slider-angle" type="range" min="-45" max="45" value="-18" class="w-full" oninput="updateParams()" />
+        </div>
+
+        <!-- Channel Gradient / Slope -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Catchment Gradient Multiplier</span>
+            <span id="val-slope" class="font-mono text-sky-300">1.00×</span>
+          </div>
+          <input id="slider-slope" type="range" min="60" max="150" value="100" class="w-full" oninput="updateParams()" />
+        </div>
+      </div>
+
+      <!-- 4. Government Water Management & Infrastructure -->
+      <div class="space-y-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Catchment Management</span>
+          <span class="text-[10px] text-slate-400">DWS / uMngeni-uThukela</span>
+        </div>
+
+        <!-- Sluice Gate Release -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Dam Sluice Gate Opening</span>
+            <span id="val-sluice" class="font-mono text-amber-300">35%</span>
+          </div>
+          <input id="slider-sluice" type="range" min="0" max="100" value="35" class="w-full" oninput="updateParams()" />
+        </div>
+
+        <!-- Wetland Buffer Toggle -->
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <div>
+            <span class="text-slate-200 font-medium block">Wetland & Riparian Buffers</span>
+            <span class="text-[10px] text-slate-400">Attenuates peak flood discharge (-28%)</span>
+          </div>
+          <input id="toggle-wetlands" type="checkbox" checked onchange="updateParams()"
+            class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+        </label>
+
+        <!-- Inter-Basin Transfer Toggle -->
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <div>
+            <span id="ibt-label" class="text-slate-200 font-medium block">Tugela–Vaal Pumped Transfer</span>
+            <span id="ibt-sub" class="text-[10px] text-slate-400">Transfers upper catchment water to Sterkfontein</span>
+          </div>
+          <input id="toggle-ibt" type="checkbox" checked onchange="updateParams()"
+            class="w-4 h-4 rounded accent-sky-500 cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- 5. Live Hydrological Telemetry -->
+      <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Live Telemetry</span>
+          <span id="telemetry-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">EQUILIBRIUM</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">Dam Storage</div>
+            <div id="tel-storage" class="text-sm font-bold text-sky-300">78.4%</div>
+          </div>
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">River Discharge (Q)</div>
+            <div id="tel-discharge" class="text-sm font-bold text-cyan-300">142 m³/s</div>
+          </div>
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">Dam Wall Force</div>
+            <div id="tel-hydrostatic" class="text-sm font-bold text-amber-300">343 kN/m²</div>
+          </div>
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">Outer-Bend Shear</div>
+            <div id="tel-shear" class="text-sm font-bold text-rose-300">48.2 Pa</div>
+          </div>
+        </div>
+        <!-- Dynamic Equation / Curriculum Note -->
+        <div id="tel-formula-box" class="text-[10px] font-mono text-slate-300 bg-slate-900/60 p-2 rounded-lg border border-slate-800/60 leading-relaxed">
+          Q = A × v | Hydrostatic P = ρ·g·h
+        </div>
+      </div>
+
+      <!-- 6. 3D Force Vector Color Legend -->
+      <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">3D Force Vector Legend</div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-amber-400 inline-block"></span>
+          <span class="text-slate-300">Indian Ocean Evaporation & Solar Flux</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-cyan-300 inline-block"></span>
+          <span class="text-slate-300">Orographic Uplift & Condensation</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-sky-400 inline-block"></span>
+          <span class="text-slate-300">Precipitation Vector & Surface Runoff</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-orange-500 inline-block"></span>
+          <span class="text-slate-300">Hydrostatic Dam Wall Pressure (P = ρgh)</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-rose-500 inline-block"></span>
+          <span class="text-slate-300">Outer-Bend Thalweg Erosion & Pier Drag</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-emerald-400 inline-block"></span>
+          <span class="text-slate-300">Inner-Bend Point Bar Deposition</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-purple-400 inline-block"></span>
+          <span class="text-slate-300">Subterranean Percolation & Baseflow</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Educational & Historical Knowledge Drawer -->
+  <aside id="right-drawer"
+    class="fixed top-20 right-3 bottom-20 w-96 max-w-[calc(100vw-1.5rem)] glass-panel rounded-2xl z-20 flex flex-col overflow-hidden transition-transform duration-300">
+    <!-- Tabs Header -->
+    <div class="px-3 pt-3 pb-2 border-b border-slate-700/60 bg-slate-900/40">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">KZN Hydrological Knowledge Hub</span>
+        <button onclick="toggleRightDrawer()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-3 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <button id="tab-principles" onclick="setKnowledgeTab('principles')"
+          class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950 transition">
+          Stage & Physics
+        </button>
+        <button id="tab-history" onclick="setKnowledgeTab('history')"
+          class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+          History & Floods
+        </button>
+        <button id="tab-rivers" onclick="setKnowledgeTab('rivers')"
+          class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+          SA River Systems
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Content Container -->
+    <div id="knowledge-content" class="p-4 overflow-y-auto custom-scroll flex-1 space-y-4 text-xs leading-relaxed">
+      <!-- Dynamically populated by JS -->
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Stage Presets & Timeline Playback Bar -->
+  <footer class="fixed bottom-3 left-3 right-3 z-30 flex flex-col lg:flex-row items-center justify-between gap-2 pointer-events-none">
+    <!-- Stage Camera Presets -->
+    <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto max-w-full pointer-events-auto">
+      <button onclick="focusStage(0)" id="stage-btn-0"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-sky-500 text-slate-950 transition">
+        Overview
+      </button>
+      <button onclick="focusStage(1)" id="stage-btn-1"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        1. Ocean & Uplift
+      </button>
+      <button onclick="focusStage(2)" id="stage-btn-2"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        2. Drakensberg Peaks
+      </button>
+      <button onclick="focusStage(3)" id="stage-btn-3"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        3. Dams & Spillways
+      </button>
+      <button onclick="focusStage(4)" id="stage-btn-4"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        4. Meanders & Bridges
+      </button>
+      <button onclick="focusStage(5)" id="stage-btn-5"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        5. Estuary & Aquifer
+      </button>
+    </div>
+
+    <!-- Timeline Animation Playback Controls -->
+    <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2 pointer-events-auto">
+      <button id="btn-play-pause" onclick="togglePlayPause()"
+        class="px-3 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition">
+        <span id="play-icon">❚❚ Pause</span>
+      </button>
+
+      <button onclick="stepSimulation()"
+        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition"
+        title="Advance Simulation by 1 Step">
+        Step ▸|
+      </button>
+
+      <div class="h-4 w-px bg-slate-700"></div>
+
+      <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Speed:</span>
+      <div class="flex items-center gap-1">
+        <button onclick="setSimSpeed(0.5)" id="spd-0.5" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800">0.5×</button>
+        <button onclick="setSimSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono bg-sky-500 text-slate-950 font-bold">1×</button>
+        <button onclick="setSimSpeed(2)" id="spd-2" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800">2×</button>
+        <button onclick="setSimSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800">5×</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-banner"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel border-sky-400/50 px-4 py-2 rounded-full text-xs font-medium text-sky-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+  </div>
+
+  <script>
+    /***************************************************************************
+     * 1. STATE & EDUCATIONAL DATA ARCHITECTURE
+     ***************************************************************************/
+    const state = {
+      catchment: 'uthukela', // 'uthukela' | 'umngeni'
+      academicLevel: 'caps', // 'caps' | 'uni'
+      knowledgeTab: 'principles', // 'principles' | 'history' | 'rivers'
+      activeStage: 0,
+      season: 'summer', // 'summer' | 'autumn' | 'winter' | 'spring'
+      scenario: 'normal', // 'normal' | 'drought' | 'flood'
+      rainfall: 45, // mm/hr (0 - 150)
+      intensity: 60, // % (5 - 100)
+      rainAngle: -18, // degrees (-45 to +45)
+      slopeMult: 1.0, // 0.6 to 1.5
+      sluiceOpen: 0.35, // 0 to 1
+      wetlandsActive: true,
+      ibtActive: true,
+      showVectors: true,
+      showLabels: true,
+      isPlaying: true,
+      simSpeed: 1.0,
+      simTime: 0,
+      // Dynamic physical outputs
+      reservoirLevel: 0.78, // 0.15 to 1.05
+      discharge: 142, // m^3/s
+      hydrostaticForce: 343, // kN/m^2
+      outerBendShear: 48.2, // Pa
+      leftDrawerOpen: true,
+      rightDrawerOpen: true
+    };
+
+    const CATCHMENT_DATA = {
+      uthukela: {
+        name: 'uThukela (Tugela) River System',
+        source: 'Mont-aux-Sources (3,282 m), uKhahlamba-Drakensberg',
+        mouth: 'uThukela Mouth, Indian Ocean (North Coast KZN)',
+        length: '502 km',
+        area: '29,100 km²',
+        meanAnnualRunoff: '3,865 million m³/yr',
+        primaryDam: 'Woodstock Dam',
+        secondaryDam: 'Spioenkop Dam',
+        ibtName: 'Tugela–Vaal Pumped Storage Scheme',
+        ibtDesc: 'Pumps upper uThukela water over the Drakensberg escarpment via Drakensberg Pumped Storage into Sterkfontein Dam (Vaal catchment).',
+        baseDischarge: 145,
+        damHeightM: 54,
+        descriptionCAPS: 'Rising at Mont-aux-Sources where the Tugela Falls plunge 948 m down the basalt Drakensberg escarpment, the uThukela is KwaZulu-Natal’s largest river. Its upper catchment features steep V-shaped valleys with rapid vertical erosion, transitioning into wide, meandering floodplains across the KZN Midlands before entering the Indian Ocean.',
+        descriptionUNI: 'Characterized by a steep longitudinal profile (S₀ > 0.03 in the Drakensberg headwaters transitioning to 0.0012 in the lower alluvial reach), the uThukela basin exhibits high sediment transport capacity (suspended load > 8 Mt/yr) driven by Jurassic Drakensberg Group basalt weathering and Karoo Supergroup mudstones/sandstones.'
+      },
+      umngeni: {
+        name: 'uMngeni River System',
+        source: 'Drakensberg Foothills / Dargle Vlei (1,820 m)',
+        mouth: 'Blue Lagoon Estuary, Durban (Indian Ocean)',
+        length: '232 km',
+        area: '4,432 km²',
+        meanAnnualRunoff: '709 million m³/yr',
+        primaryDam: 'Midmar Dam',
+        secondaryDam: 'Inanda Dam (with Albert Falls & Nagle)',
+        ibtName: 'Mooi–Mgeni Transfer Scheme (MMTS)',
+        ibtDesc: 'Transfers water from Spring Grove & Mearns Weirs on the Mooi River into Midmar Dam to secure eThekwini & Pietermaritzburg water supply.',
+        baseDischarge: 42,
+        damHeightM: 32,
+        descriptionCAPS: 'The uMngeni River is the economic lifeblood of KwaZulu-Natal, supplying Durban (eThekwini) and Pietermaritzburg. Regulated by a cascade of four major dams—Midmar, Albert Falls, Nagle, and Inanda—it traverses the Valley of a Thousand Hills before reaching the urbanised Blue Lagoon estuary.',
+        descriptionUNI: 'A heavily regulated cascade reservoir system with high urban impervious surface runoff in its lower reaches (eThekwini metropolitan corridor). Steep incised meanders through Natal Group Sandstone in the Valley of a Thousand Hills create localized hydraulic bottlenecks during cut-off low storm events.'
+      }
+    };
+
+    const STAGE_INFO = [
+      {
+        title: '0. Complete KZN Catchment Overview',
+        subtitle: 'Integrated Atmospheric, Surface & Subterranean Fluxes',
+        caps: 'KwaZulu-Natal’s water cycle is driven by warm Indian Ocean currents (Agulhas Current) generating moist onshore easterly/south-easterly winds. As air rises up the uKhahlamba-Drakensberg escarpment, it cools and condenses into orographic rain, feeding rivers that erode the landscape and return water to the sea.',
+        uni: 'A coupled ocean-atmosphere-terrestrial hydrological continuum. Latent heat flux from the warm Agulhas Current (SST 22–27°C) fuels moist static energy advection inland, where orographic lifting across the 3,000 m Drakensberg barrier triggers intense convective and stratiform precipitation.'
+      },
+      {
+        title: '1. Indian Ocean Evaporation & Orographic Uplift',
+        subtitle: 'Latent Heat Transfer & Adiabatic Cooling',
+        caps: 'Solar radiation heats the Indian Ocean surface, turning liquid water into water vapour (evaporation). Onshore trade winds push this humid air against the steep Drakensberg mountain wall. Forced upward, the air cools, reaches dew point, and forms dense cumulus/nimbostratus rain clouds.',
+        uni: 'Evaporation rate E follows Penman-Monteith energy balance principles. Forced mechanical lifting over the Drakensberg escarpment cools unsaturated parcels at the Dry Adiabatic Lapse Rate (DALR ≈ 9.8°C/km) until the Lifting Condensation Level (LCL), switching to the Saturated Adiabatic Lapse Rate (SALR ≈ 5–6°C/km).'
+      },
+      {
+        title: '2. Drakensberg Headwaters & Precipitation',
+        subtitle: 'Basalt Escarpment, Snowmelt & Overland Flow',
+        caps: 'At Mont-aux-Sources and the high Drakensberg (>2,800 m), summer thunderstorms release heavy rainfall, while winter cold fronts bring frost and snow. Impermeable dark basalt rock forces rapid surface runoff into steep mountain streams (tributaries) with high gravitational energy.',
+        uni: 'Low primary permeability of amygdaloidal Drakensberg basalt produces Hortonian overland flow and rapid storm hydrograph rising limbs (short lag time T_L). In winter, sublimation and diurnal snowmelt sustain low-volume high-altitude baseflow.'
+      },
+      {
+        title: '3. Major Dams & Hydro-Engineering',
+        subtitle: 'Storage, Hydrostatic Pressure & Spillway Regulation',
+        caps: 'Engineers build concrete gravity and earthfill dams (Woodstock/Spioenkop on the uThukela; Midmar/Inanda on the uMngeni) to store summer surplus water for dry winters and attenuate floods. Sluice gates control downstream release while inter-basin transfers balance regional demand.',
+        uni: 'Hydrostatic pressure against the upstream dam face scales linearly with depth (P = ρ·g·h), yielding resultant thrust F = ½·ρ·g·h². Reservoir routing follows continuity (I − O = dS/dt), utilizing gated ogee spillways to safely dissipate kinetic energy via hydraulic jumps.'
+      },
+      {
+        title: '4. Meandering Riverbends & Infrastructure',
+        subtitle: 'Helicoidal Flow, Thalweg Erosion & Bridge Pier Scour',
+        caps: 'In the KZN Midlands and coastal valleys, rivers bend into meanders. Water flows fastest along the outer bend (thalweg), eroding the river bank (undercut slope), while slower water on the inner bend deposits sand and silt (point bar). Bridge piers face strong drag forces during floods.',
+        uni: 'Secondary helicoidal circulation drives high-velocity surface filaments toward the outer concave bank, elevating boundary shear stress (τ₀ = ρ·g·R·S) above critical Shields parameter thresholds, inducing bank undercutting while depositing point bars on the inner convex bank. Bridge piers generate horseshoe vortices and local bed scour.'
+      },
+      {
+        title: '5. Estuary, Aquifer & Indian Ocean Return',
+        subtitle: 'Saltwater Wedge, Percolation & Coastal Mixing',
+        caps: 'Where the river meets the Indian Ocean (uThukela Mouth or Durban’s Blue Lagoon), freshwater mixes with tidal saltwater in an estuary. Wetlands and sandbars filter sediments. Meanwhile, water soaking into the soil (infiltration/percolation) recharges underground aquifers that feed rivers during dry months.',
+        uni: 'Estuarine hydrodynamics feature stratified salt-wedge circulation where buoyant freshwater overrides dense marine water (ρ ≈ 1025 kg/m³). Subsurface Darcy flux (q = −K·dh/dl) through Karoo fractured-rock and coastal primary aquifers sustains dry-season baseflow recession curves.'
+      }
+    ];
+
+    const SA_RIVERS_DATA = [
+      {
+        name: 'uThukela (Tugela)',
+        province: 'KwaZulu-Natal',
+        source: 'Mont-aux-Sources (Drakensberg)',
+        mouth: 'Indian Ocean (Mandeni)',
+        length: '502 km',
+        catchment: '29,100 km²',
+        dams: 'Woodstock, Spioenkop, Wagendrift, Ntshingwayo',
+        regime: 'Summer rainfall; high sediment yield; vital Tugela-Vaal transfer.'
+      },
+      {
+        name: 'uMngeni',
+        province: 'KwaZulu-Natal',
+        source: 'Dargle / Drakensberg Foothills',
+        mouth: 'Indian Ocean (Blue Lagoon, Durban)',
+        length: '232 km',
+        catchment: '4,432 km²',
+        dams: 'Midmar, Albert Falls, Nagle, Inanda',
+        regime: 'Cascade-regulated urban/industrial lifeline for eThekwini & Pietermaritzburg.'
+      },
+      {
+        name: 'Orange (Gariep / Senqu)',
+        province: 'Lesotho, FS, NC, Namibia border',
+        source: 'Thabana Ntlenyana (Maloti/Drakensberg)',
+        mouth: 'Atlantic Ocean (Alexander Bay)',
+        length: '2,432 km',
+        catchment: '973,000 km²',
+        dams: 'Katse, Mohale, Gariep, Vanderkloof',
+        regime: 'South Africa’s longest river; exoreic flow across arid Karoo/Kalahari.'
+      },
+      {
+        name: 'Vaal',
+        province: 'Mpumalanga, Gauteng, FS, NW, NC',
+        source: 'Breyten (Mpumalanga Highveld)',
+        mouth: 'Confluence with Orange River (Douglas)',
+        length: '1,458 km',
+        catchment: '196,438 km²',
+        dams: 'Vaal Dam, Sterkfontein, Bloemhof',
+        regime: 'Supports Gauteng industrial heartland; supplemented by Lesotho Highlands & Tugela-Vaal.'
+      },
+      {
+        name: 'Limpopo',
+        province: 'Limpopo, NW, Botswana/Zimbabwe border',
+        source: 'Confluence of Crocodile & Marico Rivers',
+        mouth: 'Indian Ocean (Xai-Xai, Mozambique)',
+        length: '1,750 km',
+        catchment: '415,000 km²',
+        dams: 'Hartbeespoort, Roodeplaat, Loskop (tributaries)',
+        regime: 'Highly seasonal subtropical flow; prone to severe cyclone-driven flooding & dry winter reaches.'
+      },
+      {
+        name: 'Olifants (Mpumalanga/Limpopo)',
+        province: 'Mpumalanga, Limpopo',
+        source: 'Bethal / Trichardt Highveld',
+        mouth: 'Limpopo River (Mozambique)',
+        length: '770 km',
+        catchment: '54,570 km²',
+        dams: 'Witbank, Loskop, Flag Boshielo, Massingir',
+        regime: 'Heavily stressed by coal mining, agriculture, and Kruger National Park ecological reserve needs.'
+      },
+      {
+        name: 'Breede (Breë)',
+        province: 'Western Cape',
+        source: 'Skurweberg Mountains (Ceres)',
+        mouth: 'Indian Ocean (Witsand / St Sebastian Bay)',
+        length: '337 km',
+        catchment: '12,384 km²',
+        dams: 'Greater Brandvlei, Kwaggaskloof',
+        regime: 'Winter Mediterranean rainfall regime (frontal cyclones); major viticulture & fruit irrigation.'
+      }
+    ];
+
+    /***************************************************************************
+     * 2. THREE.JS 3D SCENE, GEOLOGICAL CROSS-SECTION & INFRASTRUCTURE
+     ***************************************************************************/
+    let scene, camera, renderer, controls;
+    let terrainMesh, crossSectionGroup, waterMesh, oceanMesh, estuaryMesh;
+    let damGroup, bridgeGroup, wetlandsGroup, ibtPipeGroup;
+    let cloudsGroup, rainParticles, snowParticles, evapParticles, riverFlowParticles, aquiferParticles;
+    let vectorsGroup;
+    let raycaster, mouse;
+
+    // Terrain dimensions in 3D world space
+    // X: -60 (West: Drakensberg Escarpment) to +60 (East: Indian Ocean)
+    // Z: -34 (North) to +34 (South)
+    // Y: Elevation (-10 bedrock floor to +28 Drakensberg peaks)
+    const TERRAIN_W = 120;
+    const TERRAIN_D = 68;
+    const SEG_X = 160;
+    const SEG_Z = 96;
+
+    // Camera stage presets
+    const CAMERA_STAGES = [
+      { pos: [5, 58, 86], target: [0, 6, 0] },       // 0: Overview
+      { pos: [68, 28, 42], target: [32, 8, -4] },    // 1: Ocean Evaporation & Uplift
+      { pos: [-68, 42, 34], target: [-42, 18, 0] },  // 2: Drakensberg Peaks
+      { pos: [-16, 22, 28], target: [-15, 7, 2] },   // 3: Major Dams & Spillways
+      { pos: [14, 18, 26], target: [12, 3, -3] },    // 4: Meanders & Bridges
+      { pos: [42, 16, 36], target: [34, 0, 4] }      // 5: Estuary & Subterranean Aquifer
+    ];
+
+    let camAnim = {
+      active: false,
+      startPos: new THREE.Vector3(),
+      endPos: new THREE.Vector3(),
+      startTarget: new THREE.Vector3(),
+      endTarget: new THREE.Vector3(),
+      progress: 0
+    };
+
+    // Deterministic pseudo-noise helper for crisp craggy Drakensberg basalt ridges
+    function hash2D(x, z) {
+      const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+      return h - Math.floor(h);
+    }
+
+    function valueNoise(x, z) {
+      const ix = Math.floor(x);
+      const iz = Math.floor(z);
+      const fx = x - ix;
+      const fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uz = fz * fz * (3 - 2 * fz);
+      const a = hash2D(ix, iz);
+      const b = hash2D(ix + 1, iz);
+      const c = hash2D(ix, iz + 1);
+      const d = hash2D(ix + 1, iz + 1);
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+
+    function fbm(x, z, octaves = 4) {
+      let val = 0;
+      let amp = 0.5;
+      let freq = 1.0;
+      for (let i = 0; i < octaves; i++) {
+        val += amp * valueNoise(x * freq, z * freq);
+        freq *= 2.05;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    // River centerline Z coordinate as a function of X (-52 to +40)
+    function getRiverCenterZ(x) {
+      if (state.catchment === 'uthukela') {
+        // Dramatic meanders in the KZN Midlands (x between -5 and +30)
+        const meanderAmp = x > -12 && x < 34 ? Math.sin(((x + 12) / 46) * Math.PI) * 9.5 : 1.5;
+        return Math.sin(x * 0.16) * meanderAmp + Math.cos(x * 0.07) * 2.2;
+      } else {
+        // uMngeni: more incised winding through Valley of a Thousand Hills
+        const meanderAmp = x > -15 && x < 35 ? Math.sin(((x + 15) / 50) * Math.PI) * 7.2 : 1.2;
+        return Math.cos(x * 0.19 + 0.6) * meanderAmp - 1.5;
+      }
+    }
+
+    // River channel half-width as a function of X
+    function getRiverHalfWidth(x) {
+      if (x < -45) return 1.1; // Steep mountain torrent
+      if (x < -12) return 2.2; // Upper valley / reservoir approach
+      if (x < 32) return 2.8 + (x + 12) * 0.03; // Meandering river
+      return 3.8 + (x - 32) * 0.35; // Widening estuary mouth
+    }
+
+    // Base elevation of the river thalweg (bed) as a function of X
+    function getRiverBedY(x) {
+      const slope = state.slopeMult;
+      if (x <= -42) {
+        // Steep Drakensberg escarpment drop (-56 to -42)
+        const t = (x + 56) / 14;
+        return (23.0 - Math.pow(Math.max(0, t), 0.72) * 14.5) * slope;
+      } else if (x <= -14) {
+        // Upper foothills to Primary Dam (-42 to -14)
+        const t = (x + 42) / 28;
+        return (8.5 - t * 4.2) * slope;
+      } else if (x <= 34) {
+        // Midlands & Valley meanders (-14 to +34)
+        const t = (x + 14) / 48;
+        return (4.3 - t * 4.6) * slope;
+      } else {
+        // Estuary & continental shelf (+34 to +60)
+        const t = (x - 34) / 26;
+        return -0.3 - t * 4.2;
+      }
+    }
+
+    // Full 3D terrain height function (x, z)
+    function getTerrainHeight(x, z) {
+      const riverZ = getRiverCenterZ(x);
+      const distRiver = Math.abs(z - riverZ);
+      const halfW = getRiverHalfWidth(x);
+      const bedY = getRiverBedY(x);
+
+      // Base regional slope from Drakensberg (-60) to Coast (+38) to Ocean floor (+60)
+      let baseSlopeY = 0;
+      if (x < -42) {
+        // High Drakensberg plateau & jagged escarpment
+        const plateauFactor = Math.min(1, (-42 - x) / 14);
+        const ridgeNoise = fbm(x * 0.14 + 4.2, z * 0.14 + 1.7, 5);
+        const crag = Math.abs(ridgeNoise - 0.5) * 2.0;
+        baseSlopeY = (10.5 + plateauFactor * 14.5 + crag * 6.5) * state.slopeMult;
+      } else if (x < 36) {
+        // KZN Midlands & Valley of a Thousand Hills
+        const t = (x + 42) / 78; // 0 to 1
+        const hillsNoise = fbm(x * 0.085 + 2.1, z * 0.085 + 3.4, 4);
+        const valleyHills = (1 - t * 0.65) * 8.5 + hillsNoise * (6.8 * (1 - t * 0.45));
+        baseSlopeY = valleyHills * state.slopeMult;
+      } else {
+        // Coastal beach & Indian Ocean bathymetry
+        const t = (x - 36) / 24;
+        baseSlopeY = 0.4 - t * 5.6 + (fbm(x * 0.1, z * 0.1, 2) - 0.5) * 0.5;
+      }
+
+      // Carve river valley / gorge & meander asymmetry (cut bank vs point bar)
+      if (x > -55 && x < 40) {
+        // Derivative of riverZ gives curvature direction for asymmetric outer-bend cut bank
+        const dzdx = (getRiverCenterZ(x + 0.5) - getRiverCenterZ(x - 0.5));
+        const d2z = (getRiverCenterZ(x + 1.0) - 2 * riverZ + getRiverCenterZ(x - 1.0));
+        const signedDist = z - riverZ;
+        // Outer bank is steeper (cut bank), inner bank is gentler (point bar)
+        const bendAsym = Math.sign(d2z) * (signedDist > 0 ? 1 : -1) * Math.min(1.5, Math.abs(d2z) * 14);
+        const effectiveWidth = halfW + Math.max(0, -bendAsym * 0.8);
+        const valleyRadius = effectiveWidth * 3.4;
+
+        if (distRiver < valleyRadius) {
+          const norm = distRiver / valleyRadius;
+          // Smooth channel bed + steep cut-bank wall
+          const channelBlend = norm < (effectiveWidth / valleyRadius)
+            ? 0
+            : Math.pow((norm - effectiveWidth / valleyRadius) / (1 - effectiveWidth / valleyRadius), 1.45);
+          const bankHeight = Math.max(bedY + 1.2, baseSlopeY);
+          return bedY + (bankHeight - bedY) * channelBlend;
+        }
+      }
+
+      return Math.max(bedY + 0.6, baseSlopeY);
+    }
+
+    function initThree() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b12);
+      scene.fog = new THREE.FogExp2(0x09111e, 0.0042);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 450);
+      camera.position.set(...CAMERA_STAGES[0].pos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.minDistance = 14;
+      controls.maxDistance = 165;
+      controls.target.set(...CAMERA_STAGES[0].target);
+
+      // Lighting Setup (Sun over Indian Ocean / Subtropical KZN sky)
+      const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.72);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+      dirLight.position.set(45, 68, 35);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 10;
+      dirLight.shadow.camera.far = 190;
+      const d = 68;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      rimLight.position.set(-60, 30, -40);
+      scene.add(rimLight);
+
+      // Build all 3D layers
+      buildTerrainAndCrossSection();
+      buildWaterBodies();
+      buildInfrastructure();
+      buildAtmosphereAndParticles();
+      buildForceVectors();
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    /***************************************************************************
+     * 3. REALISTIC TERRAIN MESH & GEOLOGICAL SUBTERRANEAN CROSS-SECTION
+     ***************************************************************************/
+    function buildTerrainAndCrossSection() {
+      if (terrainMesh) scene.remove(terrainMesh);
+      if (crossSectionGroup) scene.remove(crossSectionGroup);
+
+      const geom = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, SEG_X, SEG_Z);
+      geom.rotateX(-Math.PI / 2);
+
+      const posAttr = geom.attributes.position;
+      const colors = new Float32Array(posAttr.count * 3);
+      const color = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = getTerrainHeight(x, z);
+        posAttr.setY(i, y);
+
+        const riverZ = getRiverCenterZ(x);
+        const distRiver = Math.abs(z - riverZ);
+        const halfW = getRiverHalfWidth(x);
+
+        // Biome & Geological Vertex Coloring
+        if (x > 35.5 && y < 0.35) {
+          // Sandy beach & continental shelf
+          color.setHex(y > -0.4 ? 0xd6c39c : 0x64748b);
+        } else if (distRiver < halfW * 1.15 && x < 37) {
+          // Alluvial riverbed gravel / sandbar
+          color.setHex(0x8c7a65);
+        } else if (y > 21.5 * state.slopeMult) {
+          // High Drakensberg summit: snow caps in winter/spring or dark basalt crags
+          if (state.season === 'winter' || state.season === 'spring') {
+            color.setHex(0xf1f5f9);
+          } else {
+            color.setHex(0x475569);
+          }
+        } else if (y > 14.5 * state.slopeMult) {
+          // Steep Drakensberg basalt cliffs & alpine grass
+          color.setHex(0x57534e).lerp(new THREE.Color(0x4d7c0f), 0.38);
+        } else if (distRiver < halfW * 3.0 && x < 36) {
+          // Lush riparian corridor & wetlands
+          color.setHex(state.scenario === 'drought' ? 0x857f47 : 0x15803d);
+        } else {
+          // KZN Midlands rolling grasslands & coastal hills
+          const grassHex = state.scenario === 'drought'
+            ? 0xa1884b
+            : (state.season === 'winter' ? 0x848c4a : 0x2f6f3e);
+          const hillShade = Math.min(1, Math.max(0, (y + 2) / 16));
+          color.setHex(grassHex).lerp(new THREE.Color(0x4d7c0f), hillShade * 0.45);
+        }
+
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+      }
+
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geom.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.86,
+        metalness: 0.06,
+        flatShading: false
+      });
+
+      terrainMesh = new THREE.Mesh(geom, mat);
+      terrainMesh.receiveShadow = true;
+      terrainMesh.castShadow = true;
+      scene.add(terrainMesh);
+
+      // Build Crisp Subterranean Geological Cross-Section Skirts (Front, Back, Left, Right, Bottom)
+      crossSectionGroup = new THREE.Group();
+      const baseDepth = -10.5;
+
+      // Helper to create stratified geological wall along an edge
+      function createCutawayWall(pointsTop, invertNormal = false) {
+        const segs = pointsTop.length - 1;
+        const wallGeom = new THREE.BufferGeometry();
+        const verts = [];
+        const wallColors = [];
+        const indices = [];
+
+        // 4 vertical strata layers per column: Topsoil, Weathered Saprolite, Karoo Sandstone/Shale, Fractured Aquifer Bedrock
+        const strataFractions = [1.0, 0.86, 0.55, 0.25, 0.0];
+        const strataHex = [0x4a3525, 0x7c583a, 0x52525b, 0x334155, 0x1e293b];
+
+        for (let i = 0; i <= segs; i++) {
+          const p = pointsTop[i];
+          for (let s = 0; s < strataFractions.length; s++) {
+            const frac = strataFractions[s];
+            const wy = baseDepth + (p.y - baseDepth) * frac;
+            verts.push(p.x, wy, p.z);
+            const c = new THREE.Color(strataHex[s]);
+            wallColors.push(c.r, c.g, c.b);
+          }
+        }
+
+        const stride = strataFractions.length;
+        for (let i = 0; i < segs; i++) {
+          for (let s = 0; s < stride - 1; s++) {
+            const a = i * stride + s;
+            const b = (i + 1) * stride + s;
+            const c = (i + 1) * stride + (s + 1);
+            const d = i * stride + (s + 1);
+            if (!invertNormal) {
+              indices.push(a, d, b, b, d, c);
+            } else {
+              indices.push(a, b, d, b, c, d);
+            }
+          }
+        }
+
+        wallGeom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        wallGeom.setAttribute('color', new THREE.Float32BufferAttribute(wallColors, 3));
+        wallGeom.setIndex(indices);
+        wallGeom.computeVertexNormals();
+
+        const wallMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.92,
+          metalness: 0.05
+        });
+        const mesh = new THREE.Mesh(wallGeom, wallMat);
+        crossSectionGroup.add(mesh);
+      }
+
+      // Front edge (z = +TERRAIN_D/2)
+      const frontPts = [];
+      for (let i = 0; i <= SEG_X; i++) {
+        const x = -TERRAIN_W / 2 + (i / SEG_X) * TERRAIN_W;
+        const z = TERRAIN_D / 2;
+        frontPts.push(new THREE.Vector3(x, getTerrainHeight(x, z), z));
+      }
+      createCutawayWall(frontPts, false);
+
+      // Back edge (z = -TERRAIN_D/2)
+      const backPts = [];
+      for (let i = 0; i <= SEG_X; i++) {
+        const x = -TERRAIN_W / 2 + (i / SEG_X) * TERRAIN_W;
+        const z = -TERRAIN_D / 2;
+        backPts.push(new THREE.Vector3(x, getTerrainHeight(x, z), z));
+      }
+      createCutawayWall(backPts, true);
+
+      // Left edge (x = -TERRAIN_W/2)
+      const leftPts = [];
+      for (let j = 0; j <= SEG_Z; j++) {
+        const x = -TERRAIN_W / 2;
+        const z = -TERRAIN_D / 2 + (j / SEG_Z) * TERRAIN_D;
+        leftPts.push(new THREE.Vector3(x, getTerrainHeight(x, z), z));
+      }
+      createCutawayWall(leftPts, false);
+
+      // Right edge (x = +TERRAIN_W/2)
+      const rightPts = [];
+      for (let j = 0; j <= SEG_Z; j++) {
+        const x = TERRAIN_W / 2;
+        const z = -TERRAIN_D / 2 + (j / SEG_Z) * TERRAIN_D;
+        rightPts.push(new THREE.Vector3(x, getTerrainHeight(x, z), z));
+      }
+      createCutawayWall(rightPts, true);
+
+      // Solid Bedrock Bottom Plate
+      const bottomGeom = new THREE.BoxGeometry(TERRAIN_W, 0.8, TERRAIN_D);
+      const bottomMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      const bottomMesh = new THREE.Mesh(bottomGeom, bottomMat);
+      bottomMesh.position.set(0, baseDepth - 0.4, 0);
+      crossSectionGroup.add(bottomMesh);
+
+      // Subterranean Aquifer Glowing Blue Water Table Band along Front Cross-Section
+      const aquiferPoints = [];
+      for (let i = 0; i <= 80; i++) {
+        const x = -54 + (i / 80) * 94;
+        const surfY = getTerrainHeight(x, TERRAIN_D / 2);
+        const aqY = Math.max(-7.5, surfY * 0.35 - 3.5);
+        aquiferPoints.push(new THREE.Vector3(x, aqY, TERRAIN_D / 2 + 0.12));
+      }
+      const aquiferCurve = new THREE.CatmullRomCurve3(aquiferPoints);
+      const aquiferTube = new THREE.TubeGeometry(aquiferCurve, 80, 0.42, 8, false);
+      const aquiferMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.55
+      });
+      const aquiferMesh = new THREE.Mesh(aquiferTube, aquiferMat);
+      crossSectionGroup.add(aquiferMesh);
+
+      scene.add(crossSectionGroup);
+    }
+
+    /***************************************************************************
+     * 4. DYNAMIC RIVER CHANNEL, RESERVOIRS & INDIAN OCEAN
+     ***************************************************************************/
+    function buildWaterBodies() {
+      if (waterMesh) scene.remove(waterMesh);
+      if (oceanMesh) scene.remove(oceanMesh);
+
+      // 1. River & Reservoir Water Ribbon from x = -52 to x = +38
+      const rSegs = 140;
+      const rGeom = new THREE.PlaneGeometry(90, 14, rSegs, 12);
+      rGeom.rotateX(-Math.PI / 2);
+      const pos = rGeom.attributes.position;
+
+      for (let i = 0; i < pos.count; i++) {
+        const localX = pos.getX(i); // -45 to +45
+        const localZ = pos.getZ(i); // -7 to +7
+        const worldX = localX - 7; // -52 to +38
+        const centerZ = getRiverCenterZ(worldX);
+        const halfW = getRiverHalfWidth(worldX);
+
+        // Widen water surface behind Primary Dam (x around -18 to -28) to form realistic reservoir lake
+        let reservoirSpread = 1.0;
+        if (worldX > -29 && worldX < -17.5) {
+          const t = Math.sin(((worldX + 29) / 11.5) * Math.PI);
+          reservoirSpread = 1.0 + t * 2.4;
+        }
+        // Secondary Dam reservoir (x around -2 to +5)
+        if (worldX > -3 && worldX < 5.5) {
+          const t = Math.sin(((worldX + 3) / 8.5) * Math.PI);
+          reservoirSpread = Math.max(reservoirSpread, 1.0 + t * 1.45);
+        }
+
+        const normZ = localZ / 7; // -1 to +1
+        const worldZ = centerZ + normZ * halfW * reservoirSpread * 1.35;
+
+        // Water surface elevation
+        let waterY = getRiverBedY(worldX) + 0.55 + (state.rainfall / 150) * 0.85;
+        // Impounded reservoir pool height behind Primary Dam (-17.5)
+        if (worldX >= -29 && worldX <= -17.5) {
+          const damCrestY = getRiverBedY(-17.5) + 4.4 * state.reservoirLevel;
+          waterY = Math.max(waterY, damCrestY);
+        }
+        // Impounded pool behind Secondary Dam (+5.5)
+        if (worldX >= -3 && worldX <= 5.5) {
+          const secDamY = getRiverBedY(5.5) + 2.8 * state.reservoirLevel;
+          waterY = Math.max(waterY, secDamY);
+        }
+
+        pos.setXYZ(i, worldX, waterY, worldZ);
+      }
+      rGeom.computeVertexNormals();
+
+      const riverMat = new THREE.MeshStandardMaterial({
+        color: state.scenario === 'flood' ? 0x78553a : 0x0284c7,
+        roughness: 0.18,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.88
+      });
+
+      waterMesh = new THREE.Mesh(rGeom, riverMat);
+      scene.add(waterMesh);
+
+      // 2. Indian Ocean Block (x = +36 to +60, z = -34 to +34)
+      const oceanW = 24;
+      const oceanGeom = new THREE.BoxGeometry(oceanW, 5.2, TERRAIN_D, 24, 1, 32);
+      const oceanMat = new THREE.MeshStandardMaterial({
+        color: 0x0369a1,
+        roughness: 0.15,
+        metalness: 0.35,
+        transparent: true,
+        opacity: 0.84
+      });
+      oceanMesh = new THREE.Mesh(oceanGeom, oceanMat);
+      oceanMesh.position.set(36 + oceanW / 2, -2.55, 0);
+      scene.add(oceanMesh);
+    }
+
+    /***************************************************************************
+     * 5. SCALED 3D ENGINEERING STRUCTURES (DAMS, SPILLWAYS, BRIDGES, WETLANDS)
+     ***************************************************************************/
+    function buildInfrastructure() {
+      if (damGroup) scene.remove(damGroup);
+      if (bridgeGroup) scene.remove(bridgeGroup);
+      if (wetlandsGroup) scene.remove(wetlandsGroup);
+      if (ibtPipeGroup) scene.remove(ibtPipeGroup);
+
+      damGroup = new THREE.Group();
+      bridgeGroup = new THREE.Group();
+      wetlandsGroup = new THREE.Group();
+      ibtPipeGroup = new THREE.Group();
+
+      const concreteMat = new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        roughness: 0.65,
+        metalness: 0.15
+      });
+      const darkSteelMat = new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        roughness: 0.4,
+        metalness: 0.75
+      });
+      const spillwayWaterMat = new THREE.MeshBasicMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.85
+      });
+
+      // Helper to construct a detailed concrete gravity/arch dam with sluice gates & spillway cascade
+      function createDamStructure(xPos, heightScale, widthScale, isPrimary) {
+        const zCenter = getRiverCenterZ(xPos);
+        const bedY = getRiverBedY(xPos);
+        const dGroup = new THREE.Group();
+        dGroup.position.set(xPos, bedY, zCenter);
+
+        // Main concrete dam wall
+        const damW = 11.5 * widthScale;
+        const damH = 4.8 * heightScale;
+        const wallGeom = new THREE.BoxGeometry(1.8, damH, damW);
+        const wallMesh = new THREE.Mesh(wallGeom, concreteMat);
+        wallMesh.position.set(0, damH / 2 - 0.3, 0);
+        wallMesh.castShadow = true;
+        wallMesh.receiveShadow = true;
+        dGroup.add(wallMesh);
+
+        // Downstream sloped buttress apron
+        const buttressGeom = new THREE.BoxGeometry(2.6, damH * 0.75, damW * 0.92);
+        const buttressMesh = new THREE.Mesh(buttressGeom, concreteMat);
+        buttressMesh.position.set(1.1, damH * 0.32, 0);
+        buttressMesh.rotation.z = -0.35;
+        dGroup.add(buttressMesh);
+
+        // Crest road & parapet
+        const crestGeom = new THREE.BoxGeometry(2.2, 0.35, damW + 0.4);
+        const crestMesh = new THREE.Mesh(crestGeom, darkSteelMat);
+        crestMesh.position.set(0, damH - 0.2, 0);
+        dGroup.add(crestMesh);
+
+        // 3 Sluice Gates & Animated Overflow Plume
+        for (let g = -1; g <= 1; g++) {
+          const gateZ = g * (damW * 0.24);
+          const gateGeom = new THREE.BoxGeometry(0.4, 1.3, 1.4);
+          const gateMesh = new THREE.Mesh(gateGeom, darkSteelMat);
+          // Gate lifts vertically based on state.sluiceOpen
+          gateMesh.position.set(0.85, damH * 0.55 + state.sluiceOpen * 0.9, gateZ);
+          dGroup.add(gateMesh);
+
+          // Spillway discharge cascade plume
+          const flowIntensity = Math.max(0.05, state.sluiceOpen * state.reservoirLevel + (state.reservoirLevel > 0.95 ? 0.6 : 0));
+          const cascadeGeom = new THREE.BoxGeometry(2.4 * flowIntensity + 0.4, damH * 0.75, 1.25);
+          const cascadeMesh = new THREE.Mesh(cascadeGeom, spillwayWaterMat);
+          cascadeMesh.position.set(1.4 + flowIntensity * 0.6, damH * 0.34, gateZ);
+          cascadeMesh.rotation.z = -0.45;
+          cascadeMesh.name = 'spillwayPlume';
+          dGroup.add(cascadeMesh);
+        }
+
+        damGroup.add(dGroup);
+      }
+
+      // Primary Dam (Woodstock or Midmar) at x = -17.5
+      createDamStructure(-17.5, 1.05, 1.15, true);
+      // Secondary Dam (Spioenkop or Inanda) at x = +5.5
+      createDamStructure(5.5, 0.78, 0.95, false);
+
+      // Bridge & Piers in Meandering Reach (x = +19.5)
+      const bridgeX = 19.5;
+      const bridgeZ = getRiverCenterZ(bridgeX);
+      const bridgeBedY = getRiverBedY(bridgeX);
+      const bGroup = new THREE.Group();
+      bGroup.position.set(bridgeX, bridgeBedY, bridgeZ);
+
+      // Bridge Deck spanning river channel
+      const deckGeom = new THREE.BoxGeometry(2.2, 0.45, 12.5);
+      const deckMesh = new THREE.Mesh(deckGeom, concreteMat);
+      deckMesh.position.set(0, 3.4, 0);
+      deckMesh.castShadow = true;
+      bGroup.add(deckMesh);
+
+      // Bridge Support Piers standing in the river flow (experiencing drag & scour)
+      for (const pz of [-2.4, 2.4]) {
+        const pierGeom = new THREE.CylinderGeometry(0.38, 0.45, 3.6, 12);
+        const pierMesh = new THREE.Mesh(pierGeom, concreteMat);
+        pierMesh.position.set(0, 1.6, pz);
+        pierMesh.castShadow = true;
+        bGroup.add(pierMesh);
+      }
+      bridgeGroup.add(bGroup);
+
+      // Wetland & Riparian Buffer Zones (x = +25 to +33)
+      if (state.wetlandsActive) {
+        const reedMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.8 });
+        for (let i = 0; i < 28; i++) {
+          const wx = 24 + (i % 7) * 1.4;
+          const side = i % 2 === 0 ? 1 : -1;
+          const wz = getRiverCenterZ(wx) + side * (getRiverHalfWidth(wx) + 1.2 + (i % 3) * 0.7);
+          const wy = getTerrainHeight(wx, wz);
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 6), reedMat);
+          tuft.position.set(wx, wy + 0.45, wz);
+          wetlandsGroup.add(tuft);
+        }
+      }
+
+      // Inter-Basin Transfer Pipeline over Northern Escarpment (x = -36 to -52)
+      if (state.ibtActive) {
+        const pipePts = [
+          new THREE.Vector3(-24, getRiverBedY(-24) + 2.5, getRiverCenterZ(-24) - 3),
+          new THREE.Vector3(-36, 13.5, -14),
+          new THREE.Vector3(-48, 24.5, -22),
+          new THREE.Vector3(-56, 26.2, -26)
+        ];
+        const pipeCurve = new THREE.CatmullRomCurve3(pipePts);
+        const pipeGeom = new THREE.TubeGeometry(pipeCurve, 32, 0.35, 8, false);
+        const pipeMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.35,
+          metalness: 0.6,
+          roughness: 0.3
+        });
+        ibtPipeGroup.add(new THREE.Mesh(pipeGeom, pipeMat));
+      }
+
+      scene.add(damGroup);
+      scene.add(bridgeGroup);
+      scene.add(wetlandsGroup);
+      scene.add(ibtPipeGroup);
+    }
+
+    /***************************************************************************
+     * 6. ATMOSPHERIC CLOUDS, RAIN/SNOW PARTICLES, EVAPORATION & AQUIFER FLOW
+     ***************************************************************************/
+    function buildAtmosphereAndParticles() {
+      if (cloudsGroup) scene.remove(cloudsGroup);
+      if (rainParticles) scene.remove(rainParticles);
+      if (snowParticles) scene.remove(snowParticles);
+      if (evapParticles) scene.remove(evapParticles);
+      if (riverFlowParticles) scene.remove(riverFlowParticles);
+      if (aquiferParticles) scene.remove(aquiferParticles);
+
+      // 1. Orographic Cumulonimbus Clouds banking against Drakensberg Escarpment
+      cloudsGroup = new THREE.Group();
+      const cloudMat = new THREE.MeshStandardMaterial({
+        color: state.scenario === 'flood' ? 0x475569 : 0xf8fafc,
+        roughness: 0.95,
+        transparent: true,
+        opacity: state.rainfall > 5 ? 0.86 : 0.35
+      });
+
+      const cloudClusters = [
+        { x: -46, y: 31, z: -12, s: 1.3 },
+        { x: -42, y: 32, z: 2, s: 1.5 },
+        { x: -48, y: 30, z: 14, s: 1.2 },
+        { x: -24, y: 29, z: -4, s: 1.1 },
+        { x: 10, y: 26, z: 6, s: 0.95 }
+      ];
+
+      cloudClusters.forEach(cl => {
+        const cObj = new THREE.Group();
+        cObj.position.set(cl.x, cl.y, cl.z);
+        for (let p = 0; p < 5; p++) {
+          const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2 * cl.s, 1), cloudMat);
+          puff.position.set((p - 2) * 2.4, Math.sin(p) * 0.9, (p % 2 - 0.5) * 2.5);
+          cObj.add(puff);
+        }
+        cloudsGroup.add(cObj);
+      });
+      scene.add(cloudsGroup);
+
+      // 2. Precipitation Particles (Raindrops)
+      const rainCount = 1400;
+      const rainGeom = new THREE.BufferGeometry();
+      const rainPos = new Float32Array(rainCount * 3);
+      for (let i = 0; i < rainCount; i++) {
+        // Concentrated over Drakensberg & Midlands (-56 to +32)
+        rainPos[i * 3] = -56 + Math.random() * 88;
+        rainPos[i * 3 + 1] = 4 + Math.random() * 28;
+        rainPos[i * 3 + 2] = -30 + Math.random() * 60;
+      }
+      rainGeom.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+      const rainMat = new THREE.PointsMaterial({
+        color: 0x7dd3fc,
+        size: 0.38,
+        transparent: true,
+        opacity: 0.78
+      });
+      rainParticles = new THREE.Points(rainGeom, rainMat);
+      scene.add(rainParticles);
+
+      // 3. Drakensberg High-Altitude Snow Flakes (Active in Winter/Spring)
+      const snowCount = 350;
+      const snowGeom = new THREE.BufferGeometry();
+      const snowPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        snowPos[i * 3] = -58 + Math.random() * 18;
+        snowPos[i * 3 + 1] = 18 + Math.random() * 14;
+        snowPos[i * 3 + 2] = -30 + Math.random() * 60;
+      }
+      snowGeom.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      const snowMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.45,
+        transparent: true,
+        opacity: (state.season === 'winter' || state.season === 'spring') ? 0.9 : 0.0
+      });
+      snowParticles = new THREE.Points(snowGeom, snowMat);
+      scene.add(snowParticles);
+
+      // 4. Indian Ocean Evaporation Plumes (Rising from x = +38 to +58)
+      const evapCount = 260;
+      const evapGeom = new THREE.BufferGeometry();
+      const evapPos = new Float32Array(evapCount * 3);
+      for (let i = 0; i < evapCount; i++) {
+        evapPos[i * 3] = 38 + Math.random() * 20;
+        evapPos[i * 3 + 1] = 0.5 + Math.random() * 22;
+        evapPos[i * 3 + 2] = -28 + Math.random() * 56;
+      }
+      evapGeom.setAttribute('position', new THREE.BufferAttribute(evapPos, 3));
+      const evapMat = new THREE.PointsMaterial({
+        color: 0xfde047,
+        size: 0.42,
+        transparent: true,
+        opacity: 0.65
+      });
+      evapParticles = new THREE.Points(evapGeom, evapMat);
+      scene.add(evapParticles);
+
+      // 5. Surface River Flow & Sediment Tracers
+      const flowCount = 220;
+      const flowGeom = new THREE.BufferGeometry();
+      const flowPos = new Float32Array(flowCount * 3);
+      for (let i = 0; i < flowCount; i++) {
+        const fx = -50 + Math.random() * 88;
+        flowPos[i * 3] = fx;
+        flowPos[i * 3 + 1] = getRiverBedY(fx) + 0.85;
+        flowPos[i * 3 + 2] = getRiverCenterZ(fx) + (Math.random() - 0.5) * 2.5;
+      }
+      flowGeom.setAttribute('position', new THREE.BufferAttribute(flowPos, 3));
+      const flowMat = new THREE.PointsMaterial({
+        color: 0xe0f2fe,
+        size: 0.42,
+        transparent: true,
+        opacity: 0.9
+      });
+      riverFlowParticles = new THREE.Points(flowGeom, flowMat);
+      scene.add(riverFlowParticles);
+
+      // 6. Subterranean Groundwater Percolation Tracers along Cross-Section
+      const aqCount = 90;
+      const aqGeom = new THREE.BufferGeometry();
+      const aqPos = new Float32Array(aqCount * 3);
+      for (let i = 0; i < aqCount; i++) {
+        const ax = -52 + Math.random() * 90;
+        aqPos[i * 3] = ax;
+        aqPos[i * 3 + 1] = -4.5 + Math.random() * 3.5;
+        aqPos[i * 3 + 2] = TERRAIN_D / 2 + 0.25;
+      }
+      aqGeom.setAttribute('position', new THREE.BufferAttribute(aqPos, 3));
+      const aqMat = new THREE.PointsMaterial({
+        color: 0xc084fc,
+        size: 0.48,
+        transparent: true,
+        opacity: 0.85
+      });
+      aquiferParticles = new THREE.Points(aqGeom, aqMat);
+      scene.add(aquiferParticles);
+    }
+
+    /***************************************************************************
+     * 7. CLEAR, COLOR-CODED 3D FORCE VECTORS (ARROW HELPERS)
+     ***************************************************************************/
+    function buildForceVectors() {
+      if (vectorsGroup) scene.remove(vectorsGroup);
+      vectorsGroup = new THREE.Group();
+      vectorsGroup.visible = state.showVectors;
+
+      // Helper to add a crisp 3D vector arrow
+      function addArrow(origin, dir, length, hexColor) {
+        const normDir = dir.clone().normalize();
+        const arrow = new THREE.ArrowHelper(
+          normDir,
+          origin,
+          Math.max(1.5, length),
+          hexColor,
+          Math.min(1.6, length * 0.35),
+          Math.min(0.95, length * 0.22)
+        );
+        vectorsGroup.add(arrow);
+      }
+
+      // 1. Indian Ocean Evaporation Arrows (Amber #facc15)
+      const evapScale = state.season === 'summer' ? 6.5 : 4.2;
+      for (const zPos of [-16, 0, 16]) {
+        addArrow(new THREE.Vector3(48, 1.2, zPos), new THREE.Vector3(-0.25, 1, 0), evapScale, 0xfacc15);
+      }
+
+      // 2. Orographic Uplift Arrows along Drakensberg Escarpment (Cyan #67e8f9)
+      const upliftScale = 4.5 + (state.intensity / 100) * 4.5;
+      addArrow(new THREE.Vector3(-34, 15, -6), new THREE.Vector3(-0.75, 0.85, 0), upliftScale, 0x67e8f9);
+      addArrow(new THREE.Vector3(-36, 16, 10), new THREE.Vector3(-0.75, 0.85, 0), upliftScale, 0x67e8f9);
+
+      // 3. Directional Rainfall Vectors (Sky Blue #38bdf8)
+      const rad = (state.rainAngle * Math.PI) / 180;
+      const rainDir = new THREE.Vector3(Math.sin(rad), -Math.cos(rad), 0);
+      const rainLen = 3.0 + (state.rainfall / 150) * 6.0;
+      if (state.rainfall > 2) {
+        addArrow(new THREE.Vector3(-44, 29, -4), rainDir, rainLen, 0x38bdf8);
+        addArrow(new THREE.Vector3(-22, 27, 4), rainDir, rainLen * 0.85, 0x38bdf8);
+      }
+
+      // 4. Hydrostatic Pressure Vectors on Primary Dam Upstream Wall (Orange #f97316)
+      const damZ = getRiverCenterZ(-17.5);
+      const damBedY = getRiverBedY(-17.5);
+      const hydroLen = 2.2 + state.reservoirLevel * 4.8;
+      // Pressure increases with depth (bottom arrows longer than top arrows)
+      addArrow(new THREE.Vector3(-22.5, damBedY + 3.4, damZ - 2.2), new THREE.Vector3(1, 0, 0), hydroLen * 0.55, 0xf97316);
+      addArrow(new THREE.Vector3(-23.8, damBedY + 1.8, damZ - 2.2), new THREE.Vector3(1, 0, 0), hydroLen * 0.95, 0xf97316);
+      addArrow(new THREE.Vector3(-22.5, damBedY + 3.4, damZ + 2.2), new THREE.Vector3(1, 0, 0), hydroLen * 0.55, 0xf97316);
+      addArrow(new THREE.Vector3(-23.8, damBedY + 1.8, damZ + 2.2), new THREE.Vector3(1, 0, 0), hydroLen * 0.95, 0xf97316);
+
+      // 5. Outer-Bend Thalweg Erosion Vectors (Rose #f43f5e) & Inner-Bend Deposition (Emerald #10b981)
+      const bendX = 8.0;
+      const bendZ = getRiverCenterZ(bendX);
+      const bendY = getRiverBedY(bendX) + 1.1;
+      const erosionLen = 2.5 + (state.discharge / 450) * 5.2;
+      // Outer cut-bank shear vector
+      addArrow(new THREE.Vector3(bendX - 1.5, bendY, bendZ + 2.2), new THREE.Vector3(0.65, -0.1, 0.75), erosionLen, 0xf43f5e);
+      // Inner point-bar deposition vector
+      addArrow(new THREE.Vector3(bendX, bendY + 0.3, bendZ - 2.4), new THREE.Vector3(0.4, -0.75, -0.3), 3.0, 0x10b981);
+
+      // Bridge Pier Drag Force Vector (x = 19.5)
+      const brZ = getRiverCenterZ(19.5);
+      const brY = getRiverBedY(19.5) + 1.2;
+      addArrow(new THREE.Vector3(16.2, brY, brZ - 2.4), new THREE.Vector3(1, 0, 0), erosionLen * 0.85, 0xf43f5e);
+
+      // 6. Subterranean Percolation & Baseflow Vectors along Cross-Section (Purple #c084fc)
+      addArrow(new THREE.Vector3(-28, 3.5, TERRAIN_D / 2 + 0.4), new THREE.Vector3(0.25, -0.95, 0), 4.0, 0xc084fc);
+      addArrow(new THREE.Vector3(-6, -1.5, TERRAIN_D / 2 + 0.4), new THREE.Vector3(0.95, -0.2, 0), 4.5, 0xc084fc);
+      addArrow(new THREE.Vector3(22, -3.5, TERRAIN_D / 2 + 0.4), new THREE.Vector3(0.98, 0.1, 0), 4.5, 0xc084fc);
+
+      scene.add(vectorsGroup);
+    }
+
+    /***************************************************************************
+     * 8. PROJECTED 3D HTML LABELS OVERLAY
+     ***************************************************************************/
+    function updateProjectedLabels() {
+      const overlay = document.getElementById('labels-overlay');
+      if (!state.showLabels) {
+        overlay.innerHTML = '';
+        return;
+      }
+
+      const cData = CATCHMENT_DATA[state.catchment];
+      const landmarks = [
+        {
+          id: 'drakensberg',
+          title: state.catchment === 'uthukela' ? 'Mont-aux-Sources (3,282 m)' : 'Drakensberg Foothills (1,820 m)',
+          sub: 'Orographic Precipitation Zone',
+          pos: new THREE.Vector3(-48, 26 * state.slopeMult, 0),
+          badgeColor: 'border-sky-400/60 text-sky-200'
+        },
+        {
+          id: 'dam1',
+          title: cData.primaryDam,
+          sub: `Hydrostatic Thrust: ${state.hydrostaticForce} kN/m²`,
+          pos: new THREE.Vector3(-17.5, getRiverBedY(-17.5) + 6.2, getRiverCenterZ(-17.5)),
+          badgeColor: 'border-amber-400/60 text-amber-200'
+        },
+        {
+          id: 'dam2',
+          title: cData.secondaryDam,
+          sub: 'Downstream Flow Regulation',
+          pos: new THREE.Vector3(5.5, getRiverBedY(5.5) + 4.8, getRiverCenterZ(5.5)),
+          badgeColor: 'border-amber-400/60 text-amber-200'
+        },
+        {
+          id: 'meander',
+          title: 'Outer-Bend Cut Bank & Bridge',
+          sub: `Shear Stress: ${state.outerBendShear} Pa`,
+          pos: new THREE.Vector3(14, getRiverBedY(14) + 4.5, getRiverCenterZ(14)),
+          badgeColor: 'border-rose-400/60 text-rose-200'
+        },
+        {
+          id: 'estuary',
+          title: state.catchment === 'uthukela' ? 'uThukela Estuary' : 'Blue Lagoon Estuary (Durban)',
+          sub: 'Saltwater Wedge & Indian Ocean',
+          pos: new THREE.Vector3(41, 3.0, 2),
+          badgeColor: 'border-cyan-400/60 text-cyan-200'
+        },
+        {
+          id: 'aquifer',
+          title: 'Fractured Karoo Aquifer',
+          sub: 'Percolation & Dry-Season Baseflow',
+          pos: new THREE.Vector3(4, -5.5, TERRAIN_D / 2),
+          badgeColor: 'border-purple-400/60 text-purple-200'
+        }
+      ];
+
+      let html = '';
+      const tempV = new THREE.Vector3();
+
+      landmarks.forEach(lm => {
+        tempV.copy(lm.pos);
+        tempV.project(camera);
+        // Only render if in front of camera
+        if (tempV.z < 1) {
+          const sx = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
+          if (sx > 40 && sx < window.innerWidth - 40 && sy > 60 && sy < window.innerHeight - 60) {
+            html += `
+              <div class="marker-3d" style="left:${sx.toFixed(1)}px; top:${sy.toFixed(1)}px;">
+                <div class="glass-pill px-2.5 py-1 rounded-xl border ${lm.badgeColor} shadow-lg text-center">
+                  <div class="text-[11px] font-bold leading-tight">${lm.title}</div>
+                  <div class="text-[9px] font-mono opacity-85">${lm.sub}</div>
+                </div>
+                <div class="w-px h-3 bg-slate-300/60 mx-auto"></div>
+              </div>
+            `;
+          }
+        }
+      });
+
+      overlay.innerHTML = html;
+    }
+
+    /***************************************************************************
+     * 9. HYDROLOGICAL PHYSICS ENGINE & TELEMETRY UPDATER
+     ***************************************************************************/
+    function recalculatePhysics(rebuildMesh = false) {
+      const cData = CATCHMENT_DATA[state.catchment];
+
+      // Effective runoff factor from rainfall (mm/hr), storm intensity, and wetland attenuation
+      const rainFactor = state.rainfall / 45; // 1.0 at normal 45 mm/hr
+      const intensityFactor = 0.6 + (state.intensity / 100) * 0.7;
+      const wetlandAtten = state.wetlandsActive ? 0.76 : 1.0;
+      const ibtDiversion = state.ibtActive ? 0.88 : 1.0;
+
+      // Target reservoir storage fraction
+      let targetStorage = 0.35 + rainFactor * 0.38 * intensityFactor * ibtDiversion - state.sluiceOpen * 0.25;
+      if (state.scenario === 'drought') targetStorage = Math.min(targetStorage, 0.24);
+      if (state.scenario === 'flood') targetStorage = Math.max(targetStorage, 1.02);
+      state.reservoirLevel = Math.max(0.15, Math.min(1.08, targetStorage));
+
+      // River discharge Q (m^3/s)
+      const spillwayOutflow = state.reservoirLevel * (0.25 + state.sluiceOpen * 1.45);
+      const overtoppingSurge = state.reservoirLevel > 0.98 ? (state.reservoirLevel - 0.98) * 14 : 0;
+      const rawQ = cData.baseDischarge * rainFactor * intensityFactor * spillwayOutflow * wetlandAtten * state.slopeMult + overtoppingSurge * cData.baseDischarge;
+      state.discharge = Math.max(4, Math.round(rawQ));
+
+      // Hydrostatic pressure at dam base: P = rho * g * h (in kN/m^2 = kPa)
+      // rho = 1000 kg/m^3, g = 9.81 m/s^2 -> 9.81 kN/m^3 * effective depth
+      const effectiveDepthM = cData.damHeightM * state.reservoirLevel * 0.82;
+      state.hydrostaticForce = Math.round(9.81 * effectiveDepthM);
+
+      // Outer-bend boundary shear stress: tau_0 = rho * g * R * S (in Pascals)
+      const hydraulicRadius = 1.2 + Math.min(4.5, state.discharge / (state.catchment === 'uthukela' ? 85 : 35));
+      const energySlope = 0.0014 * state.slopeMult * (state.wetlandsActive ? 0.85 : 1.15);
+      state.outerBendShear = +(1000 * 9.81 * hydraulicRadius * energySlope).toFixed(1);
+
+      // Update Telemetry DOM
+      document.getElementById('tel-storage').textContent = `${Math.min(100, Math.round(state.reservoirLevel * 100))}%`;
+      document.getElementById('tel-discharge').textContent = `${state.discharge} m³/s`;
+      document.getElementById('tel-hydrostatic').textContent = `${state.hydrostaticForce} kN/m²`;
+      document.getElementById('tel-shear').textContent = `${state.outerBendShear} Pa`;
+
+      // Telemetry Status Pill
+      const statusEl = document.getElementById('telemetry-status');
+      if (state.reservoirLevel > 0.98 || state.discharge > cData.baseDischarge * 2.6) {
+        statusEl.textContent = 'FLOOD / OVERTOPPING ALERT';
+        statusEl.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 animate-pulse';
+      } else if (state.reservoirLevel < 0.30) {
+        statusEl.textContent = 'DROUGHT RESTRICTION';
+        statusEl.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300';
+      } else {
+        statusEl.textContent = 'REGULATED FLOW';
+        statusEl.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+      }
+
+      // Formula Box based on Curriculum Mode
+      const fBox = document.getElementById('tel-formula-box');
+      if (state.academicLevel === 'caps') {
+        fBox.innerHTML = `<b>CAPS Hydrology:</b> Discharge Q = Cross-Section Area (A) × Velocity (v). Higher rainfall & steeper slope increase velocity and outer-bend erosion.`;
+      } else {
+        fBox.innerHTML = `<b>Hydrology Eq:</b> Q = (1/n)·A·R<sup>2/3</sup>·S<sup>1/2</sup> | P<sub>dam</sub> = ρ·g·h | τ<sub>0</sub> = ρ·g·R·S`;
+      }
+
+      if (rebuildMesh && scene) {
+        buildTerrainAndCrossSection();
+        buildWaterBodies();
+        buildInfrastructure();
+        buildForceVectors();
+      } else if (scene) {
+        buildWaterBodies();
+        buildInfrastructure();
+        buildForceVectors();
+      }
+    }
+
+    /***************************************************************************
+     * 10. ANIMATION LOOP (PARTICLES, WAVES, SPILLWAYS & CAMERA SMOOTHING)
+     ***************************************************************************/
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = state.isPlaying ? 0.016 * state.simSpeed : 0;
+      state.simTime += dt;
+
+      // Smooth Camera Stage Transition
+      if (camAnim.active) {
+        camAnim.progress = Math.min(1, camAnim.progress + 0.032);
+        const ease = 1 - Math.pow(1 - camAnim.progress, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (camAnim.progress >= 1) camAnim.active = false;
+      }
+
+      if (dt > 0) {
+        // 1. Animate Ocean Swell & River Ripples
+        if (oceanMesh) {
+          oceanMesh.position.y = -2.55 + Math.sin(state.simTime * 2.2) * 0.14;
+        }
+        if (waterMesh) {
+          waterMesh.position.y = Math.sin(state.simTime * 3.0) * 0.04;
+        }
+
+        // 2. Animate Raindrops along wind angle vector
+        if (rainParticles) {
+          const rPositions = rainParticles.geometry.attributes.position.array;
+          const rad = (state.rainAngle * Math.PI) / 180;
+          const fallSpeed = (14 + (state.rainfall / 150) * 24) * dt;
+          const vx = Math.sin(rad) * fallSpeed;
+          const vy = -Math.cos(rad) * fallSpeed;
+          rainParticles.material.opacity = state.rainfall > 1 ? Math.min(0.88, 0.25 + state.rainfall / 120) : 0;
+
+          for (let i = 0; i < rPositions.length; i += 3) {
+            rPositions[i] += vx;
+            rPositions[i + 1] += vy;
+            if (rPositions[i + 1] < 2) {
+              rPositions[i] = -56 + Math.random() * 88;
+              rPositions[i + 1] = 28 + Math.random() * 6;
+            }
+          }
+          rainParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 3. Animate High-Altitude Drakensberg Snow
+        if (snowParticles && (state.season === 'winter' || state.season === 'spring')) {
+          const sPos = snowParticles.geometry.attributes.position.array;
+          for (let i = 0; i < sPos.length; i += 3) {
+            sPos[i] += Math.sin(state.simTime + i) * 0.02;
+            sPos[i + 1] -= 3.2 * dt;
+            if (sPos[i + 1] < 16) {
+              sPos[i + 1] = 31;
+            }
+          }
+          snowParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 4. Animate Indian Ocean Evaporation Plumes Rising & Drifting Inland
+        if (evapParticles) {
+          const ePos = evapParticles.geometry.attributes.position.array;
+          const evapSpeed = (state.season === 'summer' ? 5.2 : 3.0) * dt;
+          for (let i = 0; i < ePos.length; i += 3) {
+            ePos[i] -= evapSpeed * 0.45; // Drift west toward escarpment
+            ePos[i + 1] += evapSpeed;
+            if (ePos[i + 1] > 23 || ePos[i] < 25) {
+              ePos[i] = 38 + Math.random() * 20;
+              ePos[i + 1] = 0.5;
+            }
+          }
+          evapParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 5. Animate River Surface Flow Particles down the Thalweg
+        if (riverFlowParticles) {
+          const fPos = riverFlowParticles.geometry.attributes.position.array;
+          const flowSpeed = (4.5 + (state.discharge / 100) * 6.5) * dt;
+          for (let i = 0; i < fPos.length; i += 3) {
+            let fx = fPos[i] + flowSpeed;
+            if (fx > 38) fx = -50;
+            fPos[i] = fx;
+            fPos[i + 1] = getRiverBedY(fx) + 0.85 + (state.rainfall / 150) * 0.7;
+            fPos[i + 2] = getRiverCenterZ(fx) + Math.sin(fx * 0.3 + i) * 0.6;
+          }
+          riverFlowParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 6. Animate Subterranean Aquifer Percolation
+        if (aquiferParticles) {
+          const aPos = aquiferParticles.geometry.attributes.position.array;
+          for (let i = 0; i < aPos.length; i += 3) {
+            aPos[i] += 2.2 * dt;
+            if (aPos[i] > 38) aPos[i] = -52;
+          }
+          aquiferParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 7. Gentle Cloud Drift
+        if (cloudsGroup) {
+          cloudsGroup.position.x = Math.sin(state.simTime * 0.4) * 1.4;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateProjectedLabels();
+    }
+
+    /***************************************************************************
+     * 11. UI INTERACTION HANDLERS & KNOWLEDGE HUB RENDERER
+     ***************************************************************************/
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 2800);
+    }
+
+    function setCatchment(id) {
+      state.catchment = id;
+      document.getElementById('btn-catchment-uthukela').className = id === 'uthukela'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+      document.getElementById('btn-catchment-umngeni').className = id === 'umngeni'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+
+      const cData = CATCHMENT_DATA[id];
+      document.getElementById('ibt-label').textContent = cData.ibtName;
+      document.getElementById('ibt-sub').textContent = cData.ibtDesc.slice(0, 62) + '...';
+
+      recalculatePhysics(true);
+      renderKnowledgeHub();
+      showToast(`Switched Catchment: ${cData.name}`);
+    }
+
+    function setAcademicLevel(level) {
+      state.academicLevel = level;
+      document.getElementById('btn-level-caps').className = level === 'caps'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all bg-emerald-500 text-slate-950 shadow'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white';
+      document.getElementById('btn-level-uni').className = level === 'uni'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all bg-emerald-500 text-slate-950 shadow'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white';
+
+      recalculatePhysics(false);
+      renderKnowledgeHub();
+      showToast(level === 'caps' ? 'Mode: Grades 10–12 Geography (CAPS)' : 'Mode: University Hydrology & Fluvial Geomorphology');
+    }
+
+    function setSeason(season) {
+      state.season = season;
+      ['summer', 'autumn', 'winter', 'spring'].forEach(s => {
+        const btn = document.getElementById(`season-${s}`);
+        btn.className = s === season
+          ? 'py-1.5 rounded-lg font-semibold text-[11px] bg-emerald-500 text-slate-950'
+          : 'py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700';
+      });
+
+      const badge = document.getElementById('season-badge');
+      if (season === 'summer') {
+        state.rainfall = 55;
+        state.intensity = 70;
+        state.rainAngle = -20;
+        badge.textContent = 'Summer (Convective)';
+      } else if (season === 'autumn') {
+        state.rainfall = 28;
+        state.intensity = 45;
+        state.rainAngle = -12;
+        badge.textContent = 'Autumn (Receding)';
+      } else if (season === 'winter') {
+        state.rainfall = 4;
+        state.intensity = 20;
+        state.rainAngle = 15;
+        badge.textContent = 'Winter (Dry Berg / Snow)';
+      } else {
+        state.rainfall = 35;
+        state.intensity = 55;
+        state.rainAngle = -15;
+        badge.textContent = 'Spring (Frontal Rains)';
+      }
+
+      syncSlidersToState();
+      recalculatePhysics(true);
+      if (snowParticles) {
+        snowParticles.material.opacity = (season === 'winter' || season === 'spring') ? 0.9 : 0.0;
+      }
+      showToast(`Season set to KZN ${season.charAt(0).toUpperCase() + season.slice(1)}`);
+    }
+
+    function applyScenario(scen) {
+      state.scenario = scen;
+      ['normal', 'drought', 'flood'].forEach(s => {
+        const btn = document.getElementById(`scen-${s}`);
+        if (s === scen) {
+          const activeStyles = {
+            normal: 'bg-sky-500/20 border-sky-400 text-sky-200',
+            drought: 'bg-amber-500/25 border-amber-400 text-amber-200',
+            flood: 'bg-rose-500/25 border-rose-400 text-rose-200'
+          };
+          btn.className = `py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition ${activeStyles[s]}`;
+        } else {
+          btn.className = 'py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-slate-900/70 border-slate-700 text-slate-300';
+        }
+      });
+
+      if (scen === 'normal') {
+        state.rainfall = 45;
+        state.intensity = 60;
+        state.sluiceOpen = 0.35;
+        state.wetlandsActive = true;
+        showToast('Scenario: Normal Seasonal Hydrological Equilibrium');
+      } else if (scen === 'drought') {
+        state.rainfall = 2;
+        state.intensity = 15;
+        state.sluiceOpen = 0.10;
+        showToast('Scenario: Severe KZN Drought (2015–2016 El Niño Analog)');
+      } else if (scen === 'flood') {
+        state.rainfall = 142;
+        state.intensity = 96;
+        state.rainAngle = -32;
+        state.sluiceOpen = 0.85;
+        showToast('Scenario: Extreme Cut-Off Low Deluge (April 2022 / Sept 1987 KZN Flood Analog)');
+      }
+
+      syncSlidersToState();
+      recalculatePhysics(true);
+    }
+
+    function syncSlidersToState() {
+      document.getElementById('slider-rainfall').value = state.rainfall;
+      document.getElementById('slider-intensity').value = state.intensity;
+      document.getElementById('slider-angle').value = state.rainAngle;
+      document.getElementById('slider-slope').value = Math.round(state.slopeMult * 100);
+      document.getElementById('slider-sluice').value = Math.round(state.sluiceOpen * 100);
+      document.getElementById('toggle-wetlands').checked = state.wetlandsActive;
+      document.getElementById('toggle-ibt').checked = state.ibtActive;
+      updateSliderReadouts();
+    }
+
+    function updateSliderReadouts() {
+      document.getElementById('val-rainfall').textContent = `${state.rainfall} mm/hr`;
+      document.getElementById('val-intensity').textContent = `${state.intensity}%`;
+      const windLabel = state.rainAngle < 0 ? 'SE Onshore' : (state.rainAngle > 0 ? 'NW Berg' : 'Vertical');
+      document.getElementById('val-angle').textContent = `${state.rainAngle}° (${windLabel})`;
+      document.getElementById('val-slope').textContent = `${state.slopeMult.toFixed(2)}×`;
+      document.getElementById('val-sluice').textContent = `${Math.round(state.sluiceOpen * 100)}%`;
+    }
+
+    function updateParams() {
+      const oldSlope = state.slopeMult;
+      state.rainfall = parseInt(document.getElementById('slider-rainfall').value, 10);
+      state.intensity = parseInt(document.getElementById('slider-intensity').value, 10);
+      state.rainAngle = parseInt(document.getElementById('slider-angle').value, 10);
+      state.slopeMult = parseInt(document.getElementById('slider-slope').value, 10) / 100;
+      state.sluiceOpen = parseInt(document.getElementById('slider-sluice').value, 10) / 100;
+      state.wetlandsActive = document.getElementById('toggle-wetlands').checked;
+      state.ibtActive = document.getElementById('toggle-ibt').checked;
+
+      updateSliderReadouts();
+      recalculatePhysics(Math.abs(oldSlope - state.slopeMult) > 0.001);
+    }
+
+    function focusStage(idx) {
+      state.activeStage = idx;
+      document.querySelectorAll('.stage-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-sky-500 text-slate-950 transition'
+          : 'stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition';
+      });
+
+      const preset = CAMERA_STAGES[idx];
+      camAnim.startPos.copy(camera.position);
+      camAnim.endPos.set(...preset.pos);
+      camAnim.startTarget.copy(controls.target);
+      camAnim.endTarget.set(...preset.target);
+      camAnim.progress = 0;
+      camAnim.active = true;
+
+      setKnowledgeTab('principles');
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      const btn = document.getElementById('btn-play-pause');
+      const icon = document.getElementById('play-icon');
+      if (state.isPlaying) {
+        icon.textContent = '❚❚ Pause';
+        btn.className = 'px-3 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition';
+      } else {
+        icon.textContent = '▶ Play';
+        btn.className = 'px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition';
+      }
+    }
+
+    function stepSimulation() {
+      state.isPlaying = false;
+      document.getElementById('play-icon').textContent = '▶ Play';
+      document.getElementById('btn-play-pause').className = 'px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition';
+
+      // Advance simulation by one discrete step (0.35s)
+      state.simTime += 0.35;
+      if (riverFlowParticles) {
+        const fPos = riverFlowParticles.geometry.attributes.position.array;
+        for (let i = 0; i < fPos.length; i += 3) {
+          fPos[i] = fPos[i] + 3.5 > 38 ? -50 : fPos[i] + 3.5;
+          fPos[i + 1] = getRiverBedY(fPos[i]) + 0.85;
+          fPos[i + 2] = getRiverCenterZ(fPos[i]);
+        }
+        riverFlowParticles.geometry.attributes.position.needsUpdate = true;
+      }
+      showToast('Stepped simulation forward (+1 hydrological time step)');
+    }
+
+    function setSimSpeed(spd) {
+      state.simSpeed = spd;
+      [0.5, 1, 2, 5].forEach(s => {
+        const btn = document.getElementById(`spd-${s}`);
+        btn.className = s === spd
+          ? 'spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono bg-sky-500 text-slate-950 font-bold'
+          : 'spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800';
+      });
+    }
+
+    function toggleVectors() {
+      state.showVectors = !state.showVectors;
+      if (vectorsGroup) vectorsGroup.visible = state.showVectors;
+      const btn = document.getElementById('btn-toggle-vectors');
+      btn.className = state.showVectors
+        ? 'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 hover:bg-indigo-500/30 transition flex items-center gap-1.5'
+        : 'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700 hover:bg-slate-700 transition flex items-center gap-1.5';
+    }
+
+    function toggleLabels() {
+      state.showLabels = !state.showLabels;
+      document.getElementById('btn-toggle-labels').textContent = `Labels: ${state.showLabels ? 'ON' : 'OFF'}`;
+    }
+
+    function toggleLeftDrawer() {
+      state.leftDrawerOpen = !state.leftDrawerOpen;
+      const el = document.getElementById('left-drawer');
+      el.style.transform = state.leftDrawerOpen ? 'translateX(0)' : 'translateX(-110%)';
+    }
+
+    function toggleRightDrawer() {
+      state.rightDrawerOpen = !state.rightDrawerOpen;
+      const el = document.getElementById('right-drawer');
+      el.style.transform = state.rightDrawerOpen ? 'translateX(0)' : 'translateX(110%)';
+    }
+
+    function setKnowledgeTab(tab) {
+      state.knowledgeTab = tab;
+      ['principles', 'history', 'rivers'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950 transition'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition';
+      });
+      renderKnowledgeHub();
+    }
+
+    function renderKnowledgeHub() {
+      const container = document.getElementById('knowledge-content');
+      const cData = CATCHMENT_DATA[state.catchment];
+      const stg = STAGE_INFO[state.activeStage];
+
+      if (state.knowledgeTab === 'principles') {
+        container.innerHTML = `
+          <!-- Active Stage Card -->
+          <div class="bg-slate-900/75 p-3.5 rounded-xl border border-sky-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">
+                ${state.academicLevel === 'caps' ? 'Grades 10–12 Geography' : 'University Hydrology'}
+              </span>
+              <span class="text-[10px] text-slate-400">Stage ${state.activeStage} of 5</span>
+            </div>
+            <h2 class="text-sm font-bold text-white">${stg.title}</h2>
+            <div class="text-[11px] font-medium text-sky-300">${stg.subtitle}</div>
+            <p class="text-slate-200 leading-relaxed">
+              ${state.academicLevel === 'caps' ? stg.caps : stg.uni}
+            </p>
+          </div>
+
+          <!-- Active Catchment Profile -->
+          <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Active Basin: ${cData.name}</h3>
+            <p class="text-slate-300">${state.academicLevel === 'caps' ? cData.descriptionCAPS : cData.descriptionUNI}</p>
+            <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
+              <div class="bg-slate-950/70 p-2 rounded-lg">
+                <span class="text-slate-400 block">Catchment Area</span>
+                <span class="text-white font-semibold">${cData.area}</span>
+              </div>
+              <div class="bg-slate-950/70 p-2 rounded-lg">
+                <span class="text-slate-400 block">Mean Annual Runoff</span>
+                <span class="text-white font-semibold">${cData.meanAnnualRunoff}</span>
+              </div>
+              <div class="bg-slate-950/70 p-2 rounded-lg">
+                <span class="text-slate-400 block">Primary Storage</span>
+                <span class="text-amber-300 font-semibold">${cData.primaryDam}</span>
+              </div>
+              <div class="bg-slate-950/70 p-2 rounded-lg">
+                <span class="text-slate-400 block">Lower Storage</span>
+                <span class="text-amber-300 font-semibold">${cData.secondaryDam}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fluvial & Engineering Forces Breakdown -->
+          <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Forces Acting on River Structures</h3>
+            <ul class="space-y-2 text-slate-300 list-disc pl-4">
+              <li>
+                <strong class="text-orange-300">Hydrostatic Dam Pressure:</strong> Water exerts perpendicular pressure proportional to depth (<i>P = ρgh</i>). Concrete gravity dams rely on self-weight and wide base foundations to resist overturning and sliding.
+              </li>
+              <li>
+                <strong class="text-rose-300">Outer-Bend Thalweg Erosion:</strong> Centrifugal force superelevates water on the outer concave bank, generating downward helicoidal currents that undercut banks and scour bridge pier footings.
+              </li>
+              <li>
+                <strong class="text-emerald-300">Riparian Wetland Attenuation:</strong> Intact vlei wetlands (such as Wakkerstroom/upper uMngeni vleis) increase hydraulic roughness (Manning's <i>n</i>), slowing flood peaks and recharging groundwater.
+              </li>
+            </ul>
+          </div>
+        `;
+      } else if (state.knowledgeTab === 'history') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="bg-slate-900/75 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">KZN Water Infrastructure & Disasters</h3>
+              <p class="text-slate-300">
+                Historical engineering and extreme hydro-meteorological records compiled from the <b>Department of Water and Sanitation (DWS)</b>, <b>uMngeni-uThukela Water</b>, and the <b>Water Research Commission (WRC)</b>.
+              </p>
+            </div>
+
+            <!-- Timeline Item 1: Tugela-Vaal & Midmar Engineering -->
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sky-300">1963–1982: Major Dam & IBT Construction</span>
+                <span class="text-[10px] font-mono text-slate-400">DWS / Eskom</span>
+              </div>
+              <p class="text-slate-300">
+                Midmar Dam (1965) and Albert Falls Dam (1976) were engineered to secure Pietermaritzburg and Durban. In 1974–1981, the <b>Tugela–Vaal Water Project</b> and Drakensberg Pumped Storage Scheme linked Woodstock Dam (completed 1982) across the continental divide to Sterkfontein Dam.
+              </p>
+            </div>
+
+            <!-- Timeline Item 2: September 1987 Floods -->
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-rose-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-rose-300">September 1987: Natal Cut-Off Low Floods</span>
+                <span class="text-[10px] font-mono text-slate-400">SAWS / WRC</span>
+              </div>
+              <p class="text-slate-300">
+                A slow-moving cut-off low pressure system dumped up to <b>900 mm of rain in 5 days</b> over KZN. Severe bank erosion washed away bridges along the uThukela and uMngeni rivers, including the John Ross Bridge, displacing over 50,000 residents.
+              </p>
+            </div>
+
+            <!-- Timeline Item 3: 2015-2016 Drought -->
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-amber-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-amber-300">2015–2016: Severe El Niño Drought</span>
+                <span class="text-[10px] font-mono text-slate-400">uMngeni Water</span>
+              </div>
+              <p class="text-slate-300">
+                Consecutive failed summer rainy seasons dropped Midmar Dam below 45% and Albert Falls below 28%, prompting emergency Mooi–Mgeni transfer pumping and strict municipal water restrictions across eThekwini and Msunduzi.
+              </p>
+            </div>
+
+            <!-- Timeline Item 4: April 2022 KZN Floods -->
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-rose-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-rose-300">April 2022: Subtropical Depression Issa</span>
+                <span class="text-[10px] font-mono text-slate-400">WRC / DWS</span>
+              </div>
+              <p class="text-slate-300">
+                Over <b>300–450 mm of rainfall in 24 hours</b> fell on already saturated soils along the coastal escarpment. Massive overland runoff triggered slope failures, bridge collapses on the uMngeni and uThukela corridors, and severe estuarine sediment plumes into the Indian Ocean.
+              </p>
+            </div>
+
+            <!-- Curated Video & Trusted Institutional Links -->
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Documentary Videos & Trusted Sources</div>
+              <div class="space-y-1.5">
+                <a href="https://www.youtube.com/results?search_query=Drakensberg+Pumped+Storage+Tugela+Vaal+Scheme+documentary" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-sky-300 transition">
+                  <span>▶ Video: Tugela–Vaal & Drakensberg Dam Engineering</span>
+                  <span class="text-[10px]">YouTube ↗</span>
+                </a>
+                <a href="https://www.youtube.com/results?search_query=April+2022+KwaZulu+Natal+floods+uMngeni+river+documentary" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-rose-300 transition">
+                  <span>▶ Video: April 2022 KZN Floods & River Dynamics</span>
+                  <span class="text-[10px]">YouTube ↗</span>
+                </a>
+                <a href="https://www.dws.gov.za/" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-emerald-300 transition">
+                  <span>🏛 Department of Water and Sanitation (DWS)</span>
+                  <span class="text-[10px]">Official ↗</span>
+                </a>
+                <a href="https://www.wrc.org.za/" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-amber-300 transition">
+                  <span>📚 Water Research Commission (WRC) South Africa</span>
+                  <span class="text-[10px]">Research ↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.knowledgeTab === 'rivers') {
+        const cards = SA_RIVERS_DATA.map(r => `
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 hover:border-sky-500/40 transition space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-xs">${r.name} River</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-sky-300">${r.length}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 font-mono">${r.province} • Basin: ${r.catchment}</div>
+            <div class="text-[11px] text-slate-300">
+              <span class="text-slate-400">Source:</span> ${r.source} → <span class="text-slate-400">Mouth:</span> ${r.mouth}
+            </div>
+            <div class="text-[11px] text-amber-300/90">
+              <span class="text-slate-400">Major Dams:</span> ${r.dams}
+            </div>
+            <p class="text-[11px] text-slate-300 pt-0.5 border-t border-slate-800/80">${r.regime}</p>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="bg-slate-900/75 p-3 rounded-xl border border-sky-500/30">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">Major South African Drainage Basins</h3>
+              <p class="text-[11px] text-slate-300 mt-1">
+                Explore how KwaZulu-Natal’s steep eastern escarpment catchments compare with South Africa’s interior plateau and winter-rainfall drainage systems.
+              </p>
+            </div>
+            ${cards}
+          </div>
+        `;
+      }
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    /***************************************************************************
+     * 12. INITIALIZATION ON WINDOW LOAD
+     ***************************************************************************/
+    window.onload = function () {
+      try {
+        initThree();
+        recalculatePhysics(false);
+        renderKnowledgeHub();
+        animate();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>

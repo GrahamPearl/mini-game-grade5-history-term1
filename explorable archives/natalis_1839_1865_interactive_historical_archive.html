@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natalis: 1839–1865 Interactive Historical Archive — Sugar, Annexation &amp; Indian Settlers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       THEME SYSTEM: SEPIA ARCHIVAL (DEFAULT) & HIGH-CONTRAST MODERN
+       ========================================================================= */
+    :root {
+      --bg-app: #f3ead8;
+      --bg-panel: #fbf6ec;
+      --bg-panel-alt: #efe3cb;
+      --bg-input: #fffdf8;
+      --text-main: #231911;
+      --text-muted: #665340;
+      --border-subtle: #cbb797;
+      --border-strong: #8d6e4c;
+      --accent-primary: #8b3a1e;
+      --accent-primary-hover: #6e2c15;
+      --accent-secondary: #2c5e4f;
+      --accent-gold: #a67c1e;
+      --accent-indian: #7a284e;
+      --danger: #9e2a2b;
+      --success: #2a6f47;
+      --canvas-ocean: #d9cbb0;
+      --canvas-land: #e7dcc4;
+      --canvas-land-stroke: #8f795b;
+      --canvas-relief: rgba(145, 114, 78, 0.22);
+      --canvas-grid: rgba(110, 82, 52, 0.15);
+      --shadow-card: 0 2px 10px rgba(45, 30, 14, 0.08);
+    }
+
+    html[data-theme="modern"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-alt: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: #273549;
+      --border-strong: #38bdf8;
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --accent-secondary: #0d9488;
+      --accent-gold: #eab308;
+      --accent-indian: #db2777;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --canvas-ocean: #081224;
+      --canvas-land: #16243b;
+      --canvas-land-stroke: #334e78;
+      --canvas-relief: rgba(56, 189, 248, 0.12);
+      --canvas-grid: rgba(148, 163, 184, 0.12);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    body[data-show-labels="false"] .hex-label,
+    body[data-show-labels="false"] .compass-caption {
+      display: none !important;
+    }
+
+    .font-archival { font-family: Georgia, "Times New Roman", serif; }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 0.65rem;
+    }
+
+    .panel-sub {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #fff;
+      border: 1px solid var(--accent-primary);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-primary-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: #fff;
+      border: 1px solid var(--accent-gold);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .text-muted-theme { color: var(--text-muted); }
+
+    .topbar {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title { margin: 0; font-size: 1.22rem; color: var(--accent-primary); font-weight: 700; }
+    .brand-sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .topbar-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    .hud-strip {
+      padding: 0.55rem 1.25rem;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78rem;
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .timeline-bar {
+      padding: 0.65rem 1.25rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .timeline-track { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.25rem; }
+    input[type="range"].time-slider { accent-color: var(--accent-primary); cursor: pointer; width: 100%; }
+
+    .main-grid {
+      padding: 1rem 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+      gap: 1rem;
+      align-items: start;
+      max-width: 100%;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+    }
+
+    .map-wrapper { position: relative; padding: 0.75rem; }
+
+    .hex-svg {
+      width: 100%;
+      height: 650px;
+      display: block;
+      border-radius: 0.5rem;
+      background: var(--canvas-ocean);
+      border: 1px solid var(--border-subtle);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .hex-svg:active { cursor: grabbing; }
+    @media (max-width: 640px) {
+      .hex-svg { height: 430px; }
+    }
+
+    .map-node { cursor: pointer; transition: transform 0.15s ease; }
+    .map-node:hover { filter: url(#drop-glow); }
+
+    .compass-overlay {
+      position: absolute;
+      top: 1.15rem;
+      left: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      gap: 2px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .compass-overlay button {
+      padding: 3px 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .compass-overlay button:hover { border-color: var(--accent-primary); }
+
+    .zoom-overlay {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .zoom-overlay button {
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .zoom-overlay button:hover { border-color: var(--accent-primary); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      margin-top: 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 0.25rem;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .sub-tab-btn {
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .activity-card-box {
+      border: 2px solid var(--accent-gold);
+      background: var(--bg-panel-alt);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Four-Perspective Grid */
+    .perspective-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+    @media (min-width: 1280px) {
+      .perspective-pills { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .persp-btn {
+      padding: 0.46rem 0.45rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .persp-btn:hover { border-color: var(--border-strong); }
+    .persp-btn.active[data-persp="zulu"] {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+    .persp-btn.active[data-persp="british"] {
+      background: var(--accent-secondary);
+      color: #fff;
+      border-color: var(--accent-secondary);
+    }
+    .persp-btn.active[data-persp="afrikaans"] {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: var(--accent-gold);
+    }
+    .persp-btn.active[data-persp="indian"] {
+      background: var(--accent-indian);
+      color: #fff;
+      border-color: var(--accent-indian);
+    }
+
+    .archival-quote {
+      margin: 0.75rem 0 0;
+      padding: 0.65rem 0.85rem;
+      border-left: 3px solid var(--accent-gold);
+      background: var(--bg-input);
+      border-radius: 0 0.45rem 0.45rem 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.83rem;
+      font-style: italic;
+    }
+    .archival-quote footer {
+      margin-top: 0.35rem;
+      font-style: normal;
+      font-family: inherit;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .visual-stage {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.45rem;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .visual-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .corridor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+    .corridor-item {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .labour-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.82rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .labour-option:hover { border-color: var(--border-strong); }
+    .labour-option.active {
+      border: 2px solid var(--accent-secondary);
+      background: var(--bg-panel-alt);
+      font-weight: 600;
+    }
+
+    .feedback-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      border-left: 4px solid var(--accent-secondary);
+      font-size: 0.83rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 8, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-dialog {
+      max-width: 660px;
+      width: 100%;
+      padding: 1.15rem;
+      max-height: 90vh;
+      overflow: auto;
+      border-radius: 0.65rem;
+    }
+  </style>
+</head>
+<body data-show-labels="true">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title font-archival">Natalis: 1839–1865 Interactive Historical Archive — Sugar, Annexation &amp; Indian Settlers</h1>
+      <p class="brand-sub">From the Natalia Republic &amp; British Annexation to King Mpande's Sovereignty, Sugar Plantations &amp; Indian Arrival</p>
+    </div>
+    <div class="topbar-controls">
+      <button id="btn-toggle-labels" class="btn-secondary" type="button" title="Toggle Map Labels">Labels: ON</button>
+      <button id="btn-toggle-theme" class="btn-secondary" type="button" title="Switch Theme">Theme: Sepia</button>
+      <button id="btn-open-sources" class="btn-gold" type="button">Trusted Bibliography</button>
+    </div>
+  </header>
+
+  <!-- HUD STATUS STRIP -->
+  <section class="hud-strip" aria-label="Historical Context Telemetry">
+    <div class="stat-pills">
+      <div class="stat-pill"><span>Era:</span><strong id="hud-era">1839–1841 — The Natalia Republic</strong></div>
+      <div class="stat-pill"><span>Zulu Monarch:</span><strong id="hud-monarch">King Mpande kaSenzangakhona</strong></div>
+      <div class="stat-pill"><span>Polity:</span><strong id="hud-polity">Natalia Republic (Volksraad)</strong></div>
+      <div class="stat-pill"><span>Artifacts:</span><strong id="hud-artifacts">0 / 10</strong></div>
+      <div class="stat-pill"><span>CAPS Inquiry:</span><strong id="hud-score">0 / 8</strong></div>
+    </div>
+    <div>
+      <span class="text-muted-theme" style="font-size: 0.79rem;">Click any of the 8 map flashpoints or scrub the timeline to compare primary sources.</span>
+    </div>
+  </section>
+
+  <!-- CHRONOLOGICAL TIMELINE BAR -->
+  <section class="timeline-bar" aria-label="Chronological Timeline 1839 to 1865">
+    <button id="btn-prev-year" class="btn-secondary" type="button" aria-label="Previous Milestone">&larr; Prev</button>
+    <div class="timeline-track">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:0.8rem;">
+        <strong id="timeline-year-label" style="color:var(--accent-primary);">1839–1840</strong>
+        <span id="timeline-event-title" class="font-archival" style="font-weight:700;">Natalia Volksraad &amp; King Mpande's Accession</span>
+        <span class="text-muted-theme" id="timeline-step-count">Milestone 1 of 9</span>
+      </div>
+      <input id="timeline-slider" class="time-slider" type="range" min="0" max="8" value="0" step="1" aria-label="Timeline Milestone Slider" />
+    </div>
+    <button id="btn-next-year" class="btn-secondary" type="button" aria-label="Next Milestone">Next &rarr;</button>
+  </section>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="main-grid">
+    <!-- LEFT COLUMN: INTERACTIVE REGIONAL MAP -->
+    <div class="panel-card map-wrapper">
+      <div class="compass-overlay" aria-label="Map Pan Controls">
+        <span></span>
+        <button type="button" data-pan="0,45" title="Pan North">N</button>
+        <span></span>
+        <button type="button" data-pan="45,0" title="Pan West">W</button>
+        <button type="button" id="btn-reset-view" title="Reset Map View">&bull;</button>
+        <button type="button" data-pan="-45,0" title="Pan East">E</button>
+        <span></span>
+        <button type="button" data-pan="0,-45" title="Pan South">S</button>
+        <span></span>
+      </div>
+
+      <div class="zoom-overlay" aria-label="Map Zoom Controls">
+        <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+      </div>
+
+      <svg id="natal-map-svg" class="hex-svg" viewBox="0 0 820 680" role="img" aria-label="Interactive Historical Map of KwaZulu-Natal 1839 to 1865">
+        <defs>
+          <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--canvas-grid)" stroke-width="1" />
+          </pattern>
+          <filter id="drop-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#231911" flood-opacity="0.35" />
+          </filter>
+        </defs>
+        <rect width="820" height="680" fill="var(--canvas-ocean)" />
+        <rect width="820" height="680" fill="url(#grid-pattern)" />
+        <g id="map-viewport"></g>
+      </svg>
+
+      <div class="legend-row">
+        <span><i class="legend-swatch" style="background:#8b3a1e;"></i>Zulu Royal &amp; Succession Sites</span>
+        <span><i class="legend-swatch" style="background:#2c5e4f;"></i>British Colonial, Sugar &amp; Reserve Hubs</span>
+        <span><i class="legend-swatch" style="background:#a67c1e;"></i>Voortrekker / Boer Republican Sites</span>
+        <span><i class="legend-swatch" style="background:#7a284e;"></i>Indian Settler Arrival &amp; Market Gardens</span>
+        <span><i class="legend-swatch" style="background:#9e2a2b;"></i>Battle &amp; Flashpoint Sites</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: MULTI-PERSPECTIVE ARCHIVE & SOURCE ANALYSIS -->
+    <aside class="panel-card" style="padding: 1rem;">
+      <div class="sub-tabs" role="tablist">
+        <button class="sub-tab-btn active" data-tab="tab-perspectives" type="button">1. Four Histories</button>
+        <button class="sub-tab-btn" data-tab="tab-artifacts" type="button">2. Artifacts (<span id="tab-art-count">0</span>)</button>
+        <button class="sub-tab-btn" data-tab="tab-visuals" type="button">3. Photos &amp; Plates</button>
+        <button class="sub-tab-btn" data-tab="tab-inquiry" type="button">4. CAPS Inquiry</button>
+      </div>
+
+      <!-- TAB 1: FOUR-PERSPECTIVE HISTORIOGRAPHY -->
+      <div id="tab-perspectives" class="sub-panel active">
+        <div class="activity-card-box">
+          <span class="card-tag" id="loc-category-tag">Capital &amp; Annexation Seat</span>
+          <h2 id="loc-title" class="font-archival" style="margin:0.2rem 0; font-size:1.12rem; font-weight:700;">Pietermaritzburg &amp; Fort Napier</h2>
+          <p id="loc-coords" class="text-muted-theme" style="margin:0; font-size:0.78rem;">29&deg;36&prime;S, 30&deg;23&prime;E &bull; Active Era: 1839–1865</p>
+        </div>
+
+        <div class="perspective-pills">
+          <button type="button" class="persp-btn active" data-persp="zulu">Zulu</button>
+          <button type="button" class="persp-btn" data-persp="british">British</button>
+          <button type="button" class="persp-btn" data-persp="afrikaans">Afrikaans</button>
+          <button type="button" class="persp-btn" data-persp="indian">Indian Settlers</button>
+        </div>
+
+        <article id="perspective-content" class="panel-sub" style="padding:0.85rem; margin-top:0.6rem;">
+          <!-- Populated dynamically -->
+        </article>
+
+        <blockquote id="primary-quote-box" class="archival-quote">
+          <!-- Primary source excerpt -->
+        </blockquote>
+      </div>
+
+      <!-- TAB 2: ARTIFACT DISCOVERY VAULT -->
+      <div id="tab-artifacts" class="sub-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+          <span class="text-muted-theme" style="font-size:0.79rem;">Filter: <strong id="artifact-filter-label">Site-Linked Artifacts</strong></span>
+          <button id="btn-toggle-all-artifacts" class="btn-secondary" type="button" style="padding:0.25rem 0.55rem; font-size:0.75rem;">Show All 10 Artifacts</button>
+        </div>
+        <div id="artifact-list" class="corridor-list"></div>
+      </div>
+
+      <!-- TAB 3: VISUAL ARCHIVE (EARLY WET-PLATE PHOTOGRAPHY, ENGRAVINGS & MANIFESTS) -->
+      <div id="tab-visuals" class="sub-panel">
+        <div class="panel-sub" style="padding:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+            <strong id="visual-caption-title" style="font-size:0.88rem;">Archival Visual Plate</strong>
+            <span id="visual-medium-badge" class="card-tag" style="margin:0;">1850s Wet-Plate Photo</span>
+          </div>
+          <div id="visual-svg-stage" class="visual-stage"></div>
+          <p id="visual-historiography-note" style="font-size:0.8rem; margin:0.6rem 0 0; color:var(--text-muted);"></p>
+        </div>
+      </div>
+
+      <!-- TAB 4: GRADE 10-12 SOURCE-BASED ANALYSIS -->
+      <div id="tab-inquiry" class="sub-panel">
+        <div class="activity-card-box">
+          <span class="card-tag">CAPS Grade 10–12 Source Analysis</span>
+          <p id="inquiry-prompt" style="font-size:0.86rem; font-weight:600; margin:0.35rem 0;"></p>
+          <div id="inquiry-options" class="action-grid"></div>
+          <div id="inquiry-feedback" class="feedback-banner" hidden></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <button id="btn-prev-q" class="btn-secondary" type="button">Previous Question</button>
+          <span id="inquiry-counter" class="text-muted-theme" style="font-size:0.8rem;">Question 1 of 8</span>
+          <button id="btn-next-q" class="btn-secondary" type="button">Next Question</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL FOR ARTIFACT INSPECTION & BIBLIOGRAPHY -->
+  <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="panel-card modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:0.5rem; margin-bottom:0.75rem;">
+        <h3 id="modal-title" class="font-archival" style="margin:0; color:var(--accent-primary); font-weight:700;">Archival Record</h3>
+        <button id="btn-close-modal" class="btn-secondary" type="button">Close &times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HISTORICAL DATASET: KWAZULU-NATAL (1839–1865)
+       ========================================================================= */
+    const NATAL_ARCHIVE = {
+      timeline: [
+        {
+          index: 0,
+          year: "1839–1840",
+          era: "1839–1840 — Natalia Republic & Mpande's Rise",
+          monarch: "King Mpande kaSenzangakhona",
+          polity: "Natalia Republic / Independent Zulu Kingdom",
+          title: "Volksraad Rule & Battle of Maqongqo (Jan 1840)",
+          siteId: "ondini",
+          summary: "Prince Mpande breaks away from King Dingane, allies with Andries Pretorius, and defeats Dingane at Maqongqo in January 1840—establishing a stable Thukela River boundary."
+        },
+        {
+          index: 1,
+          year: "May–Jun 1842",
+          era: "1842 — Battle of Congella & Siege of Port Natal",
+          monarch: "King Mpande kaSenzangakhona",
+          polity: "Contested Republic / British Expedition",
+          title: "Congella Clash & Dick King's 960 km Ride",
+          siteId: "congella",
+          summary: "Captain Thomas Charlton Smith marches from the Cape to reoccupy Port Natal, is defeated by Pretorius at Congella, and is relieved after Dick King and Ndongeni ride to Grahamstown."
+        },
+        {
+          index: 2,
+          year: "1843",
+          era: "1843 — British Annexation of Natal",
+          monarch: "King Mpande kaSenzangakhona",
+          polity: "British District of the Cape Colony",
+          title: "Commissioner Henry Cloete & Volksraad Submission",
+          siteId: "pietermaritzburg",
+          summary: "Following fiery protests by Voortrekker women led by Susanna Smit in Pietermaritzburg, the Volksraad submits to British annexation in August 1843; many Trekkers trek back over the Drakensberg."
+        },
+        {
+          index: 3,
+          year: "1846–1849",
+          era: "1846–1849 — Shepstone Locations & Hut Tax",
+          monarch: "King Mpande kaSenzangakhona",
+          polity: "British Colonial Administration (Indirect Rule)",
+          title: "Native Reserves & the 7-Shilling Hut Tax",
+          siteId: "shepstone-reserves",
+          summary: "Diplomatic Agent Theophilus Shepstone demarcates rural locations for Natal's African population and introduces an annual Hut Tax in 1849 to raise colonial revenue and encourage wage labour."
+        },
+        {
+          index: 4,
+          year: "1851–1854",
+          era: "1851–1854 — Sugar Breakthrough & Durban Charter",
+          monarch: "King Mpande kaSenzangakhona",
+          polity: "British Colony & Municipal Borough",
+          title: "Morewood's Compensation Mill & Durban Borough (1854)",
+          siteId: "north-coast-sugar",
+          summary: "Edmund Morewood produces Natal's first granulated sugar at Compensation in 1851; Durban receives municipal borough status in May 1854 as coastal sugar estates expand."
+        },
+        {
+          index: 5,
+          year: "2 Dec 1856",
+          era: "1856 — Royal Charter & Battle of Ndondakusuka",
+          monarch: "King Mpande kaSenzangakhona",
+          polity: "Separate British Crown Colony (Charter of 1856)",
+          title: "Zulu Succession War at Ndondakusuka",
+          siteId: "ndondakusuka",
+          summary: "While Natal becomes a separate Crown Colony under the Charter of 1856, Princes Cetshwayo (uSuthu) and Mbuyazi (iziGqoza) clash near the lower Thukela, establishing Cetshwayo as de facto heir."
+        },
+        {
+          index: 6,
+          year: "1859–1860",
+          era: "1859–1860 — Law 14 & Arrival of Indian Settlers",
+          monarch: "King Mpande / Prince Cetshwayo",
+          polity: "British Crown Colony (Legislative Council)",
+          title: "SS Truro (16 Nov 1860) & SS Belvedere Arrive at Point",
+          siteId: "port-natal",
+          summary: "Unable to compel self-sufficient Zulu homesteaders onto low-wage plantations, planters secure Law 14 of 1859; the first 342 indentured workers arrive aboard the SS Truro from Madras."
+        },
+        {
+          index: 7,
+          year: "1861–1863",
+          era: "1861–1863 — Plantation Expansion & Barracks",
+          monarch: "King Mpande / Prince Cetshwayo",
+          polity: "British Crown Colony",
+          title: "Coastal Sugar Estates & Addington / Magazine Barracks",
+          siteId: "north-coast-sugar",
+          summary: "Over 2,500 Indian indentured labourers are assigned to estates from Umzinto to Tongaat, as well as municipal works, railway construction, and harbour landing crews."
+        },
+        {
+          index: 8,
+          year: "1864–1865",
+          era: "1864–1865 — Expiry of First Indentures & Market Gardens",
+          monarch: "King Mpande / Prince Cetshwayo",
+          polity: "British Crown Colony",
+          title: "Early Free Indians & Cato Manor / Springfield Gardens",
+          siteId: "cato-manor",
+          summary: "As the initial five-year indentures expire in November 1865, pioneer Indian settlers lease plots around Cato Manor, Springfield, and Clare Estate, transforming Durban's fresh produce supply."
+        }
+      ],
+
+      sites: [
+        {
+          id: "port-natal",
+          name: "Port Natal / Durban Harbour & Point",
+          category: "Port of Entry, Borough & Immigration Depot",
+          coords: "29°52′S, 31°02′E",
+          activeYears: "1839–1865",
+          x: 530,
+          y: 530,
+          faction: "indian",
+          visualId: "truro-harbour-1860",
+          visualTitle: "SS Truro at Port Natal Outer Anchorage & Point Landing (16 Nov 1860)",
+          visualBadge: "1860 Wet-Plate Photo Study",
+          visualNote: "By the late 1850s, wet-plate collodion photography had arrived in Durban (pioneered by photographers such as Franz Lauffer). Because the sandbar blocked deep-draught ships until breakwater works progressed, passengers aboard the SS Truro were ferried ashore in lighters to the Point Immigration Depot.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Harbour Trade & Dock Labour",
+              body: "Although Port Natal had become a British colonial port, Zulu-speaking men from coastal chiefdoms (including Thuli and Cele clans) worked selectively as short-term stevedores and 'togt' (daily-paid) labourers at the Point. Crucially, they refused multi-year plantation contracts so they could return home for ploughing and harvest cycles.",
+              quote: "Our young men would carry cargo at the harbour for a moon or two to buy a blanket or pay the hut tax, then return to their fathers' cattle.",
+              citation: "Oral recollections of coastal labour in The James Stuart Archive, Vol. 3"
+            },
+            british: {
+              heading: "British Historiography: Borough Charter & Sandbar Engineering",
+              body: "Proclaimed a municipal Borough on 15 May 1854 with George Cato as its first Mayor, Durban grew rapidly as Natal's sole seaport. Merchants petitioned London relentlessly for harbour dredgers to deepen the Bluff sandbar and for coolie immigration schemes to turn coastal bush into profitable sugar exports.",
+              quote: "Without a reliable supply of steady agricultural labour, the fertile coastlands of Durban County must remain an uncultivated wilderness.",
+              citation: "Natal Mercury Editorial, Durban, 1859 (Killie Campbell Africana Library)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Loss of the Republic's Port",
+              body: "Between 1839 and May 1842, the Natalia Volksraad collected customs duties at Port Natal and planned a harbour settlement named Congella. British military occupation in 1842–1843 cut the Voortrekker republics off from independent sea access—a geopolitical theme that shaped Boer-British relations for the rest of the century.",
+              quote: "With the British flag hoisted over the Point, the Volksraad lost its sole window onto the Indian Ocean.",
+              citation: "Synthesis from Voortrekker archival records in John Bird, Annals of Natal, Vol. 2"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Arrival of the SS Truro & SS Belvedere",
+              body: "On 16 November 1860, the paddle-steamer SS Truro docked from Madras carrying 342 Tamil- and Telugu-speaking indentured workers (men, women, and children), followed ten days later by the SS Belvedere from Calcutta. Housed initially in rough wood-and-iron barracks at Addington and the Point, they brought skilled agriculture, temple traditions, and resilience despite harsh quarantine and contract laws.",
+              quote: "On the 16th of November 1860, the first immigrants landed at Port Natal—artisans, cultivators, and families whose labour built the coastal economy.",
+              citation: "Surendra Bhana & Joy Brain, Setting Down Roots: Indian Migrants in South Africa, 1860–1911"
+            }
+          },
+          artifactIds: ["ss-truro-manifest-1860", "durban-borough-charter-1854"]
+        },
+        {
+          id: "congella",
+          name: "Congella (1842 Battlefield & Dick King's Route)",
+          category: "Republican-British Flashpoint",
+          coords: "29°53′S, 30°59′E",
+          activeYears: "May–June 1842",
+          x: 495,
+          y: 548,
+          faction: "conflict",
+          visualId: "congella-night-raid",
+          visualTitle: "Night Engagement along the Mangrove Flats at Congella (23 May 1842)",
+          visualBadge: "1842 Period Engraving",
+          visualNote: "Thomas Baines and contemporary military sketches depict Captain Smith's moonlight march along the low-tide sandflats toward Congella, where Voortrekker sharpshooters concealed in the mangroves ambushed the British column.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Watching European Rivals Clash",
+              body: "King Mpande observed the May 1842 war between the Boers and British at Port Natal with astute diplomacy. Although Pretorius sought Zulu military backing, Mpande stayed neutral—recognizing that a divided European presence weakened Boer pressure on the Thukela border.",
+              quote: "King Mpande watched the two white houses fight by the bay, keeping his regiments north of the Thukela.",
+              citation: "Testimony context in Jeff Guy, The Destruction of the Zulu Kingdom"
+            },
+            british: {
+              heading: "British Historiography: Siege of the Old Fort & Dick King's Ride",
+              body: "After losing 17 killed and two field guns at Congella on 23 May 1842, Captain Smith retreated to his earthen camp (today's Old Fort). Trader Richard 'Dick' King and his young Zulu guide Ndongeni kaXoki slipped across the bay at night and rode 960 km across rivers and rugged terrain to Grahamstown in 10 days, bringing HMS Southampton to lift the 26-day siege.",
+              quote: "Through swollen rivers and hostile country, Dick King and Ndongeni carried the desperate dispatch that saved the British garrison.",
+              citation: "Captain T.C. Smith's Official Despatch, June 1842 (Bird, Annals of Natal, Vol. 2)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Victory at Congella",
+              body: "Commandant-General Andries Pretorius led roughly 300 burghers at Congella, routing Captain Smith's 26th Regiment and capturing the Point supply depot. Although the arrival of British naval reinforcements aboard HMS Southampton forced a truce in July 1842, Congella remained celebrated in Afrikaner memory as a tactical triumph.",
+              quote: "By moonlight along the bay shore, our burghers turned back the British column and captured their cannon.",
+              citation: "Andries Pretorius report to the Natalia Volksraad, May 1842"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: From Battlefield to Umbilo / Congella Gardens",
+              body: "Twenty years after the 1842 skirmish, the low-lying alluvial soils between Congella and the Umbilo River were drained and cultivated by time-expired Indian market gardeners, while early Hindu shrines were erected along the Umbilo riverbank.",
+              quote: "Along the Umbilo and Congella flats, former estate workers turned marshland into thriving vegetable plots supplying Durban.",
+              citation: "Natal Indian Archive / Bhana & Brain, Setting Down Roots"
+            }
+          },
+          artifactIds: ["dick-king-dispatch-bag"]
+        },
+        {
+          id: "pietermaritzburg",
+          name: "Pietermaritzburg & Fort Napier",
+          category: "Republican Capital & British Seat of Government",
+          coords: "29°36′S, 30°23′E",
+          activeYears: "1839–1865",
+          x: 425,
+          y: 465,
+          faction: "afrikaans",
+          visualId: "pmb-fort-napier",
+          visualTitle: "Fort Napier Overlooking Pietermaritzburg & the Legislative Council (c. 1858)",
+          visualBadge: "1858 Early Colonial Photo",
+          visualNote: "Established in August 1843 on the hill overlooking Pietermaritzburg, Fort Napier housed the British garrison (45th Regiment) and symbolized imperial authority over the former Boer capital.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: uMgungundlovu & Colonial Law",
+              body: "In Pietermaritzburg, the colonial administration promulgated the Native Administration Ordinance of 1849, appointing the Lieutenant-Governor as 'Supreme Chief' over Natal's African population—attempting to co-opt traditional Zulu chieftaincy into British colonial governance.",
+              quote: "The white government in uMgungundlovu claimed the title of Supreme Chief, demanding taxes from every hearth.",
+              citation: "Historical analysis in Brookes & Webb, A History of Natal"
+            },
+            british: {
+              heading: "British Historiography: Annexation (1843) & Royal Charter (1856)",
+              body: "Special Commissioner Henry Cloete arrived in Pietermaritzburg in 1843 to negotiate the submission of the Natalia Volksraad. Initially governed as an autonomous district of the Cape Colony, Natal received its own Royal Charter in July 1856, creating a partially elected Legislative Council in Pietermaritzburg.",
+              quote: "Her Majesty has been graciously pleased to constitute the District of Natal into a distinct and separate Colony.",
+              citation: "Royal Charter of Natal, 15 July 1856 (Natal Colonial Archives)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Susanna Smit & the Second Trek",
+              body: "During the August 1843 Volksraad sessions in Pietermaritzburg, a delegation of Voortrekker women led by Susanna Smit (wife of missionary Erasmus Smit) confronted Commissioner Cloete, declaring they would rather walk barefoot back over the Drakensberg than live under British rule. Most Trekkers subsequently left Natal for the Highveld.",
+              quote: "We will go barefoot over the Drakensberg to meet independence or death rather than bow again to British authority.",
+              citation: "Henry Cloete, Five Lectures on the Emigration of the Dutch Farmers (1856)"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Inland Artisans & Colonial Petitions",
+              body: "By the early 1860s, small numbers of Indian indentured workers and domestic/municipal labourers were transferred inland to Pietermaritzburg to work on roads, brickyards, and hotel kitchens. From Pietermaritzburg's Legislative Council, Governor John Scott and the Coolie Immigration Department administered Law 14 of 1859.",
+              quote: "Every employer inland or on the coast was required to register contracts through the Immigration Agent's office.",
+              citation: "Coolie Immigration Department Records, Pietermaritzburg Archives Repository"
+            }
+          },
+          artifactIds: ["annexation-proclamation-1843", "natal-royal-charter-1856"]
+        },
+        {
+          id: "north-coast-sugar",
+          name: "North Coast Sugar Belt (Compensation & Verulam)",
+          category: "Plantation Economy & Indentured Estates",
+          coords: "29°31′S, 31°12′E",
+          activeYears: "1851–1865",
+          x: 568,
+          y: 468,
+          faction: "british",
+          visualId: "morewood-sugar-mill",
+          visualTitle: "Edmund Morewood's Wooden Roller Mill & Cane Fields at Compensation (1851)",
+          visualBadge: "Archival Plantation Plate",
+          visualNote: "Using ship masts as vertical wooden rollers driven by oxen, Edmund Morewood crushed Uba and Bourbon cane at Compensation (near Ballito) in 1851, sparking Natal's sugar boom.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Why Homesteaders Rejected Plantation Labour",
+              body: "British planters complained bitterly of a 'labour shortage', yet hundreds of thousands of Zulu-speaking people lived in Natal. Because Zulu homesteads (imizi) possessed cattle, fertile reserve land, and strong family production, men saw no reason to endure grueling 12-hour shifts cutting cane for 10 shillings a month.",
+              quote: "Why should a man leave his own cattle and gardens to cut cane from sunrise to dark for a white planter's shilling?",
+              citation: "Historiographical synthesis from Jeff Guy & Keletso Atkins, The Moon Is Dead! Give Us Our Money!"
+            },
+            british: {
+              heading: "British Historiography: King Sugar & Law 14 of 1859",
+              body: "Following Morewood's 1851 success, steam-powered sugar mills sprang up at Verulam, Mount Edgecombe, Tongaat, and Isipingo. Facing bankruptcy without year-round harvest labour, the Natal Legislative Council passed Law 14 of 1859, authorizing state-subsidized importation of indentured workers from British India.",
+              quote: "Sugar is now proven to be the staple export of Natal; only imported Indian labour stands between the planter and ruin.",
+              citation: "Petition of Victoria County Sugar Planters to Governor John Scott, 1858"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Pastoral Farming vs. Coastal Plantations",
+              body: "The remaining Afrikaans families in Natal—concentrated mainly in the midlands around Weenen, Greytown, and Umvoti—practiced extensive cattle and maize farming rather than capital-intensive coastal sugar monoculture, though they closely watched colonial labour legislation.",
+              quote: "Our farmers inland kept to stock-breeding and grain, leaving the humid coastlands to the English sugar companies.",
+              citation: "Regional agricultural context in Brookes & Webb, A History of Natal"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Five-Year Indentures on the Estates",
+              body: "Assigned to estates such as Tongaat, Phoenix, Verulam, and Isipingo, indentured workers worked six days a week from dawn to dusk for 10 shillings a month in Year 1 (rising to 12s in Year 3) plus rations of rice, dhal, ghee, and salt fish. Despite strict pass laws and wage deductions for illness, workers built vibrant communities, temples, and mutual-aid networks.",
+              quote: "We signed the agreement in Madras thinking of five years' work and return or free land, yet the mill bell rang before dawn every day.",
+              citation: "Oral testimonies collected by the Wragg Commission (1885–1887) & Bhana, Indentured Indian Emigrants"
+            }
+          },
+          artifactIds: ["morewood-sugar-mill-model", "law-14-indenture-contract"]
+        },
+        {
+          id: "shepstone-reserves",
+          name: "Shepstone Reserves (Umlazi & Zwartkop)",
+          category: "Native Locations & Indirect Rule",
+          coords: "29°45′S, 30°38′E",
+          activeYears: "1846–1865",
+          x: 465,
+          y: 500,
+          faction: "british",
+          visualId: "shepstone-reserve-map",
+          visualTitle: "Demarcation of Natal Native Locations & Hut Tax Collection (1849)",
+          visualBadge: "Colonial Survey Diagram",
+          visualNote: "Between 1846 and 1864, Theophilus Shepstone demarcated 42 scattered rural locations (totaling ~2 million acres) across broken terrain, insulating homestead production while taxing huts to fund colonial administration.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Preserving Homestead Autonomy",
+              body: "Many refugees and returning clans accepted the Locations (such as Umlazi, Inanda, and Zwartkop) because they allowed families to live under recognized amakhosi (chiefs) and retain cattle and communal grazing, avoiding direct farm tenancy under white landlords.",
+              quote: "In the locations under Somtsewu (Shepstone), our people kept their chiefs and their cattle, though the hut tax weighed heavily every year.",
+              citation: "Testimonies on Somtsewu in The James Stuart Archive, Vol. 4"
+            },
+            british: {
+              heading: "British Historiography: The 'Shepstone System' of Indirect Rule",
+              body: "Lacking British troops or money to govern over 100,000 African residents directly, Secretary for Native Affairs Theophilus Shepstone ('Somtsewu') governed through customary law, appointed chiefs, and an annual 7-shilling Hut Tax (1849). This model later influenced British indirect rule across Africa and foreshadowed segregation.",
+              quote: "By ruling through their own hereditary chiefs and customary law, peace has been preserved across Natal without a single regiment.",
+              citation: "Theophilus Shepstone, Evidence to the Natal Native Commission (1852)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Critique of Large Reserves",
+              body: "Both the former Natalia Volksraad and remaining white farmers opposed Shepstone's large reserves, arguing that locking away two million acres of land deprived white farms of cheap resident squatters and labour tenants.",
+              quote: "The locations are far too extensive, enabling the natives to live independently without entering the service of the farmers.",
+              citation: "1852–1853 Natal Native Commission Report (colonial farmer testimonies)"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Intersecting Colonial Labour Policies",
+              body: "Shepstone's reserve system directly triggered Indian immigration: because the locations enabled Zulu homesteaders to remain economically self-reliant, colonial planters turned to India to fill the plantation labour gap—creating parallel, racially segmented labour regimes in Natal.",
+              quote: "Indian indenture was introduced precisely because the Shepstone reserve system shielded Zulu homesteads from full proletarianization.",
+              citation: "Historiographical analysis in Leonard Thompson, A History of South Africa"
+            }
+          },
+          artifactIds: ["hut-tax-token-1849"]
+        },
+        {
+          id: "ondini",
+          name: "oNdini / Nodwengu (King Mpande's Capital)",
+          category: "Independent Zulu Kingdom Heartland",
+          coords: "28°19′S, 31°25′E",
+          activeYears: "1840–1865",
+          x: 640,
+          y: 245,
+          faction: "zulu",
+          visualId: "nodwengu-royal-court",
+          visualTitle: "King Mpande's Royal Ikhanda at Nodwengu in the Mahlabathini Plain (1850s)",
+          visualBadge: "Period Sketch & Site Plan",
+          visualNote: "Following the 1840 defeat of Dingane, King Mpande ruled for 32 years (1840–1872) from Nodwengu in the Mahlabathini plain, preserving full Zulu political and military independence north of the Thukela River.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: King Mpande's Long Peace & Statecraft",
+              body: "Often underestimated by colonial writers, King Mpande kaSenzangakhona was a master diplomat. By maintaining the Thukela River boundary with Britain while refusing to cede Zulu sovereignty, Mpande rebuilt the amabutho regiments, managed ivory and cattle trade, and kept the Zulu Kingdom completely independent throughout 1840–1865.",
+              quote: "Mpande ruled for thirty-two harvests in peace with the English across the Thukela, keeping the nation whole.",
+              citation: "Magema M. Fuze, Abantu Abamnyama (1922) & James Stuart Archive"
+            },
+            british: {
+              heading: "British Historiography: Buffer Diplomacy Across the Thukela",
+              body: "British officials in Pietermaritzburg respected the 1843 Thukela-Mzinyathi border treaty with King Mpande, viewing the independent Zulu Kingdom as a stable northern neighbour while hunting and trading parties (including John Dunn and ivory hunters) visited Nodwengu.",
+              quote: "King Panda [Mpande] has strictly observed the boundary of the Tugela River since the proclamation of Her Majesty's authority.",
+              citation: "Lieutenant-Governor Benjamin Pine, Despatch to Colonial Office, 1851"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: The 1840 Alliance & Blood River Vow",
+              body: "In late 1839, Mpande allied with Andries Pretorius against Dingane. After Mpande's regiments defeated Dingane at Maqongqo in January 1840, Pretorius proclaimed Mpande King of the Zulu in February 1840 in exchange for 36,000 cattle and recognition of Voortrekker land claims.",
+              quote: "On the banks of the Black Mfolozi, Commandant Pretorius recognized Mpande as King of the Zulus in lasting alliance.",
+              citation: "Minutes of the Pretorius-Mpande Meeting, February 1840 (Bird, Annals of Natal)"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Early Cross-Border Traders & Artisans",
+              body: "While formal Indian indenture was confined to British Natal south of the Thukela between 1860 and 1865, goods harvested and milled by Indian workers in Durban—sugar, textiles, and metalware—entered the northern ivory and cattle trade routes reaching Zululand.",
+              quote: "Coastal sugar and imported goods moved steadily northward across the Thukela drift along established wagon trails.",
+              citation: "Regional trade context in Bhana & Brain, Setting Down Roots"
+            }
+          },
+          artifactIds: ["mpande-diplomatic-staff"]
+        },
+        {
+          id: "ndondakusuka",
+          name: "Ndondakusuka (1856 Zulu Succession Battle)",
+          category: "Lower Thukela Civil War Flashpoint",
+          coords: "29°10′S, 31°25′E",
+          activeYears: "2 December 1856",
+          x: 615,
+          y: 375,
+          faction: "conflict",
+          visualId: "ndondakusuka-battle",
+          visualTitle: "Clash of the uSuthu & iziGqoza Regiments near the Lower Thukela (2 Dec 1856)",
+          visualBadge: "Historical Battle Diagram",
+          visualNote: "Triggered by rival claims to the Zulu throne between King Mpande's sons Cetshwayo (backed by the uSuthu faction) and Mbuyazi (backed by the iziGqoza faction and border trader John Dunn), the battle was fought beside the flooded Thukela River.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Triumph of Prince Cetshwayo & the uSuthu",
+              body: "Because King Mpande delayed naming an heir, succession rivalry split the kingdom between Prince Cetshwayo (uSuthu) and his younger brother Mbuyazi (iziGqoza). On 2 December 1856 at Ndondakusuka, Cetshwayo's disciplined regiments overwhelmed the iziGqoza, driving thousands into the swollen Thukela River. Mbuyazi was killed, making Cetshwayo the undisputed political power behind Mpande's throne.",
+              quote: "At Ndondakusuka the uSuthu swept down to the Thukela; from that day Cetshwayo held the spear of the kingdom.",
+              citation: "Testimony of Mpatshana kaSodondo, James Stuart Archive, Vol. 3"
+            },
+            british: {
+              heading: "British Historiography: Border Panic & Refugee Influx",
+              body: "The battle unfolded just north of the Thukela border, visible from Fort Williamson. Border agent Joshua Walmsley and trader John Dunn assisted Mbuyazi with a small rifle corps, while thousands of defeated iziGqoza survivors fled across the Thukela into Natal—expanding the colony's labour pool.",
+              quote: "Thousands of fugitives crossed the Tugela into Natal following Cetshwayo's decisive victory over Umbulazi [Mbuyazi].",
+              citation: "Report of Border Agent Joshua Walmsley, December 1856 (Natal Colonial Archives)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Utrecht & Northern Border Treaties",
+              body: "Following the 1856 succession crisis, Boer settlers in the Utrecht district north of the Buffalo River negotiated grazing concessions directly with Prince Cetshwayo in 1861—laying the seeds of long-running boundary disputes along the Ncome/Blood River frontier.",
+              quote: "After Ndondakusuka, border farmers turned increasingly to Prince Cetshwayo to confirm northern grazing lines.",
+              citation: "Historical summary in Laband, Rope of Sand"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Regional Context Prior to 1860",
+              body: "Although Ndondakusuka occurred four years before the SS Truro arrived, the resulting influx of Zulu refugees into Natal failed to solve the sugar planters' demand for permanent estate labour—reinforcing the colonial government's decision to pass Law 14 of 1859.",
+              quote: "Even after the 1856 influx across the Thukela, planters found refugee families unwilling to bind themselves to five-year cane contracts.",
+              citation: "Historiographical synthesis in Bhana & Brain, Setting Down Roots"
+            }
+          },
+          artifactIds: ["ndondakusuka-shield-spear"]
+        },
+        {
+          id: "cato-manor",
+          name: "Cato Manor & Springfield Market Gardens",
+          category: "Early Free Indian Settlement & Agriculture",
+          coords: "29°51′S, 30°57′E",
+          activeYears: "1864–1865",
+          x: 500,
+          y: 512,
+          faction: "indian",
+          visualId: "cato-manor-gardens",
+          visualTitle: "Early Free Indian Market Gardens along the Mngeni & Cato Manor Slopes (1865)",
+          visualBadge: "1865 Archival Reconstruction",
+          visualNote: "Upon completing their five-year indentures in November 1865, pioneer Indian settlers leased or bought small plots on the hilly outskirts of Durban (Cato Manor, Springfield, Sea Cow Lake, and Clairwood), introducing intensive market gardening.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Afro-Indian Trade in Durban's Peri-Urban Belt",
+              body: "On the hills surrounding Durban (eThekwini), early Indian market gardeners and Zulu homesteaders interacted directly outside white merchant monopolies—trading vegetables, fruit, firewood, and poultry in informal roadside markets.",
+              quote: "Around the hills of eThekwini, Indian gardeners and Zulu neighbours traded produce directly each morning.",
+              citation: "Urban social history context in Maynard Swanson & Bill Freund, Insiders and Outsiders"
+            },
+            british: {
+              heading: "British Historiography: Ending Durban's Vegetable Scarcity",
+              body: "Before 1865, Durban relied on expensive imported tinned foods and erratic inland ox-wagon deliveries for fresh vegetables. Colonial newspapers praised the rapid transformation of steep bushland around Cato Manor and Springfield into terraced gardens supplying the borough market.",
+              quote: "The industry of the time-expired Indian gardeners has already reduced the price of fresh vegetables in Durban by half.",
+              citation: "Natal Mercury report on Durban Borough Market, 1866"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Voortrekker Historiography: Shift in Coastal Land Use",
+              body: "Land originally granted to early Trekkers and English pioneers such as George Cato (Cato Manor) was subdivided and leased to industrious Indian smallholders, shifting Durban's hinterland from cattle grazing to intensive horticulture.",
+              quote: "Suburban grazing lands around Durban rapidly gave way to closely cultivated garden allotments.",
+              citation: "Early land registry notes, Pietermaritzburg Deeds Office"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: From Indenture to Free Pioneers (1865)",
+              body: "In November 1865, the first cohort from the SS Truro and SS Belvedere received their 'Free Certificates'. Rather than returning to India, many chose to stay—leasing plots at Cato Manor, Springfield, and Clairwood, establishing Durban's earliest temples and mosques, and laying the roots of South Africa's permanent Indian community.",
+              quote: "With our five-year discharge certificates in hand in November 1865, we cleared the bush at Cato Manor and planted our own seeds.",
+              citation: "Gandhi-Luthuli Documentation Centre (UKZN) & Bhana & Brain, Setting Down Roots"
+            }
+          },
+          artifactIds: ["free-certificate-1865", "cato-manor-lease-deed"]
+        }
+      ],
+
+      artifacts: [
+        {
+          id: "annexation-proclamation-1843",
+          siteId: "pietermaritzburg",
+          year: "12 May 1843",
+          title: "Governor Napier's Proclamation of the Annexation of Natal",
+          origin: "British Imperial Proclamation",
+          repository: "Pietermaritzburg Archives Repository",
+          summary: "Issued by Cape Governor Sir George Napier and implemented by Commissioner Henry Cloete in Pietermaritzburg, declaring Natal a British district while promising equality before the law without distinction of colour or origin."
+        },
+        {
+          id: "dick-king-dispatch-bag",
+          siteId: "congella",
+          year: "25 May 1842",
+          title: "Captain Smith's Urgent Dispatch & Dick King's Saddlebag",
+          origin: "British Military / Frontier Artifact",
+          repository: "Local History Museums, Durban (Old House Museum)",
+          summary: "The water-stained dispatch carried by Richard 'Dick' King and Ndongeni kaXoki across 960 km and 122 rivers from Port Natal to Grahamstown in 10 days to summon naval relief after the Battle of Congella."
+        },
+        {
+          id: "hut-tax-token-1849",
+          siteId: "shepstone-reserves",
+          year: "1849",
+          title: "Shepstone's 7-Shilling Hut Tax Receipt & Reserve Map",
+          origin: "Natal Native Affairs Administration",
+          repository: "Pietermaritzburg Archives Repository",
+          summary: "Official tax tally and cadastral sketch of the 42 Native Locations demarcated by Theophilus Shepstone, designed to fund colonial governance and pressure African homesteads into the cash economy."
+        },
+        {
+          id: "morewood-sugar-mill-model",
+          siteId: "north-coast-sugar",
+          year: "1851",
+          title: "Edmund Morewood's Wooden Roller Mill & First Granulated Sugar Sample",
+          origin: "Natal Agricultural & Industrial Artifact",
+          repository: "Campbell Collections (UKZN), Durban",
+          summary: "Preserved sample of the first granulated sugar boiled by Edmund Morewood at Compensation in 1851, proving commercial viability and launching Natal's coastal plantation economy."
+        },
+        {
+          id: "durban-borough-charter-1854",
+          siteId: "port-natal",
+          year: "15 May 1854",
+          title: "Proclamation of the Borough of Durban & First Municipal Seal",
+          origin: "Durban Town Council",
+          repository: "Durban Local History Museum / Municipal Archives",
+          summary: "Charter establishing Durban's first elected town council under Mayor George Christopher Cato, organizing street drainage, harbour ferries, and market squares."
+        },
+        {
+          id: "natal-royal-charter-1856",
+          siteId: "pietermaritzburg",
+          year: "15 Jul 1856",
+          title: "Royal Charter Constituting Natal a Separate Crown Colony",
+          origin: "British Crown / Colonial Office",
+          repository: "Pietermaritzburg Archives Repository",
+          summary: "Letters Patent detaching Natal from the Cape Colony and establishing a 16-member Legislative Council (12 elected, 4 official) with a high property franchise."
+        },
+        {
+          id: "ndondakusuka-shield-spear",
+          siteId: "ndondakusuka",
+          year: "2 Dec 1856",
+          title: "uSuthu Regimental War Shield (Isihlangu) & Short Spear (Iklwa)",
+          origin: "Zulu Military Regalia",
+          repository: "KwaZulu Cultural Museum, Ondini",
+          summary: "Ceremonial and battlefield regalia associated with Prince Cetshwayo's uSuthu regiments at the Battle of Ndondakusuka near the lower Thukela River."
+        },
+        {
+          id: "mpande-diplomatic-staff",
+          siteId: "ondini",
+          year: "c. 1850s",
+          title: "Royal Audience Gifts & Ivory Trade Tally from Nodwengu",
+          origin: "Zulu Royal Court",
+          repository: "KwaZulu Cultural Museum / Killie Campbell Library",
+          summary: "Records and diplomatic tokens illustrating King Mpande's 32-year reign of statecraft, maintaining Zulu independence north of the Thukela while regulating ivory exports."
+        },
+        {
+          id: "ss-truro-manifest-1860",
+          siteId: "port-natal",
+          year: "16 Nov 1860",
+          title: "SS Truro Ship's List & Colonial Immigration Register (No. 1–342)",
+          origin: "Indian Settler Primary Documentary Record",
+          repository: "Gandhi-Luthuli Documentation Centre (UKZN) & Pietermaritzburg Archives",
+          summary: "Original ledger recording the names, ages, villages of origin (Madras Presidency), caste/occupations, and estate assignments of the 342 pioneers aboard the SS Truro—starting with Passenger No. 1, Davarum."
+        },
+        {
+          id: "law-14-indenture-contract",
+          siteId: "north-coast-sugar",
+          year: "1859–1860",
+          title: "Law 14 of 1859 Bilingual Indenture Agreement (Tamil / English)",
+          origin: "Natal Legislative Council / Madras Emigration Agency",
+          repository: "Gandhi-Luthuli Documentation Centre (UKZN)",
+          summary: "Five-year labour contract stipulating 10 shillings monthly wages, food rations, medical care, and the right to a free return passage or Crown land grant after ten years (a land clause later repealed in 1891)."
+        },
+        {
+          id: "free-certificate-1865",
+          siteId: "cato-manor",
+          year: "Nov 1865",
+          title: "Certificate of Discharge from Industrial Service ('Free Certificate')",
+          origin: "Protector of Indian Immigrants Office",
+          repository: "Gandhi-Luthuli Documentation Centre (UKZN)",
+          summary: "Official pass issued upon completion of five years' indenture, enabling pioneer Indian families to lease market-garden land at Cato Manor, Springfield, and Clairwood."
+        }
+      ],
+
+      questions: [
+        {
+          prompt: "1. Cause & Consequence (CAPS Source Analysis): Why did Natal sugar planters lobby for Law 14 of 1859 to import indentured workers from India despite a large Zulu population living in Natal?",
+          options: [
+            "Zulu-speaking people were legally barred from entering Durban or the North Coast.",
+            "Because Zulu homesteads retained cattle and access to Shepstone's reserves, men rejected low-wage, multi-year plantation contracts.",
+            "Sugar cane could only be harvested by workers trained in Madras factories."
+          ],
+          correct: 1,
+          explanation: "Self-sufficient homestead production in the locations allowed Zulu men to avoid grueling 12-hour estate contracts for 10 shillings a month, prompting planters to import indentured labour from British India."
+        },
+        {
+          prompt: "2. Evaluating Historical Bias: In 1858, the Natal Mercury wrote that without Indian labour 'the fertile coastlands must remain an uncultivated wilderness.' What bias is evident in this source?",
+          options: [
+            "It reflects a colonial planter perspective that equated 'civilization' with export cash crops while ignoring existing African pastoral and agricultural land use.",
+            "It proves that no human beings lived along the Natal coast prior to 1858.",
+            "It shows that the Natal Mercury opposed British annexation of Natal."
+          ],
+          correct: 0,
+          explanation: "Colonial newspapers championed merchant and sugar-planter interests, dismissing indigenous subsistence farming as 'uncultivated wilderness' to justify state subsidies for labour importation."
+        },
+        {
+          prompt: "3. Visual Provenance & Technology: How do visual sources from 1855–1865 differ from those of 1824–1839 in KwaZulu-Natal?",
+          options: [
+            "Early wet-plate collodion photography had arrived in Durban and Pietermaritzburg by the late 1850s, supplementing engravings and paintings.",
+            "No sketches or paintings were made after 1843.",
+            "Colour digital satellite maps were introduced by the Royal Charter of 1856."
+          ],
+          correct: 0,
+          explanation: "By the late 1850s, wet-plate photography was practiced in Natal alongside artists like Thomas Baines—though historians still analyze framing and colonial staging carefully."
+        },
+        {
+          prompt: "4. Turning Points (1842–1843): What was the political consequence of Captain Smith's relief after the Battle of Congella and Dick King's ride to Grahamstown?",
+          options: [
+            "Britain annexed the Natalia Republic in 1843, leading many Voortrekkers to trek back over the Drakensberg into the interior.",
+            "The Natalia Volksraad annexed the Cape Colony.",
+            "King Mpande moved his royal capital to Port Natal."
+          ],
+          correct: 0,
+          explanation: "British naval reinforcement aboard HMS Southampton ended Boer control of Port Natal, resulting in Commissioner Henry Cloete's 1843 annexation and the second Trek over the Drakensberg."
+        },
+        {
+          prompt: "5. Indirect Rule & Taxation: How did Theophilus Shepstone govern Natal's African majority between 1846 and 1865?",
+          options: [
+            "By abolishing all traditional chiefs and granting universal voting rights in 1849.",
+            "Through demarcated Native Locations, customary law administered by recognized amakhosi, and an annual Hut Tax (1849).",
+            "By relocating the entire population north of the Limpopo River."
+          ],
+          correct: 1,
+          explanation: "Lacking troops and funds, Shepstone ('Somtsewu') institutionalized indirect rule via reserves, chiefs, and the Hut Tax—a system that influenced later segregation policies."
+        },
+        {
+          prompt: "6. Zulu Royal Succession: What was the significance of the Battle of Ndondakusuka on 2 December 1856?",
+          options: [
+            "Prince Cetshwayo's uSuthu defeated Prince Mbuyazi's iziGqoza near the lower Thukela, securing Cetshwayo's position as King Mpande's successor.",
+            "It ended the Anglo-Zulu War of 1879.",
+            "It marked the founding of Pietermaritzburg."
+          ],
+          correct: 0,
+          explanation: "Ndondakusuka resolved the succession crisis during King Mpande's reign in favour of Prince Cetshwayo, while driving thousands of iziGqoza refugees into Natal."
+        },
+        {
+          prompt: "7. Primary Documentary Analysis: Which two steamships brought the first contingents of Indian indentured settlers to Port Natal in November 1860?",
+          options: [
+            "HMS Southampton and the Mary",
+            "SS Truro (from Madras) and SS Belvedere (from Calcutta)",
+            "SS Great Britain and the Waldensian"
+          ],
+          correct: 1,
+          explanation: "The SS Truro arrived on 16 November 1860 with 342 passengers from Madras, followed on 26 November 1860 by the SS Belvedere from Calcutta."
+        },
+        {
+          prompt: "8. Economic Transition (1865): How did time-expired Indian settlers reshape Durban's local economy starting in November 1865?",
+          options: [
+            "They established market gardens at Cato Manor, Springfield, and Clairwood, ending Durban's chronic shortage of fresh produce.",
+            "They immediately closed all sugar mills on the North Coast.",
+            "They took over Fort Napier from the British garrison."
+          ],
+          correct: 0,
+          explanation: "Upon receiving their Free Certificates in November 1865, pioneer Indian families leased peri-urban plots around Durban and became the primary suppliers of fresh fruit and vegetables."
+        }
+      ],
+
+      bibliography: [
+        {
+          title: "Setting Down Roots: Indian Migrants in South Africa, 1860–1911",
+          author: "Surendra Bhana & Joy B. Brain (Witwatersrand University Press, 1990)",
+          type: "Foundational Indian Settler Historiography & Ship Lists"
+        },
+        {
+          title: "The James Stuart Archive of Recorded Oral Evidence Relating to the History of the Zulu and Neighbouring Peoples (Vols. 1–6)",
+          author: "Edited by C. de B. Webb & J.B. Wright (University of Natal Press)",
+          type: "Primary Zulu Oral Historiography"
+        },
+        {
+          title: "The Annals of Natal, 1495 to 1845 (Vols. 1 & 2)",
+          author: "Compiled by John Bird (1888)",
+          type: "Primary Colonial, Missionary & Voortrekker Records"
+        },
+        {
+          title: "The Heretic: A Study of the Life of John William Colenso, 1814–1883 & The Destruction of the Zulu Kingdom",
+          author: "Jeff Guy (Ravan Press, 1979 / 1983)",
+          type: "Critical Historiography on Shepstone, Colenso & Zululand"
+        },
+        {
+          title: "The Moon Is Dead! Give Us Our Money! The Cultural Origins of an African Work Ethic, Natal, South Africa, 1843–1900",
+          author: "Keletso E. Atkins (Heinemann, 1993)",
+          type: "Social & Labour History of Zulu Homesteaders"
+        },
+        {
+          title: "A History of Natal",
+          author: "Edgar H. Brookes & Colin de B. Webb (University of Natal Press, 1965)",
+          type: "Standard Regional Reference"
+        },
+        {
+          title: "Gandhi-Luthuli Documentation Centre & Killie Campbell Africana Library Collections",
+          author: "University of KwaZulu-Natal (UKZN), Durban",
+          type: "Primary Archival Repositories (SS Truro Ledgers & Colonial Manuscripts)"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       2. BESPOKE SVG GENERATOR: REGIONAL RELIEF MAP & ARCHIVAL VISUAL PLATES
+       ========================================================================= */
+    const NATAL_SVG = {
+      renderTerrainBase() {
+        return `
+          <!-- Coastal Shelf & Landmass of Natal / Zululand -->
+          <path d="M 60,40 L 790,40 L 790,140 C 745,210 695,295 620,415 C 575,485 545,525 535,532 C 525,538 518,530 526,522 C 534,515 532,535 510,565 C 470,615 435,650 410,670 L 60,670 Z"
+                fill="var(--canvas-land)" stroke="var(--canvas-land-stroke)" stroke-width="2.5" />
+
+          <!-- Bluff Spit Accent near Port Natal -->
+          <path d="M 526,536 Q 534,548 522,558" fill="none" stroke="var(--canvas-land-stroke)" stroke-width="4" stroke-linecap="round" />
+          <text x="546" y="566" class="hex-label" fill="var(--text-muted)" font-size="10">The Bluff</text>
+
+          <!-- uKhahlamba / Drakensberg Escarpment Relief -->
+          <g fill="var(--canvas-relief)" stroke="var(--canvas-land-stroke)" stroke-width="1">
+            <polygon points="150,150 185,95 220,150" />
+            <polygon points="180,190 220,120 260,190" />
+            <polygon points="205,245 245,175 285,245" />
+            <polygon points="195,305 235,235 275,305" />
+            <polygon points="175,375 215,300 255,375" />
+            <polygon points="145,450 185,380 225,450" />
+          </g>
+          <text x="145" y="135" class="hex-label" fill="var(--text-muted)" font-size="11" font-weight="700" transform="rotate(-24 145,135)">
+            uKHAHLAMBA / DRAKENSBERG
+          </text>
+
+          <!-- Shaded Coastal Sugar Belt Zone (North & South Coast) -->
+          <path d="M 555,445 Q 585,415 605,390 L 620,402 Q 592,455 548,512 Z"
+                fill="rgba(44, 94, 79, 0.16)" stroke="var(--accent-secondary)" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="618" y="445" class="hex-label" fill="var(--accent-secondary)" font-size="9.5" font-weight="700">North Coast Sugar Belt</text>
+
+          <!-- Major Rivers: Thukela (1843 Border), Mngeni, Mzimkhulu -->
+          <g fill="none" stroke="#4a7c8c" stroke-width="2.4" stroke-linecap="round" opacity="0.88">
+            <!-- Thukela River (Colony / Zulu Kingdom Boundary) -->
+            <path d="M 235,245 Q 350,275 460,315 T 648,385" />
+            <!-- Mngeni & Msunduzi -->
+            <path d="M 355,435 Q 435,465 532,520" />
+            <!-- Mzimkhulu / Southern Coast -->
+            <path d="M 275,545 Q 365,585 442,630" />
+          </g>
+          <text x="485" y="318" class="hex-label" fill="#366270" font-size="10" font-weight="700" font-style="italic">Thukela River (1843 Border)</text>
+          <text x="362" y="448" class="hex-label" fill="#366270" font-size="9.5" font-style="italic">Msunduzi</text>
+          <text x="605" y="535" class="hex-label" fill="#366270" font-size="11" font-weight="700">INDIAN OCEAN</text>
+
+          <!-- Historical Wagon & Coastal Routes -->
+          <g fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-dasharray="6,5">
+            <!-- Main Durban - Pietermaritzburg - Drakensberg Wagon Road -->
+            <path d="M 530,530 Q 475,495 425,465 T 245,235" />
+            <!-- Dick King's Southern Ride Route -->
+            <path d="M 495,548 Q 445,605 395,655" stroke="var(--danger)" />
+          </g>
+          <text x="342" y="642" class="hex-label" fill="var(--danger)" font-size="9.5" font-weight="700">Dick King's Route to Grahamstown (1842) &darr;</text>
+        `;
+      },
+
+      getVisualPlate(visualId) {
+        const plates = {
+          "truro-harbour-1860": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#e8dbc3"/>
+              <!-- Sepia Vignette Border -->
+              <rect x="6" y="6" width="408" height="208" fill="none" stroke="#665340" stroke-width="1.5"/>
+              <!-- Sea & Bluff -->
+              <path d="M0,125 Q180,118 420,128 L420,220 L0,220 Z" fill="#c7b698"/>
+              <path d="M265,126 Q335,88 420,108 L420,128 Z" fill="#7c664a"/>
+              <!-- SS Truro Paddle-Steamer -->
+              <path d="M120,122 L215,122 L205,138 L130,138 Z" fill="#3a2618"/>
+              <rect x="162" y="95" width="9" height="27" fill="#231911"/>
+              <circle cx="168" cy="130" r="9" fill="#8b3a1e" stroke="#fffdf8" stroke-width="1.5"/>
+              <line x1="142" y1="88" x2="142" y2="122" stroke="#231911" stroke-width="1.8"/>
+              <line x1="192" y1="92" x2="192" y2="122" stroke="#231911" stroke-width="1.8"/>
+              <!-- Lighter Ferry Boat -->
+              <path d="M55,152 L98,152 L92,162 L61,162 Z" fill="#6e2c15"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate I: SS Truro &amp; Point Landing Lighters (16 Nov 1860)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#5c4936">Wet-Plate Collodion Study: 342 pioneers arriving from Madras across the Bluff bar</text>
+            </svg>`,
+          "congella-night-raid": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#2c241d"/>
+              <!-- Moonlight over Bay -->
+              <circle cx="345" cy="52" r="18" fill="#f3ead8" opacity="0.85"/>
+              <path d="M0,145 Q210,132 420,148 L420,220 L0,220 Z" fill="#47595e"/>
+              <!-- Mangrove Thicket & British Column -->
+              <path d="M0,115 Q95,95 165,135 L0,145 Z" fill="#1e2b22"/>
+              <g fill="#d9cbb0">
+                <rect x="210" y="130" width="8" height="14"/>
+                <rect x="228" y="130" width="8" height="14"/>
+                <rect x="246" y="130" width="8" height="14"/>
+              </g>
+              <line x1="145" y1="122" x2="205" y2="134" stroke="#eab308" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#f3ead8" font-weight="bold">Plate II: Moonlight Engagement at Congella (23 May 1842)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#cbb797">Engraving reconstruction: Pretorius's burghers ambushing Capt. Smith's column</text>
+            </svg>`,
+          "pmb-fort-napier": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Ridge & Fort Napier Barracks -->
+              <path d="M0,110 Q140,70 280,105 L420,125 L420,220 L0,220 Z" fill="#d4c3a3"/>
+              <rect x="85" y="74" width="95" height="20" fill="#8b3a1e" stroke="#231911"/>
+              <line x1="132" y1="48" x2="132" y2="74" stroke="#231911" stroke-width="2"/>
+              <rect x="132" y="48" width="22" height="13" fill="#2c5e4f"/>
+              <!-- Pietermaritzburg Town Grid Below -->
+              <g fill="#fffdf8" stroke="#665340" stroke-width="1">
+                <rect x="165" y="140" width="42" height="16"/>
+                <rect x="220" y="142" width="48" height="16"/>
+                <rect x="280" y="145" width="42" height="16"/>
+              </g>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate III: Fort Napier Garrison Overlooking Pietermaritzburg (c. 1856)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#665340">Seat of British colonial authority following the 1843 Annexation &amp; 1856 Charter</text>
+            </svg>`,
+          "morewood-sugar-mill": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <path d="M0,145 Q210,135 420,150 L420,220 L0,220 Z" fill="#cbb797"/>
+              <!-- Wooden Roller Mill Frame -->
+              <rect x="135" y="80" width="12" height="75" fill="#5c3a21"/>
+              <rect x="215" y="80" width="12" height="75" fill="#5c3a21"/>
+              <rect x="125" y="75" width="112" height="12" fill="#8b3a1e"/>
+              <!-- Vertical Crushing Rollers -->
+              <rect x="155" y="87" width="22" height="58" fill="#a67c1e" stroke="#231911"/>
+              <rect x="183" y="87" width="22" height="58" fill="#a67c1e" stroke="#231911"/>
+              <!-- Boiling House Chimney -->
+              <rect x="285" y="65" width="24" height="88" fill="#8b3a1e" stroke="#231911"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate IV: Morewood's Compensation Sugar Mill (1851)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#665340">Ox-driven wooden rollers &amp; open boiling pans producing Natal's first granulated sugar</text>
+            </svg>`,
+          "shepstone-reserve-map": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Patchwork Cadastral Survey -->
+              <g stroke="#665340" stroke-width="1.2">
+                <rect x="45" y="48" width="95" height="65" fill="#2c5e4f" fill-opacity="0.35"/>
+                <rect x="140" y="48" width="110" height="65" fill="#fffdf8"/>
+                <rect x="250" y="48" width="120" height="65" fill="#2c5e4f" fill-opacity="0.35"/>
+                <rect x="45" y="113" width="130" height="68" fill="#fffdf8"/>
+                <rect x="175" y="113" width="95" height="68" fill="#2c5e4f" fill-opacity="0.35"/>
+                <rect x="270" y="113" width="100" height="68" fill="#fffdf8"/>
+              </g>
+              <text x="54" y="84" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Umlazi Location</text>
+              <text x="262" y="84" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Inanda Location</text>
+              <text x="182" y="150" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Zwartkop Loc.</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate V: Shepstone's Patchwork Reserve Survey (1846–1864)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#665340">Shaded blocks: 42 demarcated Native Locations interspersed with Crown &amp; settler farms</text>
+            </svg>`,
+          "nodwengu-royal-court": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <path d="M0,100 Q150,72 300,98 T420,90 L420,220 L0,220 Z" fill="#d9cbb0"/>
+              <ellipse cx="210" cy="145" rx="135" ry="46" fill="none" stroke="#8b3a1e" stroke-width="9" stroke-dasharray="7,4"/>
+              <ellipse cx="210" cy="145" rx="68" ry="22" fill="#cbb797" stroke="#5c4228" stroke-width="2"/>
+              <text x="155" y="148" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">Nodwengu Isibaya</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VI: King Mpande's Capital at Nodwengu (Mahlabathini, 1850s)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#665340">Seat of independent Zulu sovereignty north of the Thukela River (1840–1872)</text>
+            </svg>`,
+          "ndondakusuka-battle": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Flooded Thukela River -->
+              <path d="M285,35 Q315,115 290,200" fill="none" stroke="#4a7c8c" stroke-width="24"/>
+              <!-- uSuthu Crescent -->
+              <path d="M95,70 Q155,115 95,165" fill="none" stroke="#8b3a1e" stroke-width="8" stroke-linecap="round"/>
+              <text x="45" y="62" font-family="sans-serif" font-size="10" fill="#8b3a1e" font-weight="bold">Cetshwayo (uSuthu)</text>
+              <!-- iziGqoza Line -->
+              <line x1="225" y1="82" x2="225" y2="152" stroke="#9e2a2b" stroke-width="7" stroke-linecap="round"/>
+              <text x="180" y="72" font-family="sans-serif" font-size="10" fill="#9e2a2b" font-weight="bold">Mbuyazi (iziGqoza)</text>
+              <text x="312" y="122" font-family="sans-serif" font-size="10" fill="#231911" font-weight="bold">Thukela</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VII: Battle of Ndondakusuka (2 December 1856)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#665340">uSuthu regiments drive the iziGqoza against the flooded lower Thukela River</text>
+            </svg>`,
+          "cato-manor-gardens": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Terraced Market Garden Hills -->
+              <path d="M0,120 Q160,75 420,115 L420,220 L0,220 Z" fill="#c7d1b0" stroke="#2c5e4f" stroke-width="1.5"/>
+              <g stroke="#2c5e4f" stroke-width="2" stroke-dasharray="6,4">
+                <line x1="35" y1="138" x2="230" y2="138"/>
+                <line x1="45" y1="154" x2="250" y2="154"/>
+                <line x1="55" y1="170" x2="270" y2="170"/>
+              </g>
+              <!-- Smallholder Cottage -->
+              <rect x="295" y="126" width="44" height="24" fill="#fffdf8" stroke="#7a284e" stroke-width="1.5"/>
+              <polygon points="290,126 317,110 344,126" fill="#7a284e"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VIII: Free Indian Market Gardens at Cato Manor (Nov 1865)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#665340">Time-expired pioneers cultivating terraced vegetable plots overlooking Durban</text>
+            </svg>`
+        };
+        return plates[visualId] || plates["truro-harbour-1860"];
+      }
+    };
+
+    /* =========================================================================
+       3. APPLICATION ENGINE: MAP INTERACTION, TIMELINE SYNC & SOURCE INQUIRY
+       ========================================================================= */
+    (function () {
+      const state = {
+        timelineIdx: 0,
+        selectedSiteId: "ondini",
+        selectedPerspective: "zulu",
+        showAllArtifacts: false,
+        discoveredArtifacts: new Set(),
+        questionIdx: 0,
+        answeredQuestions: new Map(),
+        viewBox: { x: 0, y: 0, w: 820, h: 680 },
+        isDragging: false,
+        dragStart: { x: 0, y: 0 }
+      };
+
+      const FACTION_COLORS = {
+        zulu: "#8b3a1e",
+        british: "#2c5e4f",
+        afrikaans: "#a67c1e",
+        indian: "#7a284e",
+        conflict: "#9e2a2b"
+      };
+
+      const svgEl = document.getElementById("natal-map-svg");
+      const viewportEl = document.getElementById("map-viewport");
+      const sliderEl = document.getElementById("timeline-slider");
+
+      function init() {
+        try {
+          renderMap();
+          bindNavigationEvents();
+          selectTimelineMilestone(0);
+          renderQuestion();
+          updateArtifactCounters();
+        } catch (err) {
+          openModal("Archive Initialization Notice", `<p>An error occurred while loading the archive: ${err.message}</p>`);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         MAP RENDERING, PAN & ZOOM
+         --------------------------------------------------------------------- */
+      function renderMap() {
+        let html = NATAL_SVG.renderTerrainBase();
+
+        NATAL_ARCHIVE.sites.forEach((site) => {
+          const isSelected = site.id === state.selectedSiteId;
+          const fill = FACTION_COLORS[site.faction] || "#8b3a1e";
+          const radius = isSelected ? 13 : 9.5;
+          const shortLabel = site.name.split("(")[0].trim();
+
+          html += `
+            <g class="map-node" data-site-id="${site.id}" transform="translate(${site.x}, ${site.y})">
+              ${isSelected ? `<circle r="21" fill="none" stroke="${fill}" stroke-width="2.5" opacity="0.7" />` : ""}
+              <circle r="${radius}" fill="${fill}" stroke="#fffdf8" stroke-width="2.5" />
+              <circle r="3.2" fill="#fffdf8" />
+              <g class="hex-label" transform="translate(0, -17)">
+                <rect x="-88" y="-13" width="176" height="17" rx="4" fill="var(--bg-panel)" stroke="var(--border-strong)" stroke-width="1" opacity="0.95" />
+                <text text-anchor="middle" y="-1" font-size="10" font-weight="700" fill="var(--text-main)">
+                  ${shortLabel}
+                </text>
+              </g>
+            </g>
+          `;
+        });
+
+        viewportEl.innerHTML = html;
+
+        viewportEl.querySelectorAll(".map-node").forEach((node) => {
+          node.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectSite(node.getAttribute("data-site-id"));
+          });
+        });
+      }
+
+      function updateViewBox() {
+        const { x, y, w, h } = state.viewBox;
+        svgEl.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+      }
+
+      function zoomMap(factor) {
+        const { x, y, w, h } = state.viewBox;
+        const nw = Math.max(320, Math.min(820, w * factor));
+        const nh = Math.max(265, Math.min(680, h * factor));
+        state.viewBox = {
+          x: x + (w - nw) / 2,
+          y: y + (h - nh) / 2,
+          w: nw,
+          h: nh
+        };
+        updateViewBox();
+      }
+
+      /* ---------------------------------------------------------------------
+         TIMELINE & SITE SELECTION
+         --------------------------------------------------------------------- */
+      function selectTimelineMilestone(index) {
+        state.timelineIdx = Math.max(0, Math.min(NATAL_ARCHIVE.timeline.length - 1, index));
+        const item = NATAL_ARCHIVE.timeline[state.timelineIdx];
+        sliderEl.value = state.timelineIdx;
+
+        document.getElementById("timeline-year-label").textContent = item.year;
+        document.getElementById("timeline-event-title").textContent = item.title;
+        document.getElementById("timeline-step-count").textContent = `Milestone ${state.timelineIdx + 1} of ${NATAL_ARCHIVE.timeline.length}`;
+        document.getElementById("hud-era").textContent = item.era;
+        document.getElementById("hud-monarch").textContent = item.monarch;
+        document.getElementById("hud-polity").textContent = item.polity;
+
+        selectSite(item.siteId);
+      }
+
+      function selectSite(siteId) {
+        state.selectedSiteId = siteId;
+        const site = NATAL_ARCHIVE.sites.find((s) => s.id === siteId) || NATAL_ARCHIVE.sites[0];
+
+        document.getElementById("loc-category-tag").textContent = site.category;
+        document.getElementById("loc-title").textContent = site.name;
+        document.getElementById("loc-coords").textContent = `${site.coords} • Active Era: ${site.activeYears}`;
+
+        renderPerspective(site);
+        renderArtifactsForSite(site);
+        renderVisualPlate(site);
+        renderMap();
+      }
+
+      function renderPerspective(site) {
+        const pData = site.perspectives[state.selectedPerspective];
+        document.getElementById("perspective-content").innerHTML = `
+          <h3 class="font-archival" style="margin:0 0 0.45rem; font-size:0.98rem; font-weight:700; color:var(--accent-primary);">${pData.heading}</h3>
+          <p style="margin:0; font-size:0.86rem;">${pData.body}</p>
+        `;
+        document.getElementById("primary-quote-box").innerHTML = `
+          “${pData.quote}”
+          <footer>— ${pData.citation}</footer>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         ARTIFACT VAULT & VISUAL ARCHIVE
+         --------------------------------------------------------------------- */
+      function updateArtifactCounters() {
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+        document.getElementById("hud-artifacts").textContent = `${count} / ${total}`;
+        document.getElementById("tab-art-count").textContent = count;
+      }
+
+      function renderArtifactsForSite(site) {
+        const container = document.getElementById("artifact-list");
+        const filterLabel = document.getElementById("artifact-filter-label");
+        const toggleBtn = document.getElementById("btn-toggle-all-artifacts");
+
+        const listToRender = state.showAllArtifacts
+          ? NATAL_ARCHIVE.artifacts
+          : NATAL_ARCHIVE.artifacts.filter((a) => site.artifactIds.includes(a.id));
+
+        filterLabel.textContent = state.showAllArtifacts
+          ? `All Archival Artifacts (${NATAL_ARCHIVE.artifacts.length})`
+          : `Linked to ${site.name.split("(")[0].trim()} (${listToRender.length})`;
+        toggleBtn.textContent = state.showAllArtifacts ? "Filter by Current Site" : `Show All ${NATAL_ARCHIVE.artifacts.length} Artifacts`;
+
+        container.innerHTML = listToRender.map((art) => {
+          const isDiscovered = state.discoveredArtifacts.has(art.id);
+          return `
+            <div class="corridor-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <strong>${art.title}</strong>
+                <span class="card-tag" style="margin:0;">${art.year}</span>
+              </div>
+              <span class="text-muted-theme" style="font-size:0.76rem;">${art.origin} &bull; ${art.repository}</span>
+              <p style="margin:0.25rem 0; font-size:0.82rem;">${art.summary}</p>
+              <button type="button" class="${isDiscovered ? "btn-secondary" : "btn-primary"}" data-art-id="${art.id}">
+                ${isDiscovered ? "Logged in Dossier (Inspect Again)" : "Examine & Log Artifact"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button[data-art-id]").forEach((btn) => {
+          btn.addEventListener("click", () => inspectArtifact(btn.getAttribute("data-art-id")));
+        });
+      }
+
+      function inspectArtifact(artId) {
+        const art = NATAL_ARCHIVE.artifacts.find((a) => a.id === artId);
+        if (!art) return;
+
+        state.discoveredArtifacts.add(art.id);
+        updateArtifactCounters();
+
+        const currentSite = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+        renderArtifactsForSite(currentSite);
+
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+
+        openModal(
+          `Artifact Dossier: ${art.title}`,
+          `
+            <p><span class="card-tag">${art.year}</span> <strong>${art.origin}</strong></p>
+            <p style="font-size:0.88rem;">${art.summary}</p>
+            <div class="panel-sub" style="padding:0.65rem; font-size:0.82rem;">
+              <strong>Archival Repository:</strong> ${art.repository}<br/>
+              <strong>Discovery Progress:</strong> ${count} of ${total} artifacts logged in your dossier.
+            </div>
+          `
+        );
+      }
+
+      function renderVisualPlate(site) {
+        document.getElementById("visual-caption-title").textContent = site.visualTitle;
+        document.getElementById("visual-medium-badge").textContent = site.visualBadge;
+        document.getElementById("visual-svg-stage").innerHTML = NATAL_SVG.getVisualPlate(site.visualId);
+        document.getElementById("visual-historiography-note").textContent = site.visualNote;
+      }
+
+      /* ---------------------------------------------------------------------
+         GRADE 10–12 SOURCE-BASED ANALYSIS QUIZ
+         --------------------------------------------------------------------- */
+      function renderQuestion() {
+        const q = NATAL_ARCHIVE.questions[state.questionIdx];
+        const total = NATAL_ARCHIVE.questions.length;
+        const savedAnswer = state.answeredQuestions.get(state.questionIdx);
+
+        document.getElementById("inquiry-prompt").textContent = q.prompt;
+        document.getElementById("inquiry-counter").textContent = `Question ${state.questionIdx + 1} of ${total}`;
+
+        const optionsEl = document.getElementById("inquiry-options");
+        optionsEl.innerHTML = q.options.map((opt, idx) => {
+          const isChosen = savedAnswer === idx;
+          return `
+            <button type="button" class="labour-option ${isChosen ? "active" : ""}" data-opt-idx="${idx}">
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        const feedbackEl = document.getElementById("inquiry-feedback");
+        if (savedAnswer !== undefined) {
+          const isCorrect = savedAnswer === q.correct;
+          feedbackEl.hidden = false;
+          feedbackEl.style.borderLeftColor = isCorrect ? "var(--success)" : "var(--danger)";
+          feedbackEl.textContent = isCorrect
+            ? `Correct! ${q.explanation}`
+            : `Not quite — review the four historical perspectives and try again. Hint: ${q.explanation}`;
+        } else {
+          feedbackEl.hidden = true;
+        }
+
+        optionsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = Number(btn.getAttribute("data-opt-idx"));
+            state.answeredQuestions.set(state.questionIdx, chosen);
+            updateQuizScore();
+            renderQuestion();
+          });
+        });
+      }
+
+      function updateQuizScore() {
+        let score = 0;
+        NATAL_ARCHIVE.questions.forEach((q, idx) => {
+          if (state.answeredQuestions.get(idx) === q.correct) score++;
+        });
+        document.getElementById("hud-score").textContent = `${score} / ${NATAL_ARCHIVE.questions.length}`;
+      }
+
+      /* ---------------------------------------------------------------------
+         UI CONTROLS, MODALS & EVENT LISTENERS
+         --------------------------------------------------------------------- */
+      function openModal(title, htmlBody) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = htmlBody;
+        document.getElementById("archive-modal").hidden = false;
+      }
+
+      function bindNavigationEvents() {
+        sliderEl.addEventListener("input", (e) => selectTimelineMilestone(Number(e.target.value)));
+        document.getElementById("btn-prev-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx - 1));
+        document.getElementById("btn-next-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx + 1));
+
+        document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".sub-tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+          });
+        });
+
+        document.querySelectorAll(".persp-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".persp-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.selectedPerspective = btn.getAttribute("data-persp");
+            const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+            renderPerspective(site);
+          });
+        });
+
+        document.getElementById("btn-toggle-all-artifacts").addEventListener("click", () => {
+          state.showAllArtifacts = !state.showAllArtifacts;
+          const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+          renderArtifactsForSite(site);
+        });
+
+        document.querySelectorAll("[data-pan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [dx, dy] = btn.getAttribute("data-pan").split(",").map(Number);
+            state.viewBox.x = Math.max(-120, Math.min(260, state.viewBox.x - dx));
+            state.viewBox.y = Math.max(-120, Math.min(240, state.viewBox.y - dy));
+            updateViewBox();
+          });
+        });
+
+        document.getElementById("btn-reset-view").addEventListener("click", () => {
+          state.viewBox = { x: 0, y: 0, w: 820, h: 680 };
+          updateViewBox();
+        });
+
+        document.getElementById("btn-zoom-in").addEventListener("click", () => zoomMap(0.82));
+        document.getElementById("btn-zoom-out").addEventListener("click", () => zoomMap(1.22));
+
+        svgEl.addEventListener("pointerdown", (e) => {
+          state.isDragging = true;
+          state.dragStart = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (!state.isDragging) return;
+          const rect = svgEl.getBoundingClientRect();
+          if (!rect.width) return;
+          const scale = state.viewBox.w / rect.width;
+          state.viewBox.x = Math.max(-160, Math.min(300, state.viewBox.x - (e.clientX - state.dragStart.x) * scale));
+          state.viewBox.y = Math.max(-160, Math.min(280, state.viewBox.y - (e.clientY - state.dragStart.y) * scale));
+          state.dragStart = { x: e.clientX, y: e.clientY };
+          updateViewBox();
+        });
+        window.addEventListener("pointerup", () => { state.isDragging = false; });
+
+        document.getElementById("btn-toggle-theme").addEventListener("click", (e) => {
+          const html = document.documentElement;
+          const next = html.getAttribute("data-theme") === "modern" ? "sepia" : "modern";
+          html.setAttribute("data-theme", next);
+          e.target.textContent = `Theme: ${next === "modern" ? "Modern" : "Sepia"}`;
+        });
+
+        document.getElementById("btn-toggle-labels").addEventListener("click", (e) => {
+          const current = document.body.getAttribute("data-show-labels") === "true";
+          document.body.setAttribute("data-show-labels", String(!current));
+          e.target.textContent = `Labels: ${!current ? "ON" : "OFF"}`;
+        });
+
+        document.getElementById("btn-prev-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx - 1 + NATAL_ARCHIVE.questions.length) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-next-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx + 1) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-open-sources").addEventListener("click", () => {
+          const listHtml = NATAL_ARCHIVE.bibliography.map((b) => `
+            <div class="panel-sub" style="padding:0.65rem; margin-bottom:0.5rem;">
+              <strong style="font-size:0.86rem;">${b.title}</strong><br/>
+              <span class="text-muted-theme" style="font-size:0.78rem;">${b.author} &bull; <em>${b.type}</em></span>
+            </div>
+          `).join("");
+          openModal("Trusted Primary & Secondary Sources (1839–1865)", listHtml);
+        });
+
+        document.getElementById("btn-close-modal").addEventListener("click", () => {
+          document.getElementById("archive-modal").hidden = true;
+        });
+
+        document.getElementById("archive-modal").addEventListener("click", (e) => {
+          if (e.target.id === "archive-modal") {
+            e.currentTarget.hidden = true;
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

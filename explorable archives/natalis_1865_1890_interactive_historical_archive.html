@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natalis: 1865–1890 Interactive Historical Archive — The Anglo-Zulu War &amp; Colonial Transformation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       THEME SYSTEM: SEPIA ARCHIVAL (DEFAULT) & HIGH-CONTRAST MODERN
+       ========================================================================= */
+    :root {
+      --bg-app: #f3ead8;
+      --bg-panel: #fbf6ec;
+      --bg-panel-alt: #efe3cb;
+      --bg-input: #fffdf8;
+      --text-main: #231911;
+      --text-muted: #665340;
+      --border-subtle: #cbb797;
+      --border-strong: #8d6e4c;
+      --accent-primary: #8b3a1e;
+      --accent-primary-hover: #6e2c15;
+      --accent-secondary: #2c5e4f;
+      --accent-gold: #a67c1e;
+      --accent-indian: #7a284e;
+      --danger: #9e2a2b;
+      --success: #2a6f47;
+      --canvas-ocean: #d9cbb0;
+      --canvas-land: #e7dcc4;
+      --canvas-land-stroke: #8f795b;
+      --canvas-relief: rgba(145, 114, 78, 0.22);
+      --canvas-grid: rgba(110, 82, 52, 0.15);
+      --shadow-card: 0 2px 10px rgba(45, 30, 14, 0.08);
+    }
+
+    html[data-theme="modern"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-alt: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: #273549;
+      --border-strong: #38bdf8;
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --accent-secondary: #0d9488;
+      --accent-gold: #eab308;
+      --accent-indian: #db2777;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --canvas-ocean: #081224;
+      --canvas-land: #16243b;
+      --canvas-land-stroke: #334e78;
+      --canvas-relief: rgba(56, 189, 248, 0.12);
+      --canvas-grid: rgba(148, 163, 184, 0.12);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    body[data-show-labels="false"] .hex-label,
+    body[data-show-labels="false"] .compass-caption {
+      display: none !important;
+    }
+
+    .font-archival { font-family: Georgia, "Times New Roman", serif; }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 0.65rem;
+    }
+
+    .panel-sub {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #fff;
+      border: 1px solid var(--accent-primary);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-primary-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: #fff;
+      border: 1px solid var(--accent-gold);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .text-muted-theme { color: var(--text-muted); }
+
+    .topbar {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title { margin: 0; font-size: 1.22rem; color: var(--accent-primary); font-weight: 700; }
+    .brand-sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .topbar-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    .hud-strip {
+      padding: 0.55rem 1.25rem;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78rem;
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .timeline-bar {
+      padding: 0.65rem 1.25rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .timeline-track { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.25rem; }
+    input[type="range"].time-slider { accent-color: var(--accent-primary); cursor: pointer; width: 100%; }
+
+    .main-grid {
+      padding: 1rem 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+      gap: 1rem;
+      align-items: start;
+      max-width: 100%;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+    }
+
+    .map-wrapper { position: relative; padding: 0.75rem; }
+
+    .hex-svg {
+      width: 100%;
+      height: 660px;
+      display: block;
+      border-radius: 0.5rem;
+      background: var(--canvas-ocean);
+      border: 1px solid var(--border-subtle);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .hex-svg:active { cursor: grabbing; }
+    @media (max-width: 640px) {
+      .hex-svg { height: 430px; }
+    }
+
+    .map-node { cursor: pointer; transition: transform 0.15s ease; }
+    .map-node:hover { filter: url(#drop-glow); }
+
+    .compass-overlay {
+      position: absolute;
+      top: 1.15rem;
+      left: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      gap: 2px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .compass-overlay button {
+      padding: 3px 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .compass-overlay button:hover { border-color: var(--accent-primary); }
+
+    .zoom-overlay {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .zoom-overlay button {
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .zoom-overlay button:hover { border-color: var(--accent-primary); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      margin-top: 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 0.25rem;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .sub-tab-btn {
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .activity-card-box {
+      border: 2px solid var(--accent-gold);
+      background: var(--bg-panel-alt);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Four-Perspective Grid */
+    .perspective-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+    @media (min-width: 1280px) {
+      .perspective-pills { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .persp-btn {
+      padding: 0.46rem 0.45rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .persp-btn:hover { border-color: var(--border-strong); }
+    .persp-btn.active[data-persp="zulu"] {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+    .persp-btn.active[data-persp="british"] {
+      background: var(--accent-secondary);
+      color: #fff;
+      border-color: var(--accent-secondary);
+    }
+    .persp-btn.active[data-persp="afrikaans"] {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: var(--accent-gold);
+    }
+    .persp-btn.active[data-persp="indian"] {
+      background: var(--accent-indian);
+      color: #fff;
+      border-color: var(--accent-indian);
+    }
+
+    .archival-quote {
+      margin: 0.75rem 0 0;
+      padding: 0.65rem 0.85rem;
+      border-left: 3px solid var(--accent-gold);
+      background: var(--bg-input);
+      border-radius: 0 0.45rem 0.45rem 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.83rem;
+      font-style: italic;
+    }
+    .archival-quote footer {
+      margin-top: 0.35rem;
+      font-style: normal;
+      font-family: inherit;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .visual-stage {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.45rem;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .visual-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .corridor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+    .corridor-item {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .labour-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.82rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .labour-option:hover { border-color: var(--border-strong); }
+    .labour-option.active {
+      border: 2px solid var(--accent-secondary);
+      background: var(--bg-panel-alt);
+      font-weight: 600;
+    }
+
+    .feedback-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      border-left: 4px solid var(--accent-secondary);
+      font-size: 0.83rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 8, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-dialog {
+      max-width: 660px;
+      width: 100%;
+      padding: 1.15rem;
+      max-height: 90vh;
+      overflow: auto;
+      border-radius: 0.65rem;
+    }
+  </style>
+</head>
+<body data-show-labels="true">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title font-archival">Natalis: 1865–1890 Interactive Historical Archive — The Anglo-Zulu War &amp; Colonial Transformation</h1>
+      <p class="brand-sub">King Cetshwayo's Reign, the 1879 Invasion of Zululand, Post-War Partition &amp; Indian Commercial Expansion</p>
+    </div>
+    <div class="topbar-controls">
+      <button id="btn-toggle-labels" class="btn-secondary" type="button" title="Toggle Map Labels">Labels: ON</button>
+      <button id="btn-toggle-theme" class="btn-secondary" type="button" title="Switch Theme">Theme: Sepia</button>
+      <button id="btn-open-sources" class="btn-gold" type="button">Trusted Bibliography</button>
+    </div>
+  </header>
+
+  <!-- HUD STATUS STRIP -->
+  <section class="hud-strip" aria-label="Historical Context Telemetry">
+    <div class="stat-pills">
+      <div class="stat-pill"><span>Era:</span><strong id="hud-era">1865–1873 — Coronation &amp; Border Tensions</strong></div>
+      <div class="stat-pill"><span>Zulu Monarch:</span><strong id="hud-monarch">King Cetshwayo kaMpande</strong></div>
+      <div class="stat-pill"><span>Status:</span><strong id="hud-polity">Sovereign Zulu Kingdom / Natal Colony</strong></div>
+      <div class="stat-pill"><span>Artifacts:</span><strong id="hud-artifacts">0 / 12</strong></div>
+      <div class="stat-pill"><span>CAPS Inquiry:</span><strong id="hud-score">0 / 8</strong></div>
+    </div>
+    <div>
+      <span class="text-muted-theme" style="font-size: 0.79rem;">Click any of the 8 map flashpoints or scrub the 1865–1890 timeline to compare primary sources.</span>
+    </div>
+  </section>
+
+  <!-- CHRONOLOGICAL TIMELINE BAR -->
+  <section class="timeline-bar" aria-label="Chronological Timeline 1865 to 1890">
+    <button id="btn-prev-year" class="btn-secondary" type="button" aria-label="Previous Milestone">&larr; Prev</button>
+    <div class="timeline-track">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:0.8rem;">
+        <strong id="timeline-year-label" style="color:var(--accent-primary);">1865–1873</strong>
+        <span id="timeline-event-title" class="font-archival" style="font-weight:700;">Accession &amp; Coronation of King Cetshwayo at oNdini</span>
+        <span class="text-muted-theme" id="timeline-step-count">Milestone 1 of 10</span>
+      </div>
+      <input id="timeline-slider" class="time-slider" type="range" min="0" max="9" value="0" step="1" aria-label="Timeline Milestone Slider" />
+    </div>
+    <button id="btn-next-year" class="btn-secondary" type="button" aria-label="Next Milestone">Next &rarr;</button>
+  </section>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="main-grid">
+    <!-- LEFT COLUMN: INTERACTIVE REGIONAL MAP -->
+    <div class="panel-card map-wrapper">
+      <div class="compass-overlay" aria-label="Map Pan Controls">
+        <span></span>
+        <button type="button" data-pan="0,45" title="Pan North">N</button>
+        <span></span>
+        <button type="button" data-pan="45,0" title="Pan West">W</button>
+        <button type="button" id="btn-reset-view" title="Reset Map View">&bull;</button>
+        <button type="button" data-pan="-45,0" title="Pan East">E</button>
+        <span></span>
+        <button type="button" data-pan="0,-45" title="Pan South">S</button>
+        <span></span>
+      </div>
+
+      <div class="zoom-overlay" aria-label="Map Zoom Controls">
+        <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+      </div>
+
+      <svg id="natal-map-svg" class="hex-svg" viewBox="0 0 820 680" role="img" aria-label="Interactive Historical Map of KwaZulu-Natal and Zululand 1865 to 1890">
+        <defs>
+          <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--canvas-grid)" stroke-width="1" />
+          </pattern>
+          <filter id="drop-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#231911" flood-opacity="0.35" />
+          </filter>
+        </defs>
+        <rect width="820" height="680" fill="var(--canvas-ocean)" />
+        <rect width="820" height="680" fill="url(#grid-pattern)" />
+        <g id="map-viewport"></g>
+      </svg>
+
+      <div class="legend-row">
+        <span><i class="legend-swatch" style="background:#8b3a1e;"></i>Zulu Royal &amp; Victory Sites</span>
+        <span><i class="legend-swatch" style="background:#2c5e4f;"></i>British Colonial, Garrison &amp; Coastal Column Sites</span>
+        <span><i class="legend-swatch" style="background:#a67c1e;"></i>Boer Frontier &amp; Nieuwe Republiek</span>
+        <span><i class="legend-swatch" style="background:#7a284e;"></i>Indian Merchant &amp; Harbour Hubs</span>
+        <span><i class="legend-swatch" style="background:#9e2a2b;"></i>Major 1879 Battlefields</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: MULTI-PERSPECTIVE ARCHIVE & SOURCE ANALYSIS -->
+    <aside class="panel-card" style="padding: 1rem;">
+      <div class="sub-tabs" role="tablist">
+        <button class="sub-tab-btn active" data-tab="tab-perspectives" type="button">1. Four Histories</button>
+        <button class="sub-tab-btn" data-tab="tab-artifacts" type="button">2. Artifacts (<span id="tab-art-count">0</span>)</button>
+        <button class="sub-tab-btn" data-tab="tab-visuals" type="button">3. Photos &amp; Plates</button>
+        <button class="sub-tab-btn" data-tab="tab-inquiry" type="button">4. CAPS Inquiry</button>
+      </div>
+
+      <!-- TAB 1: FOUR-PERSPECTIVE HISTORIOGRAPHY -->
+      <div id="tab-perspectives" class="sub-panel active">
+        <div class="activity-card-box">
+          <span class="card-tag" id="loc-category-tag">Zulu Royal Capital</span>
+          <h2 id="loc-title" class="font-archival" style="margin:0.2rem 0; font-size:1.12rem; font-weight:700;">oNdini / Ulundi (Royal Capital)</h2>
+          <p id="loc-coords" class="text-muted-theme" style="margin:0; font-size:0.78rem;">28&deg;19&prime;S, 31&deg;25&prime;E &bull; Active Era: 1873–1883</p>
+        </div>
+
+        <div class="perspective-pills">
+          <button type="button" class="persp-btn active" data-persp="zulu">Zulu</button>
+          <button type="button" class="persp-btn" data-persp="british">British</button>
+          <button type="button" class="persp-btn" data-persp="afrikaans">Afrikaans</button>
+          <button type="button" class="persp-btn" data-persp="indian">Indian Settlers</button>
+        </div>
+
+        <article id="perspective-content" class="panel-sub" style="padding:0.85rem; margin-top:0.6rem;">
+          <!-- Populated dynamically -->
+        </article>
+
+        <blockquote id="primary-quote-box" class="archival-quote">
+          <!-- Primary source excerpt -->
+        </blockquote>
+      </div>
+
+      <!-- TAB 2: ARTIFACT DISCOVERY VAULT -->
+      <div id="tab-artifacts" class="sub-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+          <span class="text-muted-theme" style="font-size:0.79rem;">Filter: <strong id="artifact-filter-label">Site-Linked Artifacts</strong></span>
+          <button id="btn-toggle-all-artifacts" class="btn-secondary" type="button" style="padding:0.25rem 0.55rem; font-size:0.75rem;">Show All 12 Artifacts</button>
+        </div>
+        <div id="artifact-list" class="corridor-list"></div>
+      </div>
+
+      <!-- TAB 3: VISUAL ARCHIVE (WET-PLATE PHOTOGRAPHY, ILN ENGRAVINGS & TACTICAL MAPS) -->
+      <div id="tab-visuals" class="sub-panel">
+        <div class="panel-sub" style="padding:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+            <strong id="visual-caption-title" style="font-size:0.88rem;">Archival Visual Plate</strong>
+            <span id="visual-medium-badge" class="card-tag" style="margin:0;">1879 War Illustration</span>
+          </div>
+          <div id="visual-svg-stage" class="visual-stage"></div>
+          <p id="visual-historiography-note" style="font-size:0.8rem; margin:0.6rem 0 0; color:var(--text-muted);"></p>
+        </div>
+      </div>
+
+      <!-- TAB 4: GRADE 10-12 SOURCE-BASED ANALYSIS -->
+      <div id="tab-inquiry" class="sub-panel">
+        <div class="activity-card-box">
+          <span class="card-tag">CAPS Grade 10–12 Source Analysis</span>
+          <p id="inquiry-prompt" style="font-size:0.86rem; font-weight:600; margin:0.35rem 0;"></p>
+          <div id="inquiry-options" class="action-grid"></div>
+          <div id="inquiry-feedback" class="feedback-banner" hidden></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <button id="btn-prev-q" class="btn-secondary" type="button">Previous Question</button>
+          <span id="inquiry-counter" class="text-muted-theme" style="font-size:0.8rem;">Question 1 of 8</span>
+          <button id="btn-next-q" class="btn-secondary" type="button">Next Question</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL FOR ARTIFACT INSPECTION & BIBLIOGRAPHY -->
+  <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="panel-card modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:0.5rem; margin-bottom:0.75rem;">
+        <h3 id="modal-title" class="font-archival" style="margin:0; color:var(--accent-primary); font-weight:700;">Archival Record</h3>
+        <button id="btn-close-modal" class="btn-secondary" type="button">Close &times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HISTORICAL DATASET: KWAZULU-NATAL & THE ANGLO-ZULU WAR (1865–1890)
+       ========================================================================= */
+    const NATAL_ARCHIVE = {
+      timeline: [
+        {
+          index: 0,
+          year: "1865–1873",
+          era: "1865–1873 — Coronation of King Cetshwayo",
+          monarch: "King Mpande / King Cetshwayo kaMpande",
+          polity: "Independent Zulu Kingdom / Natal Colony",
+          title: "Succession & Coronation at oNdini (Aug–Sept 1873)",
+          siteId: "ondini",
+          summary: "Following King Mpande's death in late 1872, Cetshwayo is installed by Zulu elders in August 1873 and ceremonially recognized by Theophilus Shepstone at Mlambongwenya on 1 September 1873."
+        },
+        {
+          index: 1,
+          year: "1874–1878",
+          era: "1874–1878 — Confederation & Disputed Territory",
+          monarch: "King Cetshwayo kaMpande",
+          polity: "Imperial Confederation Crisis",
+          title: "Transvaal Annexation (1877) & Border Commission",
+          siteId: "pietermaritzburg",
+          summary: "Lord Carnarvon's Southern African Confederation push and Shepstone's 1877 annexation of the Transvaal shift British policy against Zululand—even after a Boundary Commission rules in Zulu favour."
+        },
+        {
+          index: 2,
+          year: "11 Dec 1878",
+          era: "Dec 1878 — Sir Bartle Frere's Ultimatum",
+          monarch: "King Cetshwayo kaMpande",
+          polity: "Eve of the Anglo-Zulu War",
+          title: "Ultimatum Delivered at the Lower Thukela Drift",
+          siteId: "eshowe-gingindlovu",
+          summary: "High Commissioner Sir Bartle Frere issues an impossible 30-day ultimatum demanding the disbandment of the Zulu amabutho military system and acceptance of a British Resident."
+        },
+        {
+          index: 3,
+          year: "22 Jan 1879",
+          era: "Jan 1879 — Battle of Isandlwana",
+          monarch: "King Cetshwayo kaMpande",
+          polity: "Anglo-Zulu War (Opening Phase)",
+          title: "Zulu Impi Annihilates Chelmsford's Centre Column",
+          siteId: "isandlwana",
+          summary: "Commanded by Ntshingwayo kaMahole Khoza and Mavumengwana kaMdlela, 20,000 Zulu warriors outmanoeuvre Lord Chelmsford and destroy the British camp at Isandlwana."
+        },
+        {
+          index: 4,
+          year: "22–23 Jan 1879",
+          era: "Jan 1879 — Defence of Rorke's Drift (kwaJimu)",
+          monarch: "King Cetshwayo kaMpande",
+          polity: "Anglo-Zulu War (Buffalo River Border)",
+          title: "uDloko & uThulwana Regiments Attack Mission Post",
+          siteId: "rorkes-drift",
+          summary: "Against King Cetshwayo's orders not to cross into Natal, Prince Dabulamanzi leads 3,500–4,000 reserves against 150 British and colonial defenders at Rorke's Drift."
+        },
+        {
+          index: 5,
+          year: "28–29 Mar 1879",
+          era: "Mar 1879 — Hlobane & Battle of Khambula",
+          monarch: "King Cetshwayo kaMpande",
+          polity: "Anglo-Zulu War (Northern Front)",
+          title: "abaQulusi Victory at Hlobane & Zulu Repulse at Khambula",
+          siteId: "khambula-hlobane",
+          summary: "After routing Evelyn Wood's horsemen on Hlobane mountain on 28 March, the main Zulu impi attacks Wood's entrenched laager at Khambula the next day, suffering heavy losses."
+        },
+        {
+          index: 6,
+          year: "2 Apr 1879",
+          era: "Apr 1879 — Gingindlovu & Relief of Eshowe",
+          monarch: "King Cetshwayo kaMpande",
+          polity: "Anglo-Zulu War (Coastal Front)",
+          title: "Siege of Eshowe Broken at Gingindlovu",
+          siteId: "eshowe-gingindlovu",
+          summary: "Besieged inside Fort Eshowe since late January, Colonel Pearson's Coastal Column is relieved after Chelmsford's Gatling-gun square repulses Somopho's regiments at Gingindlovu."
+        },
+        {
+          index: 7,
+          year: "4 Jul 1879",
+          era: "Jul 1879 — Battle of Ulundi (oNdini)",
+          monarch: "King Cetshwayo kaMpande (Captured Aug 1879)",
+          polity: "Fall of the Royal Capital",
+          title: "British Infantry Square Burns oNdini",
+          siteId: "ondini",
+          summary: "Chelmsford advances into the Mahlabathini plain with 5,300 troops in a massive hollow square, breaking the final Zulu charge with artillery and Gatling guns before burning oNdini."
+        },
+        {
+          index: 8,
+          year: "1879–1884",
+          era: "1879–1884 — Wolseley's Partition & Zulu Civil War",
+          monarch: "13 Appointed Chiefs / King Cetshwayo Restored (1883)",
+          polity: "Partitioned Zululand / uSuthu vs Mandlakazi",
+          title: "Divide-and-Rule Settlement & Zibhebhu's Attack on oNdini",
+          siteId: "vryheid-zululand",
+          summary: "Sir Garnet Wolseley divides Zululand into 13 rival chiefdoms, igniting devastating civil war between King Cetshwayo's uSuthu and Zibhebhu kaMaphitha's Mandlakazi."
+        },
+        {
+          index: 9,
+          year: "1884–1890",
+          era: "1884–1890 — Nieuwe Republiek, 1887 Annexation & Indian Commerce",
+          monarch: "King Dinuzulu kaCetshwayo (Exiled to St Helena 1890)",
+          polity: "British Zululand Colony & Expanding Natal Trade",
+          title: "Boer Land Grants, 1887 Annexation & Durban Merchant Growth",
+          siteId: "durban",
+          summary: "Young King Dinuzulu enlists Boer mercenaries (forming the Nieuwe Republiek at Vryheid) to defeat Zibhebhu; Britain annexes Zululand in 1887 while Indian merchants transform Durban commerce."
+        }
+      ],
+
+      sites: [
+        {
+          id: "ondini",
+          name: "oNdini / Ulundi (Royal Capital)",
+          category: "Seat of Zulu Sovereignty & 4 July 1879 Battle",
+          coords: "28°19′S, 31°25′E",
+          activeYears: "1873–1883",
+          x: 640,
+          y: 245,
+          faction: "zulu",
+          visualId: "ulundi-square-1879",
+          visualTitle: "oNdini Royal Homestead & British Hollow Square at Ulundi (4 July 1879)",
+          visualBadge: "Illustrated London News Plate",
+          visualNote: "War artists Melton Prior and Charles Fripp accompanied British columns in 1879, producing engravings for The Illustrated London News alongside post-battle photographs of the smouldering royal enclosure at oNdini.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: King Cetshwayo's Diplomacy & Defence of oNdini",
+              body: "Built near the White Mfolozi in the Mahlabathini plain, oNdini was the ceremonial and political heart of King Cetshwayo's restored Zulu state. Throughout 1878, Cetshwayo sought peaceful arbitration with Natal, refusing to invade colonial territory even after Isandlwana. On 4 July 1879, knowing the war was unequal, his regiments charged the British square at oNdini to defend the dignity of the kingship before the capital was burned.",
+              quote: "I have done no wrong to the English; they have come into my country and burnt my kraal, though I wished only to live in peace.",
+              citation: "King Cetshwayo kaMpande's statement upon capture at Ngome Forest, August 1879 (Colenso, Digest of Zulu Affairs)"
+            },
+            british: {
+              heading: "British Historiography: Vindication at Ulundi & Capture of Cetshwayo",
+              body: "Desperate to salvage his military reputation before Sir Garnet Wolseley arrived to supersede him, Lord Chelmsford marched on Ulundi on 4 July 1879 with 4,100 European and 1,100 African troops formed into a dense hollow rectangle reinforced by 12 artillery pieces and two Gatling guns. Within 30 minutes, Zulu charges were halted with ~1,500 Zulu killed against 13 British dead, followed by Cetshwayo's capture on 28 August 1879.",
+              quote: "The Zulu army has been decisively defeated in the open plain before Ulundi, and the King's military kraal is in flames.",
+              citation: "Lord Chelmsford's Official Despatch from Ulundi, 4 July 1879 (London Gazette)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Watchful Neutrality & Frontier Calculus",
+              body: "Following Britain's unpopular 1877 annexation of the Transvaal, most Boer burghers refused Lord Chelmsford's call to join the 1879 invasion—apart from Piet Uys's small frontier troop—viewing the war as an imperial quarrel while anticipating that Zululand's defeat would reopen northern grazing lands.",
+              quote: "Let the British settle the quarrel they took over when they annexed our Republic in 1877.",
+              citation: "Transvaal burgher sentiment recorded in Paul Kruger's Memoirs & Laband, Kingdom in Crisis"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Colonial Supply Chains & News of 1879",
+              body: "While barred from bearing arms in colonial regiments, Indian workers in Durban, Pietermaritzburg, and coastal estates kept Natal's food supply, coastal transport, and railway construction operating while thousands of British troops and transport oxen were requisitioned for the Zululand campaign.",
+              quote: "During the 1879 campaign, Durban's Indian market gardeners and dockworkers sustained the colony's daily provisions.",
+              citation: "Economic context in Bhana & Brain, Setting Down Roots"
+            }
+          },
+          artifactIds: ["cetshwayo-1879-portrait", "wolseley-13-chiefs-treaty"]
+        },
+        {
+          id: "isandlwana",
+          name: "Isandlwana (22 January 1879)",
+          category: "Major Zulu Battlefield Victory",
+          coords: "28°21′S, 30°39′E",
+          activeYears: "22 January 1879",
+          x: 495,
+          y: 232,
+          faction: "conflict",
+          visualId: "isandlwana-horns-1879",
+          visualTitle: "Tactical Map: Ntshingwayo's 'Impondo Zankomo' Encirclement at Isandlwana",
+          visualBadge: "Tactical Cartography & Photo Study",
+          visualNote: "Using the classic Zulu 'Horns of the Buffalo' (impondo zankomo) formation, Ntshingwayo kaMahole Khoza concealed 20,000 warriors in the Ngwebeni valley before sweeping around both flanks of Colonel Pulleine's unfortified camp.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Tactical Mastery of Ntshingwayo kaMahole",
+              body: "Dispatched from oNdini with King Cetshwayo's strict orders to fight defensively on Zulu soil, commanders Ntshingwayo kaMahole Khoza and Mavumengwana kaMdlela outwitted British reconnaissance. Discovered prematurely by British scouts in the Ngwebeni valley on 22 January, the uKhandempemvu, iNgobamakhosi, and uMbonambi regiments surged forward in horns-and-chest formation, overcoming Martini-Henry rifle fire through speed, terrain cover, and close-quarter iklwa combat.",
+              quote: "The sun turned black with dust and smoke; our horns closed behind the red soldiers at the neck of Isandlwana.",
+              citation: "Testimony of Mehlokazulu kaSihayo, James Stuart Archive & Sonia Clarke, Zululand at War"
+            },
+            british: {
+              heading: "British Historiography: Worst Defeat of the Victorian Era",
+              body: "Ignoring Boer warnings to laager his wagons, Lord Chelmsford split his Centre Column at dawn on 22 January 1879, marching out with half his force while leaving Lt.-Col. Henry Pulleine with ~1,750 British regulars and Natal Native Contingent troops in an extended, unentrenched line. Over 1,300 imperial and colonial soldiers fell—the worst defeat inflicted on the British army by an indigenous force during Queen Victoria's reign.",
+              quote: "In twelve minutes from the failure of ammunition on the right, the camp was overwhelmed; scarce a man of the 24th Regiment escaped.",
+              citation: "Capt. Edward Essex, Survivor's Report to the Court of Inquiry, January 1879"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Unheeded Warning to Laager",
+              body: "Before the invasion, Paul Kruger and Piet Uys expressly warned Lord Chelmsford never to camp in Zululand without chaining his supply wagons into a defensive laager and posting mounted scouts miles ahead—advice Chelmsford dismissed until after the disaster at Isandlwana.",
+              quote: "We told Chelmsford: draw your wagons into a close laager every night, or the Zulu impi will swallow your camp.",
+              citation: "Paul Kruger's recollection of his 1878 meeting with Chelmsford in London / Natal"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Panic & Emergency Measures in Natal",
+              body: "News of Isandlwana reached Pietermaritzburg and Durban within 48 hours, sparking fears of an imminent crossing of the Thukela. Colonial authorities reinforced coastal defences while Indian traders and residents in Durban faced disrupted shipping and sharp spikes in grain and rice prices.",
+              quote: "Panic gripped Durban after Isandlwana as merchants barricaded warehouses and awaited imperial reinforcements from India and Britain.",
+              citation: "Natal Mercury & Durban Borough Council Minutes, January–February 1879"
+            }
+          },
+          artifactIds: ["martini-henry-iklwa", "chelmsford-isandlwana-despatch"]
+        },
+        {
+          id: "rorkes-drift",
+          name: "Rorke's Drift / kwaJimu (22–23 Jan 1879)",
+          category: "Mzinyathi River Crossing & Mission Post",
+          coords: "28°21′S, 30°32′E",
+          activeYears: "22–23 January 1879",
+          x: 468,
+          y: 245,
+          faction: "british",
+          visualId: "rorkes-drift-barricade",
+          visualTitle: "Mealie-Bag & Biscuit-Box Barricades at Rorke's Drift Mission (22–23 Jan 1879)",
+          visualBadge: "1879 Architectural & Battle Plan",
+          visualNote: "Originally Swedish missionary Otto Witt's Oskarberg station (known locally as kwaJimu after trader Jim Rorke), the stone-and-thatch hospital and storehouse were linked with mealie-bag walls by Lieutenants Chard and Bromhead.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Prince Dabulamanzi's Unauthorized Raid",
+              body: "Held in reserve at Isandlwana, the uThulwana, uDloko, and iNdluyengwe regiments—under King Cetshwayo's half-brother Prince Dabulamanzi kaMpande—crossed the Mzinyathi (Buffalo) River into Natal in defiance of the King's explicit prohibition against invading British territory. Exhausted and hungry after a 20-mile march, they assaulted the barricaded stone buildings through the night before withdrawing at dawn.",
+              quote: "The King had forbidden us to cross the river into Natal; Dabulamanzi acted on his own heat at kwaJimu.",
+              citation: "Zulu veteran accounts recorded in Laband, Kingdom in Crisis & James Stuart Archive"
+            },
+            british: {
+              heading: "British Historiography: Eleven Victoria Crosses & Imperial Propaganda",
+              body: "Defended by ~150 soldiers (including 35 sick patients) under Lt. John Chard (RE) and Lt. Gonville Bromhead (24th Foot), the garrison repulsed repeated night assaults, losing 17 killed against ~350–500 Zulu dead. Prime Minister Disraeli's government awarded an unprecedented 11 Victoria Crosses to deflect public outrage in Britain over the catastrophe at Isandlwana.",
+              quote: "Behind walls of mealie bags and biscuit boxes, our men held the burning hospital room by room until dawn.",
+              citation: "Lt. John Chard, R.E., Official Report on the Defence of Rorke's Drift, 25 January 1879"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Natal Native Contingent & Frontier Riders",
+              body: "Several Natal-born Dutch and colonial horsemen serving in the Natal Carbineers and Buffalo Border Guard (such as Gert Adendorff) rode from Isandlwana to warn Rorke's Drift of the approaching Zulu reserve, aiding the garrison's preparation before riding to Helpmekaar.",
+              quote: "Riders from the drift brought the first warning that the Zulu right horn was crossing the Buffalo River.",
+              citation: "Sonia Clarke, Zululand at War 1879: The Conduct of the Heroic"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Commissariat Logistics from Durban",
+              body: "The stacks of mealie bags, commissariat biscuit tins, and medical supplies used to build the famous Rorke's Drift ramparts were landed by Indian harbour crews at Durban Point and hauled inland along the main transport corridor.",
+              quote: "Every crate of commissariat rations stockpiled at Rorke's Drift passed first through the Durban landing sheds.",
+              citation: "Imperial Commissariat & Transport Records, 1879"
+            }
+          },
+          artifactIds: ["rorkes-drift-commissariat-ledger"]
+        },
+        {
+          id: "khambula-hlobane",
+          name: "Hlobane & Khambula (28–29 March 1879)",
+          category: "Northern Zululand Mountain & Laager Battles",
+          coords: "27°41′S, 30°58′E",
+          activeYears: "28–29 March 1879",
+          x: 560,
+          y: 145,
+          faction: "conflict",
+          visualId: "khambula-laager-1879",
+          visualTitle: "Battle of Hlobane Escarpment & Colonel Wood's Entrenched Laager at Khambula",
+          visualBadge: "1879 Campaign Sketch",
+          visualNote: "On 28 March 1879, abaQulusi warriors and the main Zulu army trapped Colonel Evelyn Wood's mounted column atop flat-topped Hlobane mountain; the next day, Wood's fortified wagon laager and redoubt at Khambula repulsed the Zulu counter-offensive.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: The abaQulusi Triumph & Khambula Turning Point",
+              body: "Northern Zululand was defended by the fierce abaQulusi royal section under Msebe kaMadaka. On 28 March, as British horsemen raided cattle atop Hlobane, the main Zulu impi arrived unexpectedly, driving the British down the precipitous Devil's Pass. However, on 29 March at Khambula, eager young regiments charged Wood's fortified camp prematurely before the horns were in position, suffering catastrophic casualties that broke the offensive power of the Zulu army.",
+              quote: "At Hlobane we drove them off the cliffs like rock-rabbits, but at Khambula the young men charged too soon against the cannon.",
+              citation: "Zulu oral accounts in Laband, Rope of Sand & James Stuart Archive"
+            },
+            british: {
+              heading: "British Historiography: Decisive Turning Point of the War",
+              body: "After losing over 200 men at Hlobane on 28 March, Colonel Evelyn Wood defended a tightly fortified wagon laager and earthen redoubt at Khambula on 29 March with 2,086 men and six 7-pounder field guns. For four hours, disciplined volleys and canister fire shattered successive Zulu assaults, infighting ~2,000 Zulu fatalities.",
+              quote: "Khambula was the true turning point of the Zulu War; never again did the Zulu army attack an entrenched British position with the same confidence.",
+              citation: "Field Marshal Sir Evelyn Wood, From Midshipman to Field Marshal (1906)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Piet Uys & the Frontier Burgher Troop",
+              body: "Commandant Pieter Lafras Uys—whose father and brother Dirkie had died at Italeni in 1838—led 40 Boer volunteers alongside Colonel Wood's Northern Column to settle longstanding border disputes. Piet Uys was killed fighting bravely during the retreat down Hlobane on 28 March 1879, deeply mourned across both Boer and British communities.",
+              quote: "Commandant Piet Uys fell defending his sons on the rocky descent of Hlobane, honoured by friend and foe alike.",
+              citation: "Colonel Evelyn Wood's despatch on Hlobane, 30 March 1879"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Northern Natal Trade & Newcastle Routes",
+              body: "Khambula lay near the northern Natal towns of Utrecht and Newcastle—corridors where free Indian traders and railway/road workers soon established stores connecting Durban's port with the Transvaal borderlands during the 1880s.",
+              quote: "Following the pacification of northern Natal, Indian storekeepers followed the wagon and rail routes toward Newcastle and Dundee.",
+              citation: "Surendra Bhana & Joy Brain, Setting Down Roots"
+            }
+          },
+          artifactIds: ["piet-uys-hlobane-memorial"]
+        },
+        {
+          id: "eshowe-gingindlovu",
+          name: "Eshowe, Gingindlovu & Thukela Ultimatum Drift",
+          category: "Coastal Invasion Corridor & 1878 Ultimatum Site",
+          coords: "28°53′S, 31°28′E",
+          activeYears: "Dec 1878 – Apr 1879",
+          x: 632,
+          y: 342,
+          faction: "british",
+          visualId: "eshowe-helio-1879",
+          visualTitle: "Ultimatum Tree on the Thukela & Heliograph Relief of Fort Eshowe (April 1879)",
+          visualBadge: "Wet-Plate & Heliograph Plate",
+          visualNote: "On 11 December 1878, British commissioners read Frere's ultimatum beneath a wild fig tree on the Natal bank of the Thukela. Months later, heliograph mirrors flashed sunlight signals across 30 miles to relieve Colonel Pearson's besieged garrison at Eshowe.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: The Impossible Ultimatum & Siege of Eshowe",
+              body: "When King Cetshwayo's induna Vumandaba heard Frere's demands at the Thukela drift on 11 December 1878—requiring the abolition of the age-grade amabutho system within 30 days—he knew it meant destroying the social and economic fabric of the Zulu nation. In January 1879, Zulu forces under Godide kaNdlela ambushed Pearson's column at Nyezane and blockaded Fort Eshowe for ten weeks until the Battle of Gingindlovu.",
+              quote: "To disband the amabutho in thirty days is to pull down the pillars of the Zulu house; the King cannot do it.",
+              citation: "Response of Zulu envoys at the Lower Thukela Drift, December 1878 (Colenso, Digest)"
+            },
+            british: {
+              heading: "British Historiography: Sir Bartle Frere's Preemptive War",
+              body: "Acting without authorization from London, High Commissioner Sir Bartle Frere used minor border incidents (the crossing of Sihayo's sons into Natal) as a pretext to force war on Zululand, believing an independent Zulu kingdom blocked South African Confederation. After Colonel Pearson was trapped at Eshowe, Chelmsford relieved the fort on 3 April 1879 after winning at Gingindlovu.",
+              quote: "I have placed before Cetshwayo such terms as will either secure permanent peace or compel a decisive settlement by arms.",
+              citation: "Sir Bartle Frere to Sir Michael Hicks Beach, Colonial Office, December 1878"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: The Blood River Boundary Commission",
+              body: "Ironically, on the very day Frere delivered his war ultimatum (11 December 1878), he also released the findings of a Natal Boundary Commission that ruled in favour of Zulu land claims against Transvaal Boer encroachments—only to nullify the award by demanding British sovereignty over Zululand.",
+              quote: "Frere gave the Zulu King the disputed border with one hand while demanding his throne with the other.",
+              citation: "Historiographical analysis in Jeff Guy, The Destruction of the Zulu Kingdom"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: North Coast Sugar Estates on the Border",
+              body: "Situated just south of the lower Thukela drift, the Victoria County sugar estates (Stanger/KwaDukuza, Tongaat, and Verulam) lay directly behind the Coastal Column's supply line, where Indian fieldworkers continued harvesting cane within earshot of border troop movements.",
+              quote: "Along the lower Thukela and Nonoti estates, plantation work continued while military convoys crossed the drift.",
+              citation: "Victoria County Planters' & Immigration Records, 1879"
+            }
+          },
+          artifactIds: ["frere-ultimatum-1878"]
+        },
+        {
+          id: "pietermaritzburg",
+          name: "Pietermaritzburg (Colonial Capital & Bishopstowe)",
+          category: "Seat of Imperial Policy, Press & Colenso Advocacy",
+          coords: "29°36′S, 30°23′E",
+          activeYears: "1865–1890",
+          x: 425,
+          y: 465,
+          faction: "british",
+          visualId: "colenso-bishopstowe-1879",
+          visualTitle: "Ekukhanyeni (Bishopstowe) Printing Press & Fort Napier Garrison (1879)",
+          visualBadge: "Archival Press & Garrison Study",
+          visualNote: "From Ekukhanyeni ('Place of Light') outside Pietermaritzburg, Anglican Bishop John William Colenso and his daughters Harriette and Frances printed detailed critiques exposing Frere's distortions and defending Langalibalele, King Cetshwayo, and King Dinuzulu.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Sobantu (Bishop Colenso) & uMgungundlovu",
+              body: "Known respectfully to the Zulu royal house as Sobantu ('Father of the People'), Bishop J.W. Colenso—and after his death in 1883, his daughter Harriette Colenso (Dlwedlwe)—corresponded with King Cetshwayo and King Dinuzulu, translating Zulu petitions into English and exposing colonial fabrications before the British Parliament.",
+              quote: "Sobantu stood as the voice of truth in uMgungundlovu when every official closed his ears to the Zulu King.",
+              citation: "Magema M. Fuze (Colenso's master printer at Ekukhanyeni), Abantu Abamnyama (1922)"
+            },
+            british: {
+              heading: "British Historiography: War Headquarters & Imperial Debate",
+              body: "Sir Bartle Frere moved to Pietermaritzburg in September 1878 to orchestrate the invasion of Zululand. After Isandlwana, Pietermaritzburg became a fortified hospital and logistics hub, while fierce public debates raged between colonial hawks and the Colenso family's humanitarian circle.",
+              quote: "The whole war has been forced upon the Zulu people by misrepresentation and an unjust ultimatum.",
+              citation: "Bishop John William Colenso, Sermon on the Day of Humiliation, Pietermaritzburg, 12 March 1879"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Regional Railway & Customs Politics",
+              body: "During the 1880s, Pietermaritzburg's Legislative Council competed fiercely with the Cape Colony to extend the Natal Government Railways from Durban through Pietermaritzburg toward Charlestown and the Witwatersrand goldfields (discovered 1886) to capture Transvaal trade.",
+              quote: "After 1886, Natal's leaders raced to push the iron railway past Pietermaritzburg toward the Transvaal border.",
+              citation: "Brookes & Webb, A History of Natal"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Wragg Commission (1885–1887) & Inland Merchants",
+              body: "In Pietermaritzburg, colonial authorities convened the landmark Wragg Commission (1885–1887) to investigate Indian immigration, health, and rising white merchant resentment against 'Passenger' Indian shopkeepers who had opened thriving businesses along Church Street.",
+              quote: "Indian traders in Pietermaritzburg and Durban serve both European and Native customers at lower margins, provoking unfair agitation from rival storekeepers.",
+              citation: "Report of the Indian Immigrants Commission (Wragg Commission), Pietermaritzburg, 1887"
+            }
+          },
+          artifactIds: ["colenso-printing-press", "wragg-commission-report-1887"]
+        },
+        {
+          id: "vryheid-zululand",
+          name: "Vryheid (Nieuwe Republiek) & Partitioned Zululand",
+          category: "1880s Zulu Civil War, Boer Republic & 1887 Annexation",
+          coords: "27°46′S, 30°47′E",
+          activeYears: "1879–1890",
+          x: 525,
+          y: 175,
+          faction: "afrikaans",
+          visualId: "vryheid-partition-1884",
+          visualTitle: "Map of Wolseley's 13 Chiefdoms (1879), Nieuwe Republiek (1884) & 1887 Annexation",
+          visualBadge: "Geopolitical Partition Map",
+          visualNote: "Sir Garnet Wolseley's 1879 'Ulundi Settlement' fragmented Zululand into 13 rival chiefdoms. In 1884, young King Dinuzulu enlisted Boer volunteers under Lucas Meyer to defeat Zibhebhu at Tshaneni, ceding 1.3 million morgen for the Nieuwe Republiek (Vryheid).",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Civil War, King Dinuzulu & Exile to St Helena",
+              body: "Wolseley's appointment of rival chiefs—notably Zibhebhu kaMaphitha in northern Zululand—sparked a bloody civil war. Even after Britain partially restored King Cetshwayo in January 1883, Zibhebhu attacked and burned the rebuilt oNdini in July 1883; Cetshwayo died in February 1884. Desperate to save the kingship, 15-year-old King Dinuzulu allied with Boer mercenaries to defeat Zibhebhu at Tshaneni (June 1884), only to lose half of Zululand to Boer farms and face British annexation in 1887 and exile to St Helena in 1890.",
+              quote: "They broke the Zulu nation into thirteen pieces so it would bleed itself to death, and then took the land when we sought allies.",
+              citation: "King Dinuzulu's defence testimony at Eshowe Special Court, 1888–1889 (Colenso Papers)"
+            },
+            british: {
+              heading: "British Historiography: Wolseley's Settlement & 1887 Annexation",
+              body: "To avoid the expense of governing Zululand directly after Ulundi, Sir Garnet Wolseley dismantled the Zulu kingship and amabutho in September 1879. When Boer expansion threatened to reach St Lucia Bay and link with German interests, Britain formally annexed Zululand as a Crown territory on 14 May 1887—suppressing Dinuzulu's 1888 uSuthu uprising.",
+              quote: "Her Majesty's sovereignty is hereby proclaimed over Zululand to restore order and prevent foreign encroachment on the coast.",
+              citation: "Proclamation of the Annexation of Zululand by Sir Arthur Havelock, 14 May 1887"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Lucas Meyer & the Nieuwe Republiek (1884)",
+              body: "In May 1884, ~300 Boer volunteers led by Lucas Meyer and Louis Botha rode into Zululand, proclaimed Dinuzulu King of the Zulus, and helped defeat Zibhebhu at the Battle of Tshaneni (5 June 1884). In return, Dinuzulu granted them ~1.35 million morgen in northwestern Zululand, where they founded the Nieuwe Republiek with Vryheid ('Freedom') as capital—merging into the South African Republic (Transvaal) in 1888.",
+              quote: "In recognition of the assistance rendered by the Boer volunteers in restoring peace, we grant them territory to establish their own government.",
+              citation: "Proclamation of Dinuzulu & Lucas Meyer, Vryheid Archives, August 1884"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Restrictions on Entry into Boer Republics",
+              body: "As the Nieuwe Republiek merged into the Transvaal (ZAR) in 1888, strict Boer anti-Asiatic laws (Law 3 of 1885) barred Indian merchants from owning fixed property or trading freely north of the Natal border—confining Indian commercial expansion largely to Natal and Zululand towns.",
+              quote: "While Indian traders expanded across Natal's rail towns, restrictive statutes in the neighbouring republics curtailed their movement inland.",
+              citation: "Bhana & Brain, Setting Down Roots: Indian Migrants in South Africa, 1860–1911"
+            }
+          },
+          artifactIds: ["dinuzulu-meyer-proclamation-1884", "zululand-annexation-1887"]
+        },
+        {
+          id: "durban",
+          name: "Durban / Port Natal (1865–1890 Commercial Hub)",
+          category: "Imperial Troop Port, Harbour Works & Indian Merchant Rise",
+          coords: "29°51′S, 31°01′E",
+          activeYears: "1865–1890",
+          x: 530,
+          y: 530,
+          faction: "indian",
+          visualId: "durban-west-street-1885",
+          visualTitle: "Durban Harbour Breakwater & West Street 'Passenger' Indian Stores (c. 1885)",
+          visualBadge: "1885 Archival Street Photo",
+          visualNote: "Between 1865 and 1890, Durban transformed from a sandy village into a bustling port—driven by harbour dredging, railway links, and the arrival of independent 'Passenger' Indian merchants alongside time-expired indentured families.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Urban Wage Labour & the 'Togt' System",
+              body: "Between 1865 and 1890, thousands of Zulu-speaking men worked in Durban as dockworkers, ricksha pullers (introduced in the late 1880s), and domestic workers under Theophilus Shepstone's 1874 'Togt' (day-labour) regulations, which required badges and registration while allowing workers to negotiate daily wages.",
+              quote: "At the harbour of eThekwini, men wore the brass togt badge and earned daily silver to send back to their homesteads.",
+              citation: "Keletso E. Atkins, The Moon Is Dead! Give Us Our Money! (1993)"
+            },
+            british: {
+              heading: "British Historiography: Imperial Logistics Hub & Harbour Engineering",
+              body: "In early 1879, Durban Port landed over 10,000 British reinforcements, artillery batteries, and thousands of horses and mules sent to avenge Isandlwana. During the 1880s, harbour engineers Harry Escombe and Cathcart Methven constructed the North Pier and South Breakwater to finally conquer the notorious sandbar.",
+              quote: "Durban has become the vital maritime gateway not only for Natal's sugar, but for the imperial army and the interior goldfields.",
+              citation: "Harry Escombe, Natal Harbour Board Reports, 1881–1889"
+            },
+            afrikaans: {
+              heading: "Afrikaans / Boer Historiography: Durban as the Rand's Nearest Port",
+              body: "With the discovery of gold on the Witwatersrand in 1886, Durban emerged as the shortest sea route for imported mining machinery bound for the Transvaal—sparking intense railway and customs competition between Natal and the Cape.",
+              quote: "Every boiler and stamp-mill bound for Johannesburg passed through the cranes of Durban Harbour.",
+              citation: "Regional economic history in Brookes & Webb, A History of Natal"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: 'Passenger' Merchants & Grey Street Pioneers",
+              body: "Starting in the 1870s, independent Gujarati and Memon merchants—paying their own steamer fares as 'Passenger' Indians, led by pioneers like Aboobaker Amod Jhaveri (arrived c. 1872)—opened wholesale and retail stores along West Street and Grey Street. Together with time-expired indentured families, they built Durban's Juma Masjid (1881) and early Hindu temples, establishing a permanent civic presence.",
+              quote: "Aboobaker Amod demonstrated that Indian merchants could compete on equal terms in Durban's wholesale trade, importing directly from Bombay, Calcutta, and London.",
+              citation: "Surendra Bhana & Joy Brain, Setting Down Roots & Gandhi-Luthuli Documentation Centre"
+            }
+          },
+          artifactIds: ["aboobaker-amod-licence", "durban-harbour-breakwater-plan"]
+        }
+      ],
+
+      artifacts: [
+        {
+          id: "frere-ultimatum-1878",
+          siteId: "eshowe-gingindlovu",
+          year: "11 Dec 1878",
+          title: "Sir Bartle Frere's Ultimatum to King Cetshwayo",
+          origin: "British High Commission Documentary Record",
+          repository: "Pietermaritzburg Archives Repository / British Parliamentary Papers",
+          summary: "Delivered at the lower Thukela drift, giving King Cetshwayo 30 days to disband the Zulu amabutho military system, abolish Zulu marriage laws, surrender Sihayo's sons, and accept a British Resident—deliberately designed to provoke war."
+        },
+        {
+          id: "martini-henry-iklwa",
+          siteId: "isandlwana",
+          year: "22 Jan 1879",
+          title: "British Martini-Henry .450 Rifle & Zulu Iklwa / Isihlangu",
+          origin: "Anglo-Zulu War Military Artifacts",
+          repository: "Talana Museum (Dundee) & KwaZulu Cultural Museum (Ondini)",
+          summary: "Contrasting weaponry of 1879: the single-shot breech-loading Martini-Henry rifle (whose brass cartridges jammed when overheated at Isandlwana) versus the Zulu short stabbing spear (iklwa) and full-length cowhide war shield (isihlangu)."
+        },
+        {
+          id: "chelmsford-isandlwana-despatch",
+          siteId: "isandlwana",
+          year: "27 Jan 1879",
+          title: "Lord Chelmsford's Confidential Despatch on Isandlwana",
+          origin: "British Military Command Record",
+          repository: "The National Archives (Kew) / Killie Campbell Africana Library",
+          summary: "Chelmsford's shaken report to the Secretary of State for War explaining the loss of his Centre Column and Camp at Isandlwana, blaming Colonel Pulleine for allegedly disobeying orders to defend the camp."
+        },
+        {
+          id: "rorkes-drift-commissariat-ledger",
+          siteId: "rorkes-drift",
+          year: "22–23 Jan 1879",
+          title: "Rorke's Drift Commissariat Store Ledger & Mealie-Bag Plan",
+          origin: "British Garrison / Swedish Mission Record",
+          repository: "Regimental Museum of The Royal Welsh (Brecon) & Talana Museum",
+          summary: "Inventory of 200-lb mealie bags and wooden biscuit boxes stacked by Assistant Commissary James Dalton and Lt. John Chard to fortify Rev. Otto Witt's mission station against Prince Dabulamanzi's assault."
+        },
+        {
+          id: "piet-uys-hlobane-memorial",
+          siteId: "khambula-hlobane",
+          year: "28 Mar 1879",
+          title: "Commandant Piet Uys's Saddle & Hlobane Escarpment Sketch",
+          origin: "Boer Frontier Volunteer Artifact",
+          repository: "Utrecht / Vryheid Regional Museum",
+          summary: "Commemorating Piet Uys, leader of the 40-man Boer volunteer troop with Colonel Wood's Northern Column, who died rescuing his sons during the precipitous retreat down Hlobane mountain."
+        },
+        {
+          id: "cetshwayo-1879-portrait",
+          siteId: "ondini",
+          year: "Aug–Sept 1879",
+          title: "Wet-Plate Photograph of King Cetshwayo & Exile Petition",
+          origin: "Zulu Royal / Colonial Photographic Archive",
+          repository: "Killie Campbell Africana Library & Cape Archives",
+          summary: "Taken following Cetshwayo's capture at Ngome Forest on 28 August 1879 before his imprisonment at Cape Town Castle and 1882 diplomatic visit to Queen Victoria in London."
+        },
+        {
+          id: "wolseley-13-chiefs-treaty",
+          siteId: "ondini",
+          year: "1 Sept 1879",
+          title: "Sir Garnet Wolseley's 'Ulundi Settlement' (13 Appointed Chiefs)",
+          origin: "British Imperial Partition Treaty",
+          repository: "Pietermaritzburg Archives Repository",
+          summary: "Document abolishing the Zulu monarchy and dividing Zululand into 13 mutually hostile chiefdoms (including Zibhebhu and white trader John Dunn), directly causing the devastating 1880s Zulu civil war."
+        },
+        {
+          id: "colenso-printing-press",
+          siteId: "pietermaritzburg",
+          year: "1879–1889",
+          title: "Ekukhanyeni (Bishopstowe) Pamphlets & Magema Fuze's Typeset",
+          origin: "Anti-Imperialist & Early Zulu Print Literature",
+          repository: "Killie Campbell Africana Library (UKZN), Durban",
+          summary: "Printed at Bishop Colenso's mission outside Pietermaritzburg by Magema Magwaza Fuze, compiling verbatim Zulu testimonies that challenged official British narratives of the 1879 war and 1888 Dinuzulu trial."
+        },
+        {
+          id: "dinuzulu-meyer-proclamation-1884",
+          siteId: "vryheid-zululand",
+          year: "May–Aug 1884",
+          title: "Proclamation of King Dinuzulu & the Nieuwe Republiek Treaty",
+          origin: "Zulu-Boer Diplomatic Treaty",
+          repository: "Vryheid / Pretoria Archives Repository",
+          summary: "Agreement signed after Boer volunteers under Lucas Meyer helped Dinuzulu defeat Zibhebhu at Tshaneni, ceding 1.35 million morgen in northwestern Zululand to establish the Nieuwe Republiek."
+        },
+        {
+          id: "zululand-annexation-1887",
+          siteId: "vryheid-zululand",
+          year: "14 May 1887",
+          title: "Proclamation Annexing Zululand to the British Crown",
+          origin: "British Colonial Proclamation",
+          repository: "Pietermaritzburg Archives Repository",
+          summary: "Issued by Governor Sir Arthur Havelock at Eshowe, formally ending Zululand's independence and placing Zulu chiefs under British Resident Magistrates."
+        },
+        {
+          id: "aboobaker-amod-licence",
+          siteId: "durban",
+          year: "c. 1872–1885",
+          title: "Aboobaker Amod Jhaveri's Durban Wholesale Trading Licence",
+          origin: "Indian 'Passenger' Merchant Archive",
+          repository: "Gandhi-Luthuli Documentation Centre (UKZN)",
+          summary: "Commercial registration of Natal's pioneering 'Passenger' Indian merchant, who established wholesale stores on West Street (Durban), Pietermaritzburg, and the Transvaal, proving Indian entrepreneurial independence."
+        },
+        {
+          id: "wragg-commission-report-1887",
+          siteId: "pietermaritzburg",
+          year: "1885–1887",
+          title: "Report of the Natal Indian Immigrants Commission (Wragg Commission)",
+          origin: "Colonial Judicial Inquiry",
+          repository: "Pietermaritzburg Archives Repository / UKZN",
+          summary: "Comprehensive testimony from indentured labourers, free Indian market gardeners, merchants, and planters—documenting living conditions, wage deductions, and Indian contributions to Natal's economy."
+        }
+      ],
+
+      questions: [
+        {
+          prompt: "1. Causation & Imperial Policy (CAPS Source Analysis): What was High Commissioner Sir Bartle Frere's underlying motive for issuing the impossible 11 December 1878 ultimatum to King Cetshwayo?",
+          options: [
+            "King Cetshwayo had already invaded Durban and captured Pietermaritzburg.",
+            "Frere believed an independent, militarily organized Zulu Kingdom obstructed Lord Carnarvon's plan for a British-led Southern African Confederation.",
+            "The British Parliament in London ordered Frere to annex Zululand immediately."
+          ],
+          correct: 1,
+          explanation: "Frere acted without London's approval, using minor border incidents as a pretext to crush independent Zulu power and advance Southern African Confederation."
+        },
+        {
+          prompt: "2. Tactical Analysis (22 January 1879): How did Zulu commander Ntshingwayo kaMahole Khoza achieve victory at Isandlwana against British Martini-Henry rifles?",
+          options: [
+            "He waited inside a stone fortress on top of the Drakensberg.",
+            "He concealed 20,000 warriors in the Ngwebeni valley and deployed the rapid 'Horns of the Buffalo' encirclement while Lord Chelmsford had divided his force and failed to laager his wagons.",
+            "He attacked during a solar eclipse with heavy artillery."
+          ],
+          correct: 1,
+          explanation: "Chelmsford's decision to split his column and leave the camp unlaagered allowed Ntshingwayo's fast-moving horns and chest to envelop and overwhelm the thin British firing line."
+        },
+        {
+          prompt: "3. Evaluating Historical Bias & Propaganda: Why did the British government award 11 Victoria Crosses for the defence of Rorke's Drift (22–23 January 1879)?",
+          options: [
+            "To celebrate bravery while deliberately diverting public and parliamentary attention in Britain away from the catastrophic defeat at Isandlwana the same day.",
+            "Because Rorke's Drift ended the entire Anglo-Zulu War in January 1879.",
+            "Because King Cetshwayo personally led the attack across the Buffalo River."
+          ],
+          correct: 0,
+          explanation: "While the 150 defenders fought tenaciously, Disraeli's government amplified Rorke's Drift in the press to soften the political shock of losing 1,300 men at Isandlwana."
+        },
+        {
+          prompt: "4. Dissenting Colonial Voices: Who printed pamphlets at Ekukhanyeni (Bishopstowe) near Pietermaritzburg exposing Sir Bartle Frere's distortions and defending King Cetshwayo and King Dinuzulu?",
+          options: [
+            "Lord Chelmsford and Sir Garnet Wolseley",
+            "Bishop John William Colenso ('Sobantu'), his daughter Harriette Colenso, and master printer Magema Fuze",
+            "Lucas Meyer and Sir Theophilus Shepstone"
+          ],
+          correct: 1,
+          explanation: "The Colenso family and Magema Fuze compiled and published verbatim Zulu testimonies that challenged official colonial justifications for the 1879 invasion and 1887 annexation."
+        },
+        {
+          prompt: "5. Post-War Consequences (1879–1884): What was the direct result of Sir Garnet Wolseley's September 1879 'Ulundi Settlement' dividing Zululand into 13 chiefdoms?",
+          options: [
+            "Lasting peace and immediate economic prosperity across Zululand.",
+            "A destructive civil war between King Cetshwayo's uSuthu loyalists and appointed chiefs such as Zibhebhu kaMaphitha.",
+            "The immediate unification of Zululand with the Orange Free State."
+          ],
+          correct: 1,
+          explanation: "Wolseley's 'divide and rule' settlement dismantled the monarchy and empowered rivals like Zibhebhu, plunging Zululand into civil war throughout the 1880s."
+        },
+        {
+          prompt: "6. Boer-Zulu Alliances (1884): How did the 'Nieuwe Republiek' (with Vryheid as its capital) come into existence in 1884?",
+          options: [
+            "Britain gifted northwestern Zululand to the Transvaal after Isandlwana.",
+            "Young King Dinuzulu enlisted Boer mercenaries under Lucas Meyer to defeat Zibhebhu at Tshaneni, granting them ~1.35 million morgen of land in return.",
+            "It was founded by British sugar planters from Durban."
+          ],
+          correct: 1,
+          explanation: "Facing defeat by Zibhebhu after his father Cetshwayo's death, 15-year-old King Dinuzulu allied with Boer volunteers, who claimed nearly half of Zululand as their reward."
+        },
+        {
+          prompt: "7. Social & Economic History (1865–1890): Who were the 'Passenger' Indians who arrived in Durban starting in the 1870s (such as Aboobaker Amod Jhaveri)?",
+          options: [
+            "Indentured fieldworkers contracted for five years on sugar plantations.",
+            "Independent merchants and traders who paid their own steamer passage from India and opened wholesale/retail stores in Durban and Pietermaritzburg.",
+            "British naval officers stationed at Fort Napier."
+          ],
+          correct: 1,
+          explanation: "'Passenger' Indians arrived at their own expense under normal British subject laws rather than indenture contracts, rapidly establishing commercial networks across Natal."
+        },
+        {
+          prompt: "8. Primary Source Evaluation (1887): What did the Wragg Commission (1885–1887) conclude regarding complaints by white shopkeepers against Indian traders in Natal?",
+          options: [
+            "It confirmed that Indian traders benefited colonial consumers by offering lower prices and serving African and European customers neglected by white merchants.",
+            "It recommended closing Durban Harbour immediately.",
+            "It found that no Indian merchants lived in Pietermaritzburg."
+          ],
+          correct: 0,
+          explanation: "The 1887 Wragg Commission noted that anti-Indian agitation stemmed largely from commercial jealousy by rival European storekeepers."
+        }
+      ],
+
+      bibliography: [
+        {
+          title: "The Destruction of the Zulu Kingdom: The Civil War in Zululand, 1879–1884",
+          author: "Jeff Guy (Ravan Press / University of Natal Press, 1982)",
+          type: "Foundational Historiography on the 1879 War & Wolseley Partition"
+        },
+        {
+          title: "Kingdom in Crisis: The Zulu Response to the British Invasion of 1879",
+          author: "John Laband (Manchester University Press / University of Natal Press, 1992)",
+          type: "Zulu Military & Political Strategy in 1879"
+        },
+        {
+          title: "Zululand at War 1879: The Conduct of the Heroic",
+          author: "Sonia Clarke (Brenthurst Press, 1984)",
+          type: "Primary Eyewitness Letters, Diaries & Campaign Maps"
+        },
+        {
+          title: "The James Stuart Archive of Recorded Oral Evidence Relating to the History of the Zulu and Neighbouring Peoples (Vols. 1–6)",
+          author: "Edited by C. de B. Webb & J.B. Wright (University of Natal Press)",
+          type: "Primary Zulu Veteran & Elder Testimonies"
+        },
+        {
+          title: "Bishop Colenso's Digest of Zulu Affairs (1878–1883) & The View Across the River: Harriette Colenso and the Zulu Struggle Against Imperialism",
+          author: "J.W. Colenso / Jeff Guy (David Philip, 2001)",
+          type: "Contemporary Anti-Imperialist Pamphlets & Dinuzulu Trial Records"
+        },
+        {
+          title: "Setting Down Roots: Indian Migrants in South Africa, 1860–1911",
+          author: "Surendra Bhana & Joy B. Brain (Witwatersrand University Press, 1990)",
+          type: "Post-Indenture & 'Passenger' Indian Commercial History"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       2. BESPOKE SVG GENERATOR: 1865–1890 CAMPAIGN MAP & ARCHIVAL PLATES
+       ========================================================================= */
+    const NATAL_SVG = {
+      renderTerrainBase() {
+        return `
+          <!-- Coastal Shelf & Landmass of Natal / Zululand -->
+          <path d="M 60,40 L 790,40 L 790,140 C 745,210 695,295 620,415 C 575,485 545,525 535,532 C 525,538 518,530 526,522 C 534,515 532,535 510,565 C 470,615 435,650 410,670 L 60,670 Z"
+                fill="var(--canvas-land)" stroke="var(--canvas-land-stroke)" stroke-width="2.5" />
+
+          <!-- Bluff Spit Accent near Port Natal -->
+          <path d="M 526,536 Q 534,548 522,558" fill="none" stroke="var(--canvas-land-stroke)" stroke-width="4" stroke-linecap="round" />
+
+          <!-- uKhahlamba / Drakensberg Escarpment Relief -->
+          <g fill="var(--canvas-relief)" stroke="var(--canvas-land-stroke)" stroke-width="1">
+            <polygon points="150,150 185,95 220,150" />
+            <polygon points="180,190 220,120 260,190" />
+            <polygon points="205,245 245,175 285,245" />
+            <polygon points="195,305 235,235 275,305" />
+            <polygon points="175,375 215,300 255,375" />
+            <polygon points="145,450 185,380 225,450" />
+          </g>
+          <text x="145" y="135" class="hex-label" fill="var(--text-muted)" font-size="11" font-weight="700" transform="rotate(-24 145,135)">
+            uKHAHLAMBA / DRAKENSBERG
+          </text>
+
+          <!-- Nieuwe Republiek / Disputed Territory Shaded Zone (1884) -->
+          <path d="M 465,120 L 585,120 L 595,205 L 485,210 Z"
+                fill="rgba(166, 124, 30, 0.16)" stroke="var(--accent-gold)" stroke-width="1.2" stroke-dasharray="4,3" />
+          <text x="480" y="112" class="hex-label" fill="var(--accent-gold)" font-size="9.5" font-weight="700">Nieuwe Republiek (1884)</text>
+
+          <!-- Major Rivers: Thukela, Mzinyathi (Buffalo), White Mfolozi -->
+          <g fill="none" stroke="#4a7c8c" stroke-width="2.4" stroke-linecap="round" opacity="0.88">
+            <!-- Thukela River -->
+            <path d="M 235,245 Q 350,275 460,315 T 648,385" />
+            <!-- Mzinyathi (Buffalo) River past Rorke's Drift -->
+            <path d="M 415,155 Q 455,215 475,275 L 495,322" />
+            <!-- White Mfolozi past oNdini -->
+            <path d="M 555,210 Q 620,235 715,265" />
+            <!-- Mngeni & Msunduzi -->
+            <path d="M 355,435 Q 435,465 532,520" />
+          </g>
+          <text x="515" y="328" class="hex-label" fill="#366270" font-size="10" font-weight="700" font-style="italic">Thukela River</text>
+          <text x="385" y="212" class="hex-label" fill="#366270" font-size="9.5" font-style="italic">Mzinyathi (Buffalo)</text>
+          <text x="615" y="535" class="hex-label" fill="#366270" font-size="11" font-weight="700">INDIAN OCEAN</text>
+
+          <!-- 1879 British Invasion Columns & Natal Railway Corridor -->
+          <g fill="none" stroke-width="2" stroke-dasharray="5,4">
+            <!-- Left / Northern Column (Wood) -->
+            <path d="M 455,145 L 560,145 L 625,230" stroke="var(--accent-secondary)" />
+            <!-- Centre Column (Chelmsford: Rorke's Drift -> Isandlwana -> Ulundi) -->
+            <path d="M 468,245 L 495,232 Q 570,225 640,245" stroke="var(--danger)" />
+            <!-- Coastal Column (Pearson: Lower Thukela -> Eshowe) -->
+            <path d="M 638,380 L 632,342" stroke="var(--accent-secondary)" />
+            <!-- Natal Government Railway (Durban -> Pietermaritzburg -> North) -->
+            <path d="M 530,530 Q 475,495 425,465 Q 410,360 420,250" stroke="var(--accent-indian)" />
+          </g>
+        `;
+      },
+
+      getVisualPlate(visualId) {
+        const plates = {
+          "ulundi-square-1879": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Burning oNdini Kraal on Horizon -->
+              <ellipse cx="320" cy="82" rx="52" ry="18" fill="#cbb797" stroke="#8b3a1e" stroke-width="3"/>
+              <path d="M300,76 Q315,42 335,74" fill="#9e2a2b" opacity="0.75"/>
+              <!-- British Hollow Square -->
+              <rect x="115" y="102" width="110" height="72" fill="#fffdf8" stroke="#2c5e4f" stroke-width="4" stroke-dasharray="6,2"/>
+              <text x="132" y="142" font-family="Georgia, serif" font-size="10" fill="#231911" font-weight="bold">5,300 Hollow Square</text>
+              <!-- Encircling Zulu Regiments -->
+              <path d="M65,95 Q170,58 275,95" fill="none" stroke="#8b3a1e" stroke-width="5" stroke-dasharray="8,4"/>
+              <path d="M65,182 Q170,205 275,182" fill="none" stroke="#8b3a1e" stroke-width="5" stroke-dasharray="8,4"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate I: Battle of Ulundi &amp; Burning of oNdini (4 July 1879)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Illustrated London News reconstruction: Gatling guns &amp; artillery defending the square</text>
+            </svg>`,
+          "isandlwana-horns-1879": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Sphinx-shaped Isandlwana Crag -->
+              <polygon points="155,115 190,62 235,68 255,115" fill="#7d684c" stroke="#231911" stroke-width="1.5"/>
+              <text x="168" y="55" font-family="Georgia, serif" font-size="10" fill="#231911" font-weight="bold">Isandlwana Peak</text>
+              <!-- British Unfortified Tents -->
+              <g fill="#fffdf8" stroke="#2c5e4f" stroke-width="1.2">
+                <polygon points="180,135 188,122 196,135"/>
+                <polygon points="202,135 210,122 218,135"/>
+                <polygon points="224,135 232,122 240,135"/>
+              </g>
+              <!-- Impondo Zankomo (Horns of the Buffalo) -->
+              <path d="M75,85 C55,145 115,178 195,182" fill="none" stroke="#8b3a1e" stroke-width="6" stroke-linecap="round"/>
+              <path d="M345,85 C365,145 305,178 225,182" fill="none" stroke="#8b3a1e" stroke-width="6" stroke-linecap="round"/>
+              <text x="35" y="76" font-family="sans-serif" font-size="9.5" fill="#8b3a1e" font-weight="bold">Left Horn (uMbonambi)</text>
+              <text x="275" y="76" font-family="sans-serif" font-size="9.5" fill="#8b3a1e" font-weight="bold">Right Horn (iNgobamakhosi)</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate II: Ntshingwayo's Encirclement at Isandlwana (22 Jan 1879)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Classic Zulu 'Horns of the Buffalo' (impondo zankomo) enveloping the unlaagered camp</text>
+            </svg>`,
+          "rorkes-drift-barricade": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Oskarberg Hill Backdrop -->
+              <path d="M0,95 Q110,45 240,95 L420,95 L420,220 L0,220 Z" fill="#d9cbb0"/>
+              <!-- Hospital & Storehouse -->
+              <rect x="68" y="112" width="84" height="36" fill="#fffdf8" stroke="#8b3a1e" stroke-width="2"/>
+              <text x="86" y="134" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Hospital</text>
+              <rect x="245" y="112" width="95" height="38" fill="#fffdf8" stroke="#2c5e4f" stroke-width="2"/>
+              <text x="262" y="135" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Storehouse</text>
+              <!-- Mealie-Bag Wall -->
+              <rect x="152" y="124" width="93" height="12" fill="#a67c1e" stroke="#231911" stroke-dasharray="4,2"/>
+              <text x="162" y="118" font-family="sans-serif" font-size="9" fill="#231911" font-weight="bold">Mealie-Bag Wall</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate III: Rorke's Drift Mission Barricades (22–23 Jan 1879)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Mealie bags &amp; biscuit boxes linking Rev. Otto Witt's stone buildings beside Mzinyathi River</text>
+            </svg>`,
+          "khambula-laager-1879": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Hlobane Flat-Topped Mountain -->
+              <polygon points="35,120 75,65 185,65 215,120" fill="#8d6e4c" stroke="#231911"/>
+              <text x="88" y="88" font-family="Georgia, serif" font-size="10" fill="#fffdf8" font-weight="bold">Hlobane (28 Mar)</text>
+              <!-- Khambula Entrenched Laager & Redoubt -->
+              <rect x="248" y="108" width="118" height="54" rx="12" fill="#fffdf8" stroke="#2c5e4f" stroke-width="4" stroke-dasharray="6,2"/>
+              <circle cx="307" cy="135" r="14" fill="#cbb797" stroke="#8b3a1e" stroke-width="2"/>
+              <text x="262" y="98" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Khambula Laager (29 Mar)</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate IV: Twin Battles of Hlobane &amp; Khambula (28–29 March 1879)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">abaQulusi victory on Hlobane cliffs followed by Wood's entrenched laager defence at Khambula</text>
+            </svg>`,
+          "eshowe-helio-1879": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Hills between Thukela & Eshowe -->
+              <path d="M0,145 Q110,95 210,140 T420,115 L420,220 L0,220 Z" fill="#d4c3a3"/>
+              <!-- Fort Eshowe Earthworks -->
+              <rect x="295" y="95" width="75" height="28" fill="#8b3a1e" stroke="#231911"/>
+              <text x="303" y="113" font-family="sans-serif" font-size="9.5" fill="#fff" font-weight="bold">Fort Eshowe</text>
+              <!-- Heliograph Sunbeam -->
+              <line x1="78" y1="122" x2="295" y2="105" stroke="#eab308" stroke-width="2.5" stroke-dasharray="6,4"/>
+              <circle cx="75" cy="122" r="8" fill="#eab308" stroke="#231911"/>
+              <text x="35" y="145" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Lower Thukela Heliograph</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate V: Heliograph Relief Signals to Besieged Eshowe (March–April 1879)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Sunlight mirror flashes coordinating Chelmsford's relief column toward Gingindlovu</text>
+            </svg>`,
+          "colenso-bishopstowe-1879": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Ekukhanyeni Mission & Printing Press -->
+              <rect x="55" y="75" width="135" height="82" fill="#fffdf8" stroke="#8b3a1e" stroke-width="2"/>
+              <polygon points="48,75 122,45 196,75" fill="#8b3a1e"/>
+              <text x="72" y="105" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">Ekukhanyeni Press</text>
+              <text x="76" y="122" font-family="sans-serif" font-size="9" fill="#665340">Bishopstowe, PMB</text>
+              <!-- Printed Pamphlet Page -->
+              <rect x="235" y="65" width="130" height="105" fill="#fffdf8" stroke="#231911" stroke-width="1.5"/>
+              <line x1="250" y1="88" x2="350" y2="88" stroke="#8b3a1e" stroke-width="2"/>
+              <line x1="250" y1="104" x2="345" y2="104" stroke="#665340" stroke-width="1.2"/>
+              <line x1="250" y1="118" x2="340" y2="118" stroke="#665340" stroke-width="1.2"/>
+              <line x1="250" y1="132" x2="348" y2="132" stroke="#665340" stroke-width="1.2"/>
+              <text x="250" y="156" font-family="Georgia, serif" font-size="9" fill="#231911" font-style="italic">Digest of Zulu Affairs</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VI: Bishop Colenso &amp; Magema Fuze's Press at Bishopstowe (1879)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Publishing Zulu testimonies in Pietermaritzburg to challenge official war narratives</text>
+            </svg>`,
+          "vryheid-partition-1884": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Partitioned Zululand Map -->
+              <rect x="45" y="48" width="155" height="130" fill="#a67c1e" fill-opacity="0.35" stroke="#a67c1e" stroke-width="2"/>
+              <text x="58" y="92" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">Nieuwe Republiek</text>
+              <text x="58" y="108" font-family="sans-serif" font-size="9" fill="#231911">(Vryheid, 1884)</text>
+              <rect x="200" y="48" width="175" height="130" fill="#8b3a1e" fill-opacity="0.25" stroke="#8b3a1e" stroke-width="2"/>
+              <text x="218" y="92" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">British Zululand</text>
+              <text x="218" y="108" font-family="sans-serif" font-size="9" fill="#231911">(Annexed 1887)</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VII: Partition of Zululand — Nieuwe Republiek &amp; 1887 Annexation</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Land ceded to Boer mercenaries in 1884 vs. remaining Zululand annexed by Britain in 1887</text>
+            </svg>`,
+          "durban-west-street-1885": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#e8dbc3"/>
+              <rect x="6" y="6" width="408" height="208" fill="none" stroke="#665340" stroke-width="1.5"/>
+              <!-- Verandah Storefronts on West / Grey Street -->
+              <rect x="42" y="78" width="150" height="82" fill="#fffdf8" stroke="#7a284e" stroke-width="2"/>
+              <rect x="42" y="78" width="150" height="18" fill="#7a284e"/>
+              <text x="52" y="91" font-family="sans-serif" font-size="9.5" fill="#fff" font-weight="bold">A. AMOD &amp; CO. IMPORTERS</text>
+              <rect x="212" y="84" width="160" height="76" fill="#fffdf8" stroke="#2c5e4f" stroke-width="2"/>
+              <rect x="212" y="84" width="160" height="18" fill="#2c5e4f"/>
+              <text x="224" y="97" font-family="sans-serif" font-size="9.5" fill="#fff" font-weight="bold">PORT NATAL BONDED STORES</text>
+              <line x1="20" y1="160" x2="400" y2="160" stroke="#665340" stroke-width="2"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VIII: 'Passenger' Indian Merchant Houses in Durban (c. 1885)</text>
+              <text x="14" y="206" font-family="sans-serif" font-size="9.5" fill="#5c4936">Wet-plate street view: West &amp; Grey Street wholesale stores linking port &amp; inland trade</text>
+            </svg>`
+        };
+        return plates[visualId] || plates["ulundi-square-1879"];
+      }
+    };
+
+    /* =========================================================================
+       3. APPLICATION ENGINE: MAP INTERACTION, TIMELINE SYNC & SOURCE INQUIRY
+       ========================================================================= */
+    (function () {
+      const state = {
+        timelineIdx: 0,
+        selectedSiteId: "ondini",
+        selectedPerspective: "zulu",
+        showAllArtifacts: false,
+        discoveredArtifacts: new Set(),
+        questionIdx: 0,
+        answeredQuestions: new Map(),
+        viewBox: { x: 0, y: 0, w: 820, h: 680 },
+        isDragging: false,
+        dragStart: { x: 0, y: 0 }
+      };
+
+      const FACTION_COLORS = {
+        zulu: "#8b3a1e",
+        british: "#2c5e4f",
+        afrikaans: "#a67c1e",
+        indian: "#7a284e",
+        conflict: "#9e2a2b"
+      };
+
+      const svgEl = document.getElementById("natal-map-svg");
+      const viewportEl = document.getElementById("map-viewport");
+      const sliderEl = document.getElementById("timeline-slider");
+
+      function init() {
+        try {
+          renderMap();
+          bindNavigationEvents();
+          selectTimelineMilestone(0);
+          renderQuestion();
+          updateArtifactCounters();
+        } catch (err) {
+          openModal("Archive Initialization Notice", `<p>An error occurred while loading the archive: ${err.message}</p>`);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         MAP RENDERING, PAN & ZOOM
+         --------------------------------------------------------------------- */
+      function renderMap() {
+        let html = NATAL_SVG.renderTerrainBase();
+
+        NATAL_ARCHIVE.sites.forEach((site) => {
+          const isSelected = site.id === state.selectedSiteId;
+          const fill = FACTION_COLORS[site.faction] || "#8b3a1e";
+          const radius = isSelected ? 13 : 9.5;
+          const shortLabel = site.name.split("(")[0].trim();
+
+          html += `
+            <g class="map-node" data-site-id="${site.id}" transform="translate(${site.x}, ${site.y})">
+              ${isSelected ? `<circle r="21" fill="none" stroke="${fill}" stroke-width="2.5" opacity="0.7" />` : ""}
+              <circle r="${radius}" fill="${fill}" stroke="#fffdf8" stroke-width="2.5" />
+              <circle r="3.2" fill="#fffdf8" />
+              <g class="hex-label" transform="translate(0, -17)">
+                <rect x="-88" y="-13" width="176" height="17" rx="4" fill="var(--bg-panel)" stroke="var(--border-strong)" stroke-width="1" opacity="0.95" />
+                <text text-anchor="middle" y="-1" font-size="10" font-weight="700" fill="var(--text-main)">
+                  ${shortLabel}
+                </text>
+              </g>
+            </g>
+          `;
+        });
+
+        viewportEl.innerHTML = html;
+
+        viewportEl.querySelectorAll(".map-node").forEach((node) => {
+          node.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectSite(node.getAttribute("data-site-id"));
+          });
+        });
+      }
+
+      function updateViewBox() {
+        const { x, y, w, h } = state.viewBox;
+        svgEl.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+      }
+
+      function zoomMap(factor) {
+        const { x, y, w, h } = state.viewBox;
+        const nw = Math.max(320, Math.min(820, w * factor));
+        const nh = Math.max(265, Math.min(680, h * factor));
+        state.viewBox = {
+          x: x + (w - nw) / 2,
+          y: y + (h - nh) / 2,
+          w: nw,
+          h: nh
+        };
+        updateViewBox();
+      }
+
+      /* ---------------------------------------------------------------------
+         TIMELINE & SITE SELECTION
+         --------------------------------------------------------------------- */
+      function selectTimelineMilestone(index) {
+        state.timelineIdx = Math.max(0, Math.min(NATAL_ARCHIVE.timeline.length - 1, index));
+        const item = NATAL_ARCHIVE.timeline[state.timelineIdx];
+        sliderEl.value = state.timelineIdx;
+
+        document.getElementById("timeline-year-label").textContent = item.year;
+        document.getElementById("timeline-event-title").textContent = item.title;
+        document.getElementById("timeline-step-count").textContent = `Milestone ${state.timelineIdx + 1} of ${NATAL_ARCHIVE.timeline.length}`;
+        document.getElementById("hud-era").textContent = item.era;
+        document.getElementById("hud-monarch").textContent = item.monarch;
+        document.getElementById("hud-polity").textContent = item.polity;
+
+        selectSite(item.siteId);
+      }
+
+      function selectSite(siteId) {
+        state.selectedSiteId = siteId;
+        const site = NATAL_ARCHIVE.sites.find((s) => s.id === siteId) || NATAL_ARCHIVE.sites[0];
+
+        document.getElementById("loc-category-tag").textContent = site.category;
+        document.getElementById("loc-title").textContent = site.name;
+        document.getElementById("loc-coords").textContent = `${site.coords} • Active Era: ${site.activeYears}`;
+
+        renderPerspective(site);
+        renderArtifactsForSite(site);
+        renderVisualPlate(site);
+        renderMap();
+      }
+
+      function renderPerspective(site) {
+        const pData = site.perspectives[state.selectedPerspective];
+        document.getElementById("perspective-content").innerHTML = `
+          <h3 class="font-archival" style="margin:0 0 0.45rem; font-size:0.98rem; font-weight:700; color:var(--accent-primary);">${pData.heading}</h3>
+          <p style="margin:0; font-size:0.86rem;">${pData.body}</p>
+        `;
+        document.getElementById("primary-quote-box").innerHTML = `
+          “${pData.quote}”
+          <footer>— ${pData.citation}</footer>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         ARTIFACT VAULT & VISUAL ARCHIVE
+         --------------------------------------------------------------------- */
+      function updateArtifactCounters() {
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+        document.getElementById("hud-artifacts").textContent = `${count} / ${total}`;
+        document.getElementById("tab-art-count").textContent = count;
+      }
+
+      function renderArtifactsForSite(site) {
+        const container = document.getElementById("artifact-list");
+        const filterLabel = document.getElementById("artifact-filter-label");
+        const toggleBtn = document.getElementById("btn-toggle-all-artifacts");
+
+        const listToRender = state.showAllArtifacts
+          ? NATAL_ARCHIVE.artifacts
+          : NATAL_ARCHIVE.artifacts.filter((a) => site.artifactIds.includes(a.id));
+
+        filterLabel.textContent = state.showAllArtifacts
+          ? `All Archival Artifacts (${NATAL_ARCHIVE.artifacts.length})`
+          : `Linked to ${site.name.split("(")[0].trim()} (${listToRender.length})`;
+        toggleBtn.textContent = state.showAllArtifacts ? "Filter by Current Site" : `Show All ${NATAL_ARCHIVE.artifacts.length} Artifacts`;
+
+        container.innerHTML = listToRender.map((art) => {
+          const isDiscovered = state.discoveredArtifacts.has(art.id);
+          return `
+            <div class="corridor-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <strong>${art.title}</strong>
+                <span class="card-tag" style="margin:0;">${art.year}</span>
+              </div>
+              <span class="text-muted-theme" style="font-size:0.76rem;">${art.origin} &bull; ${art.repository}</span>
+              <p style="margin:0.25rem 0; font-size:0.82rem;">${art.summary}</p>
+              <button type="button" class="${isDiscovered ? "btn-secondary" : "btn-primary"}" data-art-id="${art.id}">
+                ${isDiscovered ? "Logged in Dossier (Inspect Again)" : "Examine & Log Artifact"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button[data-art-id]").forEach((btn) => {
+          btn.addEventListener("click", () => inspectArtifact(btn.getAttribute("data-art-id")));
+        });
+      }
+
+      function inspectArtifact(artId) {
+        const art = NATAL_ARCHIVE.artifacts.find((a) => a.id === artId);
+        if (!art) return;
+
+        state.discoveredArtifacts.add(art.id);
+        updateArtifactCounters();
+
+        const currentSite = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+        renderArtifactsForSite(currentSite);
+
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+
+        openModal(
+          `Artifact Dossier: ${art.title}`,
+          `
+            <p><span class="card-tag">${art.year}</span> <strong>${art.origin}</strong></p>
+            <p style="font-size:0.88rem;">${art.summary}</p>
+            <div class="panel-sub" style="padding:0.65rem; font-size:0.82rem;">
+              <strong>Archival Repository:</strong> ${art.repository}<br/>
+              <strong>Discovery Progress:</strong> ${count} of ${total} artifacts logged in your dossier.
+            </div>
+          `
+        );
+      }
+
+      function renderVisualPlate(site) {
+        document.getElementById("visual-caption-title").textContent = site.visualTitle;
+        document.getElementById("visual-medium-badge").textContent = site.visualBadge;
+        document.getElementById("visual-svg-stage").innerHTML = NATAL_SVG.getVisualPlate(site.visualId);
+        document.getElementById("visual-historiography-note").textContent = site.visualNote;
+      }
+
+      /* ---------------------------------------------------------------------
+         GRADE 10–12 SOURCE-BASED ANALYSIS QUIZ
+         --------------------------------------------------------------------- */
+      function renderQuestion() {
+        const q = NATAL_ARCHIVE.questions[state.questionIdx];
+        const total = NATAL_ARCHIVE.questions.length;
+        const savedAnswer = state.answeredQuestions.get(state.questionIdx);
+
+        document.getElementById("inquiry-prompt").textContent = q.prompt;
+        document.getElementById("inquiry-counter").textContent = `Question ${state.questionIdx + 1} of ${total}`;
+
+        const optionsEl = document.getElementById("inquiry-options");
+        optionsEl.innerHTML = q.options.map((opt, idx) => {
+          const isChosen = savedAnswer === idx;
+          return `
+            <button type="button" class="labour-option ${isChosen ? "active" : ""}" data-opt-idx="${idx}">
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        const feedbackEl = document.getElementById("inquiry-feedback");
+        if (savedAnswer !== undefined) {
+          const isCorrect = savedAnswer === q.correct;
+          feedbackEl.hidden = false;
+          feedbackEl.style.borderLeftColor = isCorrect ? "var(--success)" : "var(--danger)";
+          feedbackEl.textContent = isCorrect
+            ? `Correct! ${q.explanation}`
+            : `Not quite — review the four historical perspectives and try again. Hint: ${q.explanation}`;
+        } else {
+          feedbackEl.hidden = true;
+        }
+
+        optionsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = Number(btn.getAttribute("data-opt-idx"));
+            state.answeredQuestions.set(state.questionIdx, chosen);
+            updateQuizScore();
+            renderQuestion();
+          });
+        });
+      }
+
+      function updateQuizScore() {
+        let score = 0;
+        NATAL_ARCHIVE.questions.forEach((q, idx) => {
+          if (state.answeredQuestions.get(idx) === q.correct) score++;
+        });
+        document.getElementById("hud-score").textContent = `${score} / ${NATAL_ARCHIVE.questions.length}`;
+      }
+
+      /* ---------------------------------------------------------------------
+         UI CONTROLS, MODALS & EVENT LISTENERS
+         --------------------------------------------------------------------- */
+      function openModal(title, htmlBody) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = htmlBody;
+        document.getElementById("archive-modal").hidden = false;
+      }
+
+      function bindNavigationEvents() {
+        sliderEl.addEventListener("input", (e) => selectTimelineMilestone(Number(e.target.value)));
+        document.getElementById("btn-prev-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx - 1));
+        document.getElementById("btn-next-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx + 1));
+
+        document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".sub-tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+          });
+        });
+
+        document.querySelectorAll(".persp-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".persp-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.selectedPerspective = btn.getAttribute("data-persp");
+            const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+            renderPerspective(site);
+          });
+        });
+
+        document.getElementById("btn-toggle-all-artifacts").addEventListener("click", () => {
+          state.showAllArtifacts = !state.showAllArtifacts;
+          const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+          renderArtifactsForSite(site);
+        });
+
+        document.querySelectorAll("[data-pan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [dx, dy] = btn.getAttribute("data-pan").split(",").map(Number);
+            state.viewBox.x = Math.max(-120, Math.min(260, state.viewBox.x - dx));
+            state.viewBox.y = Math.max(-120, Math.min(240, state.viewBox.y - dy));
+            updateViewBox();
+          });
+        });
+
+        document.getElementById("btn-reset-view").addEventListener("click", () => {
+          state.viewBox = { x: 0, y: 0, w: 820, h: 680 };
+          updateViewBox();
+        });
+
+        document.getElementById("btn-zoom-in").addEventListener("click", () => zoomMap(0.82));
+        document.getElementById("btn-zoom-out").addEventListener("click", () => zoomMap(1.22));
+
+        svgEl.addEventListener("pointerdown", (e) => {
+          state.isDragging = true;
+          state.dragStart = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (!state.isDragging) return;
+          const rect = svgEl.getBoundingClientRect();
+          if (!rect.width) return;
+          const scale = state.viewBox.w / rect.width;
+          state.viewBox.x = Math.max(-160, Math.min(300, state.viewBox.x - (e.clientX - state.dragStart.x) * scale));
+          state.viewBox.y = Math.max(-160, Math.min(280, state.viewBox.y - (e.clientY - state.dragStart.y) * scale));
+          state.dragStart = { x: e.clientX, y: e.clientY };
+          updateViewBox();
+        });
+        window.addEventListener("pointerup", () => { state.isDragging = false; });
+
+        document.getElementById("btn-toggle-theme").addEventListener("click", (e) => {
+          const html = document.documentElement;
+          const next = html.getAttribute("data-theme") === "modern" ? "sepia" : "modern";
+          html.setAttribute("data-theme", next);
+          e.target.textContent = `Theme: ${next === "modern" ? "Modern" : "Sepia"}`;
+        });
+
+        document.getElementById("btn-toggle-labels").addEventListener("click", (e) => {
+          const current = document.body.getAttribute("data-show-labels") === "true";
+          document.body.setAttribute("data-show-labels", String(!current));
+          e.target.textContent = `Labels: ${!current ? "ON" : "OFF"}`;
+        });
+
+        document.getElementById("btn-prev-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx - 1 + NATAL_ARCHIVE.questions.length) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-next-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx + 1) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-open-sources").addEventListener("click", () => {
+          const listHtml = NATAL_ARCHIVE.bibliography.map((b) => `
+            <div class="panel-sub" style="padding:0.65rem; margin-bottom:0.5rem;">
+              <strong style="font-size:0.86rem;">${b.title}</strong><br/>
+              <span class="text-muted-theme" style="font-size:0.78rem;">${b.author} &bull; <em>${b.type}</em></span>
+            </div>
+          `).join("");
+          openModal("Trusted Primary & Secondary Sources (1865–1890)", listHtml);
+        });
+
+        document.getElementById("btn-close-modal").addEventListener("click", () => {
+          document.getElementById("archive-modal").hidden = true;
+        });
+
+        document.getElementById("archive-modal").addEventListener("click", (e) => {
+          if (e.target.id === "archive-modal") {
+            e.currentTarget.hidden = true;
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* =========================================================================
+   APPENDED STYLES: TRI-PERSPECTIVE TABS, QUOTES & ARCHIVAL VISUAL STAGE
+   ========================================================================= */
+.perspective-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+.persp-btn {
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.persp-btn:hover {
+  border-color: var(--border-strong);
+}
+.persp-btn.active[data-persp="zulu"] {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+.persp-btn.active[data-persp="british"] {
+  background: var(--accent-secondary);
+  color: #fff;
+  border-color: var(--accent-secondary);
+}
+.persp-btn.active[data-persp="afrikaans"] {
+  background: var(--accent-gold);
+  color: #fff;
+  border-color: var(--accent-gold);
+}
+.archival-quote {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid var(--accent-gold);
+  background: var(--bg-input);
+  border-radius: 0 0.45rem 0.45rem 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.83rem;
+  font-style: italic;
+}
+.archival-quote footer {
+  margin-top: 0.35rem;
+  font-style: normal;
+  font-family: inherit;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.visual-stage {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: var(--bg-input);
+}
+.visual-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map-node {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.map-node:hover {
+  filter: url(#drop-glow);
+}

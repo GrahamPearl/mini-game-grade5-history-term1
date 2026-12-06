@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KwaZulu-Natal Seasonal Crop &amp; Harvest Explorer: Drakensberg to uMngeni Estuary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            kzn: {
+              cane: '#2E7D32',
+              caneLight: '#4CAF50',
+              berg: '#3F5E4D',
+              midlands: '#6B8E23',
+              estuary: '#0F766E',
+              harvest: '#D97706',
+              soil: '#5C4033',
+              sand: '#F6F4EE',
+              card: '#FFFFFF',
+              ink: '#16221C',
+              muted: '#4B5E54',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #f4f1ea;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebe6db;
+      --text-main: #15221b;
+      --text-muted: #4b5e54;
+      --border-soft: #d7d1c3;
+      --accent-primary: #1f6f43;
+      --accent-harvest: #c97a16;
+      --accent-alert: #b91c1c;
+    }
+
+    .dark {
+      --bg-page: #0f1713;
+      --bg-surface: #17221c;
+      --bg-subtle: #202e26;
+      --text-main: #eef5f0;
+      --text-muted: #9eb3a7;
+      --border-soft: #2b3c32;
+      --accent-primary: #34a868;
+      --accent-harvest: #e59a2d;
+      --accent-alert: #f87171;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 1rem;
+    }
+
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 0.75rem;
+    }
+
+    /* Custom range input styling for accessible tactile control */
+    input[type="range"].kzn-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      outline: none;
+    }
+
+    input[type="range"].kzn-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"].kzn-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      height: 54vh;
+      max-height: 620px;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background: linear-gradient(180deg, #162822 0%, #233b31 100%);
+      touch-action: none;
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas#simCanvas:active {
+      cursor: grabbing;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      max-width: 24rem;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .toast-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Non-blocking notification banner (replaces alert/confirm) -->
+  <div id="statusToast" role="status" aria-live="polite" class="toast-banner bg-emerald-900 text-emerald-50 border border-emerald-700"></div>
+
+  <!-- Top Header -->
+  <header class="border-b border-[var(--border-soft)] bg-[var(--bg-surface)]/95 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Inline SVG emblem representing KZN ridge-to-coast crop rows -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 17l5-7 4 5 5-8 4 10" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 21h16" stroke-linecap="round" />
+            <path d="M12 11v10" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-base sm:text-xl font-extrabold tracking-tight truncate">
+            KwaZulu-Natal Seasonal Crop &amp; Harvest Explorer
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)] truncate">
+            Drakensberg Highlands to Durban uMngeni Estuary &middot; Seed-to-Harvest Timeline
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <nav aria-label="Primary sections" class="hidden md:flex items-center gap-1.5 text-sm font-medium">
+          <a href="#simulation-lab" class="px-3 py-1.5 rounded-lg hover:bg-[var(--bg-subtle)] transition">3D Timeline Lab</a>
+          <a href="#disaster-explorer" class="px-3 py-1.5 rounded-lg hover:bg-[var(--bg-subtle)] transition">Disaster Risks</a>
+          <a href="#history-videos" class="px-3 py-1.5 rounded-lg hover:bg-[var(--bg-subtle)] transition">History &amp; Videos</a>
+          <a href="#sa-regions" class="px-3 py-1.5 rounded-lg hover:bg-[var(--bg-subtle)] transition">SA Regions</a>
+        </nav>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold subtle-box hover:border-emerald-600 transition flex items-center gap-1.5"
+          aria-label="Toggle light or dark theme"
+        >
+          <span id="themeIcon" aria-hidden="true">&#9790;</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+    <!-- Hero Overview Banner -->
+    <section class="surface-card p-5 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-8 space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            <span>KZN Agricultural Growth &amp; Harvest Timeline</span>
+            <span>&bull;</span>
+            <span>Drakensberg &rarr; Midlands &rarr; uMngeni Estuary</span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold leading-snug">
+            Track How Crops Grow, Mature, and Reach Harvest Across KwaZulu-Natal’s Seasons
+          </h2>
+          <p class="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+            Explore seed-to-harvest crop progression from high-altitude Drakensberg slopes and river terraces down to the warm coastal uMngeni Estuary. Adjust KZN seasons, rainfall amounts, cold exposure, and force timing to see how moisture stress, cold snaps, and timing shape crop health and harvest readiness.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="subtle-box p-3.5">
+            <div class="text-xs font-medium text-[var(--text-muted)]">Active Crop Progress</div>
+            <div id="heroGrowthPct" class="font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">28%</div>
+            <div id="heroStageName" class="text-xs font-semibold mt-1 truncate">Germination &amp; Planting</div>
+          </div>
+          <div class="subtle-box p-3.5">
+            <div class="text-xs font-medium text-[var(--text-muted)]">Harvest Readiness</div>
+            <div id="heroHarvestScore" class="font-display text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">18%</div>
+            <div id="heroCropHealthLabel" class="text-xs font-semibold mt-1 truncate">Vigorous Growth</div>
+          </div>
+          <div class="subtle-box p-3.5 col-span-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--text-muted)]">Transect Elevation Focus</div>
+              <div id="heroZoneReadout" class="text-sm font-bold">Midlands &amp; River Valley Terrace</div>
+            </div>
+            <span id="heroSeasonBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+              Warm Spring
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive 3D Timeline & Crop Simulation Lab -->
+    <section id="simulation-lab" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold">3D Seasonal Crop &amp; Harvest Timeline</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Drag on the 3D scene to orbit, scroll or use zoom buttons to inspect crop stages and landscape terraces, or tap a stage below.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggleLabelsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold subtle-box hover:border-emerald-600 transition">
+            3D Labels: <span id="labelsStateText">On</span>
+          </button>
+          <button id="resetSimBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold subtle-box hover:border-amber-600 transition">
+            Reset Simulation
+          </button>
+        </div>
+      </div>
+
+      <!-- Timeline Scrubber & 5 Growth Stages -->
+      <div class="surface-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="playPauseBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+              <span id="playPauseIcon" aria-hidden="true">&#10074;&#10074;</span>
+              <span id="playPauseText">Pause</span>
+            </button>
+
+            <div class="flex items-center gap-1 subtle-box p-1" role="group" aria-label="Playback speed">
+              <button type="button" data-speed="0.5" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">0.5x</button>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition">1x</button>
+              <button type="button" data-speed="2" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">2x</button>
+              <button type="button" data-speed="4" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">4x</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 text-xs sm:text-sm font-semibold">
+            <span>Timeline: <strong id="timelinePctLabel">28%</strong></span>
+            <span class="text-[var(--text-muted)]">|</span>
+            <span>Month Window: <strong id="monthWindowLabel">September – October</strong></span>
+          </div>
+        </div>
+
+        <!-- Timeline Slider -->
+        <div>
+          <label for="timelineSlider" class="sr-only">Seasonal timeline from dormant planting to harvest</label>
+          <input id="timelineSlider" type="range" min="0" max="100" step="0.5" value="28" class="w-full kzn-slider" />
+        </div>
+
+        <!-- 5 Stage Pills -->
+        <div id="stageButtonsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button type="button" data-stage-idx="0" class="stage-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">01 &bull; 0–15%</div>
+            <div class="text-xs sm:text-sm font-bold mt-0.5">Dormant / Pre-Planting</div>
+          </button>
+          <button type="button" data-stage-idx="1" class="stage-btn p-2.5 rounded-xl text-left border border-emerald-600 bg-emerald-500/10 transition">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">02 &bull; 16–38%</div>
+            <div class="text-xs sm:text-sm font-bold mt-0.5">Germination / Planting</div>
+          </button>
+          <button type="button" data-stage-idx="2" class="stage-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">03 &bull; 39–65%</div>
+            <div class="text-xs sm:text-sm font-bold mt-0.5">Vegetative Growth</div>
+          </button>
+          <button type="button" data-stage-idx="3" class="stage-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">04 &bull; 66–85%</div>
+            <div class="text-xs sm:text-sm font-bold mt-0.5">Flowering / Maturation</div>
+          </button>
+          <button type="button" data-stage-idx="4" class="stage-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition col-span-2 sm:col-span-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">05 &bull; 86–100%</div>
+            <div class="text-xs sm:text-sm font-bold mt-0.5">Harvest &amp; Post-Harvest</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Viewport + Side Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left/Center: 3D Canvas & Camera/Zone Controls -->
+        <div class="lg:col-span-8 space-y-3">
+          <div class="canvas-shell">
+            <canvas id="simCanvas" aria-label="Interactive 3D KwaZulu-Natal crop growth and harvest simulation from Drakensberg to uMngeni Estuary"></canvas>
+
+            <!-- Floating top-left HUD inside 3D scene -->
+            <div class="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
+              <span id="hudCropPill" class="px-3 py-1 rounded-full text-xs font-bold bg-black/65 text-white backdrop-blur-sm">
+                Crop: Maize (Summer Staple)
+              </span>
+              <span id="hudWeatherPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-200 border border-emerald-400/30 backdrop-blur-sm">
+                Rainfall: Optimal &bull; Cold: Low
+              </span>
+            </div>
+
+            <!-- Floating bottom-right zoom & orbit quick buttons -->
+            <div class="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/65 backdrop-blur-sm p-1.5 rounded-xl border border-white/15">
+              <button id="zoomInBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/20 transition" aria-label="Zoom into 3D crop scene">
+                Zoom +
+              </button>
+              <button id="zoomOutBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/20 transition" aria-label="Zoom out from 3D landscape">
+                Zoom &minus;
+              </button>
+              <button id="orbitLeftBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/20 transition" aria-label="Rotate camera left">
+                &#8592; Angle
+              </button>
+              <button id="orbitRightBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/20 transition" aria-label="Rotate camera right">
+                Angle &#8594;
+              </button>
+            </div>
+          </div>
+
+          <!-- Landscape Zone Focus & Camera Angle Bar -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Zoom / Focus Along KZN Elevation Transect
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-zone="overview" class="zone-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition">
+                  Full Transect
+                </button>
+                <button type="button" data-zone="drakensberg" class="zone-btn px-3 py-1.5 rounded-lg text-xs font-bold subtle-box hover:border-emerald-600 transition">
+                  Drakensberg Slopes
+                </button>
+                <button type="button" data-zone="midlands" class="zone-btn px-3 py-1.5 rounded-lg text-xs font-bold subtle-box hover:border-emerald-600 transition">
+                  Midlands &amp; River Terrace
+                </button>
+                <button type="button" data-zone="estuary" class="zone-btn px-3 py-1.5 rounded-lg text-xs font-bold subtle-box hover:border-emerald-600 transition">
+                  uMngeni Estuary Plain
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <label for="angleSlider">Camera Orbit Angle</label>
+                  <span id="angleValueLabel">34&deg;</span>
+                </div>
+                <input id="angleSlider" type="range" min="-85" max="85" step="1" value="34" class="w-full kzn-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <label for="zoomSlider">Focus Zoom Level</label>
+                  <span id="zoomValueLabel">1.00x</span>
+                </div>
+                <input id="zoomSlider" type="range" min="0.75" max="1.85" step="0.05" value="1.0" class="w-full kzn-slider" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Crop Selection, KZN Season, Rainfall, Cold & Force Timing -->
+        <aside class="lg:col-span-4 space-y-4">
+          <!-- KZN Crop Selector -->
+          <div class="surface-card p-4 space-y-3">
+            <h3 class="font-display text-base font-bold">Select KwaZulu-Natal Crop</h3>
+            <div id="cropSelectorGrid" class="grid grid-cols-2 gap-2">
+              <button type="button" data-crop="maize" class="crop-btn p-2.5 rounded-xl text-left border border-emerald-600 bg-emerald-500/10 transition">
+                <div class="text-xs font-extrabold">Maize</div>
+                <div class="text-[11px] text-[var(--text-muted)]">Summer grain staple</div>
+              </button>
+              <button type="button" data-crop="sugarcane" class="crop-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition">
+                <div class="text-xs font-extrabold">Sugarcane</div>
+                <div class="text-[11px] text-[var(--text-muted)]">Coastal &amp; valley stalk</div>
+              </button>
+              <button type="button" data-crop="macadamia" class="crop-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition">
+                <div class="text-xs font-extrabold">Macadamia</div>
+                <div class="text-[11px] text-[var(--text-muted)]">Subtropical orchard tree</div>
+              </button>
+              <button type="button" data-crop="vegetables" class="crop-btn p-2.5 rounded-xl text-left border border-[var(--border-soft)] hover:border-emerald-600 transition">
+                <div class="text-xs font-extrabold">Seasonal Veg</div>
+                <div class="text-[11px] text-[var(--text-muted)]">Cabbage, brassicas &amp; greens</div>
+              </button>
+            </div>
+
+            <div id="cropDetailCard" class="subtle-box p-3 text-xs space-y-1.5">
+              <div class="font-bold text-sm" id="cropDetailTitle">Maize (Zea mays)</div>
+              <p id="cropDetailDesc" class="text-[var(--text-muted)] leading-relaxed">
+                Planted as warmer temperatures arrive in spring; relies on steady summer moisture during tasseling and cob fill before autumn/early winter dry-down for harvest.
+              </p>
+              <div id="cropDetailZone" class="font-semibold text-emerald-700 dark:text-emerald-300">
+                Primary KZN Zone: Midlands terraces &amp; interior river valleys
+              </div>
+            </div>
+          </div>
+
+          <!-- KZN Seasons, Rainfall, Cold & Force Timing -->
+          <div class="surface-card p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-base font-bold">Season &amp; Climate Modifiers</h3>
+              <button id="syncSeasonBtn" type="button" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline">
+                Auto-Match Timeline
+              </button>
+            </div>
+
+            <!-- KZN Season Buttons -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-season="summer" class="season-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-[var(--border-soft)] hover:border-emerald-600 transition">
+                Warm Wet Summer
+              </button>
+              <button type="button" data-season="autumn" class="season-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-[var(--border-soft)] hover:border-emerald-600 transition">
+                Mild Autumn
+              </button>
+              <button type="button" data-season="winter" class="season-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-[var(--border-soft)] hover:border-emerald-600 transition">
+                Cool Dry Winter
+              </button>
+              <button type="button" data-season="spring" class="season-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-emerald-600 bg-amber-500/15 transition">
+                Warm Spring
+              </button>
+            </div>
+
+            <!-- Rainfall Amount Slider & Quick Presets -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="rainSlider">Rainfall Amount (Crop Moisture)</label>
+                <span id="rainLabel" class="text-emerald-700 dark:text-emerald-300">Optimal (55%)</span>
+              </div>
+              <input id="rainSlider" type="range" min="0" max="100" step="1" value="55" class="w-full kzn-slider" />
+              <div class="flex gap-1.5">
+                <button type="button" data-rain-preset="12" class="rain-preset flex-1 py-1 rounded-lg text-[11px] font-bold subtle-box hover:border-amber-600 transition">Drought (12%)</button>
+                <button type="button" data-rain-preset="55" class="rain-preset flex-1 py-1 rounded-lg text-[11px] font-bold subtle-box hover:border-emerald-600 transition">Optimal (55%)</button>
+                <button type="button" data-rain-preset="95" class="rain-preset flex-1 py-1 rounded-lg text-[11px] font-bold subtle-box hover:border-red-600 transition">Excessive (95%)</button>
+              </div>
+            </div>
+
+            <!-- Cold / Frost Intensity Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="coldSlider">Cold / Frost Exposure</label>
+                <span id="coldLabel">Low (15%)</span>
+              </div>
+              <input id="coldSlider" type="range" min="0" max="100" step="1" value="15" class="w-full kzn-slider" />
+            </div>
+
+            <!-- Timing of Force Application -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="forceTimingSelect">Timing of Climate Force</label>
+                <span id="forceImpactTag" class="text-amber-600 dark:text-amber-400">Active</span>
+              </div>
+              <select id="forceTimingSelect" class="w-full rounded-xl px-3 py-2 text-xs font-semibold subtle-box focus:outline-none focus:border-emerald-600">
+                <option value="any">Continuous Across Current Stage</option>
+                <option value="germination">Applied at Germination / Planting (15–38%)</option>
+                <option value="flowering">Applied at Flowering / Maturation (65–85%)</option>
+                <option value="harvest">Applied at Harvest Window (85–100%)</option>
+              </select>
+              <p id="forceTimingNote" class="text-[11px] text-[var(--text-muted)] leading-snug">
+                Rainfall &amp; cold directly modify crop elongation, root/leaf health, surface moisture pooling, and harvest quality.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Disaster & Risk Explorer for KwaZulu-Natal Crops -->
+    <section id="disaster-explorer" class="surface-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold">KZN Crop Disaster &amp; Hazard Explorer</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Test realistic agricultural hazards on the 3D scene and inspect why timing and local KZN terrain shape crop losses.
+          </p>
+        </div>
+        <div id="activeRiskBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+          Status: Normal Seasonal Conditions
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" data-hazard="drought" class="hazard-btn p-4 rounded-xl text-left border border-[var(--border-soft)] hover:border-amber-600 transition space-y-1.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Hazard 01</div>
+          <div class="font-display font-bold text-sm">Severe Drought Stress</div>
+          <p class="text-xs text-[var(--text-muted)]">Very low rainfall stalls germination, curls leaves, and shrinks yield fill.</p>
+        </button>
+
+        <button type="button" data-hazard="excess_rain" class="hazard-btn p-4 rounded-xl text-left border border-[var(--border-soft)] hover:border-red-600 transition space-y-1.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400">Hazard 02</div>
+          <div class="font-display font-bold text-sm">Excessive Rain &amp; Waterlogging</div>
+          <p class="text-xs text-[var(--text-muted)]">Heavy rain pools on lower terraces and estuary flats, stressing roots and lodging stalks.</p>
+        </button>
+
+        <button type="button" data-hazard="frost" class="hazard-btn p-4 rounded-xl text-left border border-[var(--border-soft)] hover:border-sky-600 transition space-y-1.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Hazard 03</div>
+          <div class="font-display font-bold text-sm">Cold Snap &amp; Berg Frost</div>
+          <p class="text-xs text-[var(--text-muted)]">High cold exposure damages tender shoots and subtropical blossoms in cooler zones.</p>
+        </button>
+
+        <button type="button" data-hazard="harvest_rain" class="hazard-btn p-4 rounded-xl text-left border border-[var(--border-soft)] hover:border-orange-600 transition space-y-1.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">Hazard 04</div>
+          <div class="font-display font-bold text-sm">Late-Stage Harvest Disruption</div>
+          <p class="text-xs text-[var(--text-muted)]">Excessive rain right at harvest (86–100%) hampers field access and crop drying.</p>
+        </button>
+      </div>
+
+      <div id="hazardExplanationBox" class="subtle-box p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div>
+          <div class="font-bold text-[var(--text-muted)] uppercase text-xs mb-1">Cause &amp; KZN Context</div>
+          <p id="hazardCauseText">Select a hazard preset above or adjust rainfall, cold, and force timing to see how crop growth and harvest readiness respond.</p>
+        </div>
+        <div>
+          <div class="font-bold text-[var(--text-muted)] uppercase text-xs mb-1">Effect Along Drakensberg &rarr; Estuary</div>
+          <p id="hazardEffectText">Steep upper slopes shed excess surface water quickly, whereas lower terraces and estuary flats experience heavier standing moisture when rain spikes.</p>
+        </div>
+        <div>
+          <div class="font-bold text-[var(--text-muted)] uppercase text-xs mb-1">Agronomic Mitigation</div>
+          <p id="hazardMitigationText">Matching planting windows to KZN warmth, selecting hardy cultivars, and timing harvest dry spells protect yield quality.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trusted Historical Sources & Curated Videos -->
+    <section id="history-videos" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Historical Sources -->
+      <div class="lg:col-span-7 surface-card p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-display text-xl font-bold">Trusted Historical Sources on KZN Farming</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Archival and institutional references tracing agricultural shifts, crop introduction, and land history across Natal and KwaZulu-Natal.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <article class="subtle-box p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm sm:text-base">South African History Online (SAHO) — Natal &amp; Zululand Agricultural History</h3>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Historical Archive</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              Documents nineteenth- and twentieth-century agricultural expansion along the Natal coast and interior, including early sugarcane estates, labour shifts, and commercial cropping patterns.
+            </p>
+            <a href="https://www.sahistory.org.za/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              Visit South African History Online (sahistory.org.za) &rarr;
+            </a>
+          </article>
+
+          <article class="subtle-box p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm sm:text-base">Sugar Milling Research Institute (SMRI) — History of Sugar in South Africa</h3>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">Crop History</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              Traces sugarcane introduction on the KwaZulu-Natal north coast from mid-19th-century plantings through centralized milling and regional sugar production growth.
+            </p>
+            <a href="https://www.smri.org/sugarfacts/Pages/historyofsugar.aspx" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              Read SMRI History of Sugar &rarr;
+            </a>
+          </article>
+
+          <article class="subtle-box p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm sm:text-base">SANBI &amp; Catchment Partnerships — uMngeni &amp; Southern Drakensberg Land Use</h3>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300">Landscape &amp; Land Use</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              Provides background on land-use transitions from Drakensberg highlands and Midlands pastures/forestry down toward lower river corridors and coastal settlements.
+            </p>
+            <a href="https://water.cer.org.za/areas/southern-drakensberg" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              Explore Southern Drakensberg Land-Use Overview &rarr;
+            </a>
+          </article>
+        </div>
+      </div>
+
+      <!-- Curated Videos -->
+      <div class="lg:col-span-5 surface-card p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-display text-xl font-bold">Videos: Local Crops &amp; Farming</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            External video resources illustrating KwaZulu-Natal crop cultivation, harvest logistics, and farming factors.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="subtle-box p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-amber-600 dark:text-amber-400">KZN Sugarcane &amp; Farming Factors</div>
+            <div class="font-bold text-sm">Factors Favouring Sugarcane Farming in KwaZulu-Natal</div>
+            <p class="text-xs text-[var(--text-muted)]">Overview of climatic warmth, coastal topography, and agricultural practices behind KZN sugarcane.</p>
+            <a href="https://www.youtube.com/watch?v=ZmlD1wSIGw4" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              Watch on YouTube &rarr;
+            </a>
+          </div>
+
+          <div class="subtle-box p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">Sugarcane Field &amp; Harvest Operations</div>
+            <div class="font-bold text-sm">SASRI: Sugarcane Loading &amp; Harvest Handling Guidelines</div>
+            <p class="text-xs text-[var(--text-muted)]">Practical harvest and transport handling guidance from South African sugarcane research.</p>
+            <a href="https://www.youtube.com/results?search_query=SASRI+sugarcane+harvest+KwaZulu+Natal" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              Browse SASRI Harvest Videos &rarr;
+            </a>
+          </div>
+
+          <div class="subtle-box p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-teal-700 dark:text-teal-300">Maize, Macadamia &amp; KZN Cropping</div>
+            <div class="font-bold text-sm">KwaZulu-Natal Maize &amp; Subtropical Crop Practices</div>
+            <p class="text-xs text-[var(--text-muted)]">Explore regional cultivation of summer maize, macadamia orchards, and seasonal vegetable production.</p>
+            <a href="https://www.youtube.com/results?search_query=KwaZulu+Natal+maize+macadamia+farming+agriculture" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              Search KZN Crop Videos &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explorable South Africa Agricultural Regions & Crops Directory -->
+    <section id="sa-regions" class="surface-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold">South Africa Agricultural Regions &amp; Crops Directory</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Compare KwaZulu-Natal with other major South African farming regions and filter by crop type.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="regionSearchInput" class="sr-only">Filter regions or crops</label>
+          <input
+            id="regionSearchInput"
+            type="text"
+            placeholder="Filter by crop or region (e.g. maize, citrus, wine)..."
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm subtle-box focus:outline-none focus:border-emerald-600 w-64"
+          />
+          <button id="copySummaryBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+            Copy Study Summary
+          </button>
+        </div>
+      </div>
+
+      <div id="saRegionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--border-soft)] bg-[var(--bg-surface)] mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+      <span>KwaZulu-Natal Seasonal Crop &amp; Harvest Explorer &bull; Drakensberg to uMngeni Estuary</span>
+      <span>Standalone Educational Simulation &bull; Zero Build Dependencies</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. APPLICATION DATA & DOMAIN CONSTANTS
+     * =========================================================================
+     * Defines the 5 crop growth stages along the seasonal timeline, KZN crops,
+     * disaster risk scenarios, and major South African agricultural regions.
+     * Water cycle loops are intentionally omitted; rainfall acts as a moisture
+     * modifier on crop growth, soil stress, and harvest readiness.
+     */
+    const GROWTH_STAGES = [
+      {
+        id: 'dormant',
+        name: 'Dormant / Pre-Planting',
+        range: [0, 15],
+        months: 'July – August',
+        defaultSeason: 'winter',
+        summary: 'Fields rest or undergo land preparation ahead of warmer planting windows.'
+      },
+      {
+        id: 'germination',
+        name: 'Germination / Planting',
+        range: [15, 38],
+        months: 'September – October',
+        defaultSeason: 'spring',
+        summary: 'Seeds or setts establish roots and early shoots as soil warmth increases.'
+      },
+      {
+        id: 'vegetative',
+        name: 'Vegetative Growth',
+        range: [38, 65],
+        months: 'November – January',
+        defaultSeason: 'summer',
+        summary: 'Stems, leaves, or canopies expand rapidly when moisture and warmth align.'
+      },
+      {
+        id: 'flowering',
+        name: 'Flowering / Maturation',
+        range: [65, 85],
+        months: 'February – April',
+        defaultSeason: 'autumn',
+        summary: 'Reproductive structures, grain/fruit/cane sucrose fill, and canopy maturation occur.'
+      },
+      {
+        id: 'harvest',
+        name: 'Harvest & Post-Harvest',
+        range: [85, 100],
+        months: 'May – June',
+        defaultSeason: 'autumn',
+        summary: 'Mature crops are harvested, cured, or milled while avoiding excess harvest moisture.'
+      }
+    ];
+
+    const KZN_CROPS = {
+      maize: {
+        name: 'Maize (Zea mays)',
+        shortName: 'Maize',
+        zone: 'Primary KZN Zone: Midlands terraces & interior river valleys',
+        optimalRain: [45, 75],
+        coldSensitivity: 0.72,
+        harvestDryPreference: 0.75,
+        description:
+          'Planted as spring warmth builds; relies on reliable summer rainfall during tasseling and cob fill, followed by drier conditions for grain dry-down and harvest.'
+      },
+      sugarcane: {
+        name: 'Sugarcane (Saccharum officinarum)',
+        shortName: 'Sugarcane',
+        zone: 'Primary KZN Zone: Coastal belt, river valley flats & lower terraces',
+        optimalRain: [55, 85],
+        coldSensitivity: 0.55,
+        harvestDryPreference: 0.65,
+        description:
+          'Thrives in warm KZN conditions with strong stalk elongation during wet warmth, while excessive waterlogging at harvest complicates field cutting and hauling.'
+      },
+      macadamia: {
+        name: 'Macadamia (Macadamia integrifolia)',
+        shortName: 'Macadamia',
+        zone: 'Primary KZN Zone: Frost-sheltered slopes & warm valley/midland orchards',
+        optimalRain: [45, 75],
+        coldSensitivity: 0.85,
+        harvestDryPreference: 0.7,
+        description:
+          'Perennial subtropical nut tree where flower/nut set and kernel development respond to seasonal moisture and suffer when severe cold hits tender growth.'
+      },
+      vegetables: {
+        name: 'Seasonal Vegetables (Brassicas & Greens)',
+        shortName: 'Seasonal Veg',
+        zone: 'Primary KZN Zone: Valley gardens, midland plots & coastal market beds',
+        optimalRain: [40, 70],
+        coldSensitivity: 0.4,
+        harvestDryPreference: 0.6,
+        description:
+          'Fast-turnaround leafy and head vegetables sensitive to extremes: too little rain stunts heads, while heavy rain causes rot or muddy harvest conditions.'
+      }
+    };
+
+    const SEASONS = {
+      summer: { label: 'Warm Wet Summer', tempBias: 0.85, rainBias: 75, coldBias: 5 },
+      autumn: { label: 'Mild Autumn', tempBias: 0.55, rainBias: 45, coldBias: 25 },
+      winter: { label: 'Cool Dry Winter', tempBias: 0.2, rainBias: 18, coldBias: 65 },
+      spring: { label: 'Warm Spring', tempBias: 0.68, rainBias: 55, coldBias: 15 }
+    };
+
+    const DISASTERS = {
+      drought: {
+        badge: 'Hazard Active: Severe Drought Stress',
+        badgeClass: 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40',
+        cause:
+          'Low rainfall (10%) leaves insufficient soil moisture for seed emergence, leaf expansion, and grain/fruit/stalk filling.',
+        effect:
+          'Crops stay shorter, foliage yellows or wilts, and harvest readiness drops sharply even late in the timeline.',
+        mitigation:
+          'Select drought-tolerant varieties, conserve soil cover/mulch, and time planting with dependable seasonal rains.'
+      },
+      excess_rain: {
+        badge: 'Hazard Active: Excessive Rain & Waterlogging',
+        badgeClass: 'bg-red-500/20 text-red-800 dark:text-red-300 border-red-500/40',
+        cause:
+          'Excessive rainfall (96%) saturates soils and increases surface water pooling across lower terrain.',
+        effect:
+          'Lower river terraces and coastal/estuary plains show heavier surface water pooling and root oxygen stress, slowing healthy growth.',
+        mitigation:
+          'Maintain contour drainage, avoid planting waterlogged depressions, and protect lower-lying fields from runoff.'
+      },
+      frost: {
+        badge: 'Hazard Active: Cold Snap & Berg Frost',
+        badgeClass: 'bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/40',
+        cause:
+          'Elevated cold exposure (85%)—most pronounced toward higher Drakensberg elevations and cooler seasons—chills sensitive tissue.',
+        effect:
+          'Young shoots, blossoms, and frost-sensitive crops like macadamia or maize suffer tissue injury and slower progression.',
+        mitigation:
+          'Avoid early planting in frost pockets, use cold-hardy crops/cultivars, and monitor seasonal cold transitions.'
+      },
+      harvest_rain: {
+        badge: 'Hazard Active: Harvest-Stage Rain Disruption',
+        badgeClass: 'bg-orange-500/20 text-orange-800 dark:text-orange-300 border-orange-500/40',
+        cause:
+          'Heavy rain (90%) applied specifically during the Harvest & Post-Harvest window (88%) wets mature crops and softens field soil.',
+        effect:
+          'Harvest readiness is penalized by wet field conditions, lodging, or post-harvest handling delays.',
+        mitigation:
+          'Schedule harvesting during drier windows and ensure accessible field tracks and post-harvest drying/handling.'
+      }
+    };
+
+    const SA_REGIONS = [
+      {
+        region: 'KwaZulu-Natal (Drakensberg to uMngeni Coast)',
+        subareas: 'Southern Drakensberg, Midlands, uMngeni Valley, North/South Coast',
+        crops: ['Sugarcane', 'Maize', 'Macadamia', 'Vegetables', 'Timber & Livestock'],
+        notes: 'Steep elevation shift from highland slopes and river valleys to warm coastal plains supports diverse seasonal crops.',
+        link: 'https://www.agribook.co.za/agriculture-in-the-provinces/'
+      },
+      {
+        region: 'Western Cape',
+        subareas: 'Swartland, Boland, Breede River Valley, Overberg',
+        crops: ['Wine Grapes', 'Wheat', 'Stone Fruit', 'Pears & Apples', 'Fynbos'],
+        notes: 'Winter-rainfall climate shapes autumn/winter grain planting and summer fruit/grape harvest cycles.',
+        link: 'https://www.farmingportal.co.za/index.php/farming-news/south-africa/521-'
+      },
+      {
+        region: 'Free State',
+        subareas: 'Eastern & Central Highveld, Vaal & Caledon basins',
+        crops: ['Maize', 'Sunflower', 'Soybeans', 'Pecans', 'Beef & Dairy'],
+        notes: 'Major summer grain and oilseed belt driven by highveld summer rainfall and dry winter harvest/post-harvest windows.',
+        link: 'https://www.agribook.co.za/agriculture-in-the-provinces/'
+      },
+      {
+        region: 'Limpopo & Mpumalanga Lowveld',
+        subareas: 'Levubu, Letsitele, Crocodile & Komati river valleys',
+        crops: ['Citrus', 'Avocado', 'Macadamia', 'Bananas', 'Subtropicals'],
+        notes: 'Warm frost-free lowveld pockets favor year-round subtropical and citrus production alongside irrigated commercial farms.',
+        link: 'https://www.agribook.co.za/agriculture-in-the-provinces/'
+      },
+      {
+        region: 'Northern Cape',
+        subareas: 'Orange River Valley, Vaalharts, Hantam & Karoo',
+        crops: ['Table Grapes', 'Pecans', 'Lucerne', 'Cotton', 'Small Stock'],
+        notes: 'Arid interior and river-irrigated corridors rely on high sunshine and river irrigation for early table grapes and field crops.',
+        link: 'https://www.farmingportal.co.za/index.php/farming-news/south-africa/521-'
+      },
+      {
+        region: 'Eastern Cape',
+        subareas: 'Sundays & Gamtoos valleys, Langkloof, Former Transkei/Ciskei',
+        crops: ['Citrus', 'Pineapple', 'Deciduous Fruit', 'Maize', 'Livestock'],
+        notes: 'Spans dry interior karoo/valley citrus zones, coastal pineapple belts, and highland mixed farming.',
+        link: 'https://www.agribook.co.za/agriculture-in-the-provinces/'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. SIMULATION STATE
+     * =========================================================================
+     * Central reactive state object read by timeline logic, UI controls, and
+     * the 3D renderer.
+     */
+    const state = {
+      timeline: 28, // 0 to 100 across seed-to-harvest cycle
+      playing: true,
+      speed: 1.0,
+      crop: 'maize',
+      season: 'spring',
+      autoSeason: true,
+      rainfall: 55, // 0 to 100
+      cold: 15, // 0 to 100
+      forceTiming: 'any', // 'any' | 'germination' | 'flowering' | 'harvest'
+      zone: 'overview', // 'overview' | 'drakensberg' | 'midlands' | 'estuary'
+      orbitAngleDeg: 34, // -85 to 85
+      zoom: 1.0, // 0.75 to 1.85
+      showLabels: true,
+      activeHazard: null,
+      darkMode: false
+    };
+
+    /**
+     * =========================================================================
+     * 3. TIMELINE & CROP AGRONOMY CALCULATIONS
+     * =========================================================================
+     * Computes current growth stage, effective climate modifiers given force
+     * timing, crop health (0..100), and harvest readiness (0..100).
+     */
+    function getCurrentStage(timelineVal) {
+      for (let i = 0; i < GROWTH_STAGES.length; i++) {
+        const [minS, maxS] = GROWTH_STAGES[i].range;
+        if (timelineVal <= maxS || i === GROWTH_STAGES.length - 1) {
+          return { index: i, ...GROWTH_STAGES[i] };
+        }
+      }
+      return { index: 0, ...GROWTH_STAGES[0] };
+    }
+
+    function isForceActiveAtTimeline(timingMode, timelineVal) {
+      if (timingMode === 'any') return true;
+      if (timingMode === 'germination') return timelineVal >= 15 && timelineVal <= 38;
+      if (timingMode === 'flowering') return timelineVal >= 65 && timelineVal <= 85;
+      if (timingMode === 'harvest') return timelineVal >= 85 && timelineVal <= 100;
+      return true;
+    }
+
+    function computeCropMetrics() {
+      const cropSpec = KZN_CROPS[state.crop];
+      const forceActive = isForceActiveAtTimeline(state.forceTiming, state.timeline);
+
+      // Base rainfall/cold applied; when a specific timing window is chosen outside it,
+      // extreme stress is dampened to show why timing matters.
+      const effectiveRain = forceActive
+        ? state.rainfall
+        : state.rainfall * 0.35 + 55 * 0.65;
+
+      const effectiveCold = forceActive
+        ? state.cold
+        : state.cold * 0.25;
+
+      // Moisture score: 1.0 inside optimal rain band, lower during drought or excess rain
+      const [optLow, optHigh] = cropSpec.optimalRain;
+      let moistureFactor = 1.0;
+      if (effectiveRain < optLow) {
+        moistureFactor = Math.max(0.2, 1.0 - ((optLow - effectiveRain) / optLow) * 0.8);
+      } else if (effectiveRain > optHigh) {
+        moistureFactor = Math.max(0.32, 1.0 - ((effectiveRain - optHigh) / (100 - optHigh)) * 0.65);
+      }
+
+      // Cold penalty scaled by crop cold sensitivity
+      const coldPenalty = (effectiveCold / 100) * cropSpec.coldSensitivity * 0.55;
+
+      // Harvest window wet penalty if heavy rain hits late in timeline
+      const lateStageFactor = state.timeline > 75 ? (state.timeline - 75) / 25 : 0;
+      const wetHarvestPenalty =
+        effectiveRain > 75
+          ? ((effectiveRain - 75) / 25) * lateStageFactor * cropSpec.harvestDryPreference * 0.45
+          : 0;
+
+      const rawHealth = (moistureFactor * 100) - (coldPenalty * 100) - (wetHarvestPenalty * 100);
+      const health = Math.max(12, Math.min(100, Math.round(rawHealth)));
+
+      // Stage progression from seed/dormant (0) to mature/harvestable (100)
+      const stageProgress = Math.max(0, Math.min(100, state.timeline));
+
+      // Harvest readiness rises in maturation & harvest stages, tempered by crop health & wet harvest
+      const maturityGate = Math.max(0, Math.min(1, (state.timeline - 55) / 45));
+      const harvestReadiness = Math.max(
+        0,
+        Math.min(100, Math.round(maturityGate * (health / 100) * (1 - wetHarvestPenalty * 0.7) * 100))
+      );
+
+      let healthLabel = 'Vigorous Growth';
+      if (health < 45) healthLabel = 'Severe Crop Stress';
+      else if (health < 72) healthLabel = 'Moderate Stress';
+      else if (health < 88) healthLabel = 'Healthy & Steady';
+
+      return {
+        health,
+        healthLabel,
+        stageProgress,
+        harvestReadiness,
+        moistureFactor,
+        effectiveRain,
+        effectiveCold,
+        forceActive
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 4. 3D PROJECTION & SCENE RENDERER (ZERO-BUILD HTML5 CANVAS 3D)
+     * =========================================================================
+     * Renders an interactive 3D elevation corridor from the Drakensberg (back/left)
+     * through stepped Midlands/river terraces to the uMngeni Estuary & coastal
+     * plain (front/right). Draws:
+     *  - Stepped 3D terrain facets & elevation shading
+     *  - uMngeni river ribbon & estuary mouth with proportional water/moisture pooling
+     *  - Agricultural crop rows & 3D plants (maize stalks/cobs, sugarcane canes,
+     *    macadamia trees, seasonal vegetable beds) scaled by growth stage & health
+     *  - Optional 3D callout labels and subtle rain/cold visual cues
+     */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let viewWidth = 800;
+    let viewHeight = 460;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartAngle = state.orbitAngleDeg;
+    let animTime = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewWidth = Math.max(320, rect.width);
+      viewHeight = Math.max(320, rect.height);
+      canvas.width = Math.round(viewWidth * dpr);
+      canvas.height = Math.round(viewHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    /**
+     * Projects 3D world coordinates (x: along corridor -1..1, z: depth -1..1,
+     * y: elevation height) into 2D screen coordinates with orbit & zone focus.
+     */
+    function project3D(wx, wy, wz) {
+      const angleRad = (state.orbitAngleDeg * Math.PI) / 180;
+      const cosA = Math.cos(angleRad);
+      const sinA = Math.sin(angleRad);
+
+      // Zone focus offsets so zooming into Drakensberg, Midlands, or Estuary centers that zone
+      let focusX = 0;
+      let focusZ = 0;
+      if (state.zone === 'drakensberg') {
+        focusX = -0.45;
+        focusZ = -0.15;
+      } else if (state.zone === 'midlands') {
+        focusX = 0.0;
+        focusZ = 0.0;
+      } else if (state.zone === 'estuary') {
+        focusX = 0.48;
+        focusZ = 0.12;
+      }
+
+      const dx = wx - focusX;
+      const dz = wz - focusZ;
+
+      const rx = dx * cosA - dz * sinA;
+      const rz = dx * sinA + dz * cosA;
+
+      const baseScale = Math.min(viewWidth, viewHeight) * 0.48 * state.zoom;
+      const perspective = 1.0 / (1.0 + rz * 0.24);
+
+      const sx = viewWidth * 0.5 + rx * baseScale * perspective;
+      const sy = viewHeight * 0.62 + (rz * 0.42 - wy * 0.62) * baseScale * perspective;
+
+      return { x: sx, y: sy, scale: perspective * state.zoom, depth: rz };
+    }
+
+    /**
+     * Terrain height function along the KZN Drakensberg -> Midlands -> Estuary transect.
+     * wx in [-1, 1]: -1 is high Drakensberg peaks, 0 is river valley/midlands, +1 is estuary/coast.
+     */
+    function getTerrainHeight(wx, wz) {
+      // High peaks on left (-1), stepped terraces in middle, gentle coastal/estuary plain on right (+1)
+      const bergRise = Math.max(0, (-wx - 0.15) / 0.85);
+      const bergPeaks = Math.pow(bergRise, 1.35) * 0.78;
+      const ridgeDetail =
+        (Math.sin(wx * 7.5 + wz * 3.2) * 0.045 + Math.cos(wz * 5.4 - wx * 4.0) * 0.035) *
+        (0.35 + bergRise * 0.9);
+
+      // Gentle terrace step around wx = 0.1
+      const terrace = wx < 0.25 ? (0.25 - wx) * 0.14 : 0.02;
+
+      // Slight valley dip along river path
+      const riverCenterZ = Math.sin(wx * 2.4) * 0.22;
+      const distToRiver = Math.abs(wz - riverCenterZ);
+      const valleyCarve = Math.max(0, 1 - distToRiver / 0.35) * 0.055 * (1 - Math.max(0, wx - 0.6));
+
+      return Math.max(0.01, bergPeaks + terrace + ridgeDetail - valleyCarve);
+    }
+
+    function drawTerrainMesh(metrics) {
+      const cols = 22;
+      const rows = 14;
+      const grid = [];
+
+      // Moisture visual cue: higher rainfall tints lower terrain slightly richer/damper
+      const moistureRatio = Math.min(1, state.rainfall / 100);
+      const coldRatio = Math.min(1, state.cold / 100);
+
+      for (let r = 0; r <= rows; r++) {
+        const wz = -0.85 + (r / rows) * 1.7;
+        const rowPts = [];
+        for (let c = 0; c <= cols; c++) {
+          const wx = -0.95 + (c / cols) * 1.9;
+          const wy = getTerrainHeight(wx, wz);
+          const p = project3D(wx, wy, wz);
+          rowPts.push({ wx, wy, wz, ...p });
+        }
+        grid.push(rowPts);
+      }
+
+      // Draw back-to-front quads
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const p00 = grid[r][c];
+          const p10 = grid[r][c + 1];
+          const p11 = grid[r + 1][c + 1];
+          const p01 = grid[r + 1][c];
+
+          const avgWx = (p00.wx + p10.wx + p11.wx + p01.wx) * 0.25;
+          const avgWy = (p00.wy + p10.wy + p11.wy + p01.wy) * 0.25;
+
+          // Color palette transitions from Drakensberg rock/tussock -> Midlands green -> Coastal/Estuary lushness
+          let hue = 115;
+          let sat = 36 + moistureRatio * 22;
+          let light = 30 + avgWy * 28 - coldRatio * 6;
+
+          if (avgWx < -0.38) {
+            // Drakensberg highland slopes
+            hue = 135;
+            sat = 24 + moistureRatio * 14;
+            light = Math.min(76, 34 + avgWy * 36 + coldRatio * 10);
+          } else if (avgWx > 0.55) {
+            // uMngeni estuary & coastal plain
+            hue = 104;
+            sat = 42 + moistureRatio * 20;
+            light = 28 + avgWy * 22;
+          }
+
+          if (state.rainfall < 20) {
+            // Dry/drought warm straw/tan shift on exposed slopes
+            hue = 44;
+            sat = 32;
+            light += 5;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(p00.x, p00.y);
+          ctx.lineTo(p10.x, p10.y);
+          ctx.lineTo(p11.x, p11.y);
+          ctx.lineTo(p01.x, p01.y);
+          ctx.closePath();
+
+          ctx.fillStyle = `hsl(${hue}, ${sat}%, ${light}%)`;
+          ctx.fill();
+          ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${Math.max(12, light - 10)}%, 0.35)`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+
+          // Scaled water-on-terrain cue when rainfall is elevated (avoids water-cycle diagrams)
+          if (state.rainfall > 58 && avgWx > -0.25) {
+            const poolAlpha = ((state.rainfall - 58) / 42) * (avgWx > 0.35 ? 0.42 : 0.2);
+            ctx.fillStyle = `rgba(37, 150, 190, ${poolAlpha.toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+      }
+
+      // Draw uMngeni River ribbon flowing from upper valley toward the eastern estuary mouth
+      const riverSteps = 28;
+      const riverPts = [];
+      for (let i = 0; i <= riverSteps; i++) {
+        const t = i / riverSteps;
+        const wx = -0.55 + t * 1.5;
+        const wz = Math.sin(wx * 2.4) * 0.22 + 0.05;
+        const wy = getTerrainHeight(wx, wz) + 0.008;
+        riverPts.push({ p: project3D(wx, wy, wz), t });
+      }
+
+      for (let i = 0; i < riverPts.length - 1; i++) {
+        const a = riverPts[i];
+        const b = riverPts[i + 1];
+        // River width expands gently toward the uMngeni Estuary and scales modestly with rainfall
+        const rainWidthBoost = 0.75 + (state.rainfall / 100) * 0.65;
+        const width = (3.5 + a.t * 9.5) * rainWidthBoost * Math.min(1.5, Math.max(0.7, state.zoom * 0.85));
+
+        ctx.beginPath();
+        ctx.moveTo(a.p.x, a.p.y);
+        ctx.lineTo(b.p.x, b.p.y);
+        ctx.strokeStyle = state.rainfall < 18 ? 'rgba(110, 168, 178, 0.65)' : 'rgba(29, 155, 209, 0.85)';
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Estuary lagoon / mouth highlight at eastern end
+      const mouthP = project3D(0.92, getTerrainHeight(0.92, 0.06) + 0.01, 0.06);
+      ctx.beginPath();
+      ctx.ellipse(
+        mouthP.x,
+        mouthP.y,
+        (15 + moistureRatio * 8) * mouthP.scale,
+        (7 + moistureRatio * 4) * mouthP.scale,
+        0.15,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = 'rgba(20, 145, 185, 0.72)';
+      ctx.fill();
+    }
+
+    /**
+     * Draws 3D crop specimens across farming zones along the transect, scaling
+     * height, foliage fullness, maturity markers (cobs, cane stalks, orchard canopy,
+     * vegetable heads), and stress coloration from simulation state.
+     */
+    function drawCropsAndStructures(metrics) {
+      const growthNorm = state.timeline / 100; // 0 = seed/dormant, 1 = harvest
+      const healthNorm = metrics.health / 100;
+
+      // Plant scale rises smoothly once past initial seed/pre-planting stage
+      const plantFactor =
+        state.timeline < 12
+          ? 0.08 + (state.timeline / 12) * 0.12
+          : 0.2 + ((state.timeline - 12) / 88) * 0.8;
+
+      const effectiveScale = plantFactor * (0.55 + healthNorm * 0.55);
+
+      // Farming plots distributed across Midlands terraces & coastal/estuary agricultural belt
+      const plotCoords = [
+        { wx: -0.22, wz: -0.28 },
+        { wx: -0.06, wz: -0.34 },
+        { wx: 0.10, wz: -0.26 },
+        { wx: 0.25, wz: -0.32 },
+        { wx: -0.14, wz: 0.34 },
+        { wx: 0.05, wz: 0.38 },
+        { wx: 0.24, wz: 0.32 },
+        { wx: 0.44, wz: -0.22 },
+        { wx: 0.56, wz: 0.28 },
+        { wx: 0.68, wz: -0.14 }
+      ];
+
+      // Sort back-to-front by projected depth so near crops overlap cleanly
+      const projectedPlots = plotCoords
+        .map((pt) => {
+          const wy = getTerrainHeight(pt.wx, pt.wz);
+          const base = project3D(pt.wx, wy, pt.wz);
+          return { ...pt, wy, base };
+        })
+        .sort((a, b) => a.base.depth - b.base.depth);
+
+      for (const item of projectedPlots) {
+        const { x, y, scale } = item.base;
+        const s = scale * Math.max(0.22, effectiveScale);
+
+        // Cultivated soil bed patch
+        ctx.beginPath();
+        ctx.ellipse(x, y, 13 * scale, 6 * scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = state.rainfall > 78 ? 'rgba(58, 42, 30, 0.88)' : 'rgba(92, 64, 51, 0.78)';
+        ctx.fill();
+
+        if (state.crop === 'macadamia') {
+          // Orchard trunk + canopy crown
+          const trunkH = 18 * s;
+          ctx.strokeStyle = '#5c4033';
+          ctx.lineWidth = Math.max(1.5, 3.2 * s);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y - trunkH);
+          ctx.stroke();
+
+          const crownR = 12 * s;
+          ctx.beginPath();
+          ctx.arc(x, y - trunkH - crownR * 0.4, crownR, 0, Math.PI * 2);
+          ctx.fillStyle =
+            healthNorm < 0.55
+              ? '#8f8b3c'
+              : growthNorm > 0.65
+              ? '#2e7d32'
+              : '#4caf50';
+          ctx.fill();
+
+          // Nut cluster indicator near maturation/harvest
+          if (state.timeline >= 65) {
+            ctx.beginPath();
+            ctx.arc(x + crownR * 0.35, y - trunkH, Math.max(1.8, 3.5 * s), 0, Math.PI * 2);
+            ctx.fillStyle = '#eab308';
+            ctx.fill();
+          }
+        } else if (state.crop === 'sugarcane') {
+          // Segmented vertical cane stalks
+          const stalkH = 26 * s;
+          const stalks = [-5, 0, 5];
+          stalks.forEach((offset, idx) => {
+            const sx = x + offset * s;
+            const lean = state.rainfall > 85 ? (idx - 1) * 4 * s : 0;
+            ctx.beginPath();
+            ctx.moveTo(sx, y);
+            ctx.quadraticCurveTo(sx + lean * 0.5, y - stalkH * 0.5, sx + lean, y - stalkH);
+            ctx.strokeStyle =
+              state.timeline > 85
+                ? '#a3b146'
+                : healthNorm < 0.55
+                ? '#7c8c38'
+                : '#2e7d32';
+            ctx.lineWidth = Math.max(1.6, 3.4 * s);
+            ctx.stroke();
+          });
+        } else if (state.crop === 'vegetables') {
+          // Compact leafy/head clusters
+          const headR = 8.5 * s;
+          ctx.beginPath();
+          ctx.arc(x, y - headR * 0.6, headR, 0, Math.PI * 2);
+          ctx.fillStyle = healthNorm < 0.55 ? '#84994f' : '#388e3c';
+          ctx.fill();
+          ctx.strokeStyle = '#1b5e20';
+          ctx.lineWidth = Math.max(1, 1.4 * s);
+          ctx.stroke();
+        } else {
+          // Maize: stalk, leaves, and golden cob during maturation/harvest
+          const stalkH = 24 * s;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y - stalkH);
+          ctx.strokeStyle = healthNorm < 0.55 ? '#9a8c3a' : '#388e3c';
+          ctx.lineWidth = Math.max(1.5, 3 * s);
+          ctx.stroke();
+
+          if (state.timeline >= 22) {
+            ctx.beginPath();
+            ctx.moveTo(x, y - stalkH * 0.55);
+            ctx.lineTo(x - 8 * s, y - stalkH * 0.72);
+            ctx.moveTo(x, y - stalkH * 0.42);
+            ctx.lineTo(x + 8 * s, y - stalkH * 0.58);
+            ctx.strokeStyle = healthNorm < 0.55 ? '#a1923d' : '#43a047';
+            ctx.lineWidth = Math.max(1.2, 2.2 * s);
+            ctx.stroke();
+          }
+
+          if (state.timeline >= 64) {
+            ctx.beginPath();
+            ctx.ellipse(x + 3.2 * s, y - stalkH * 0.58, 2.6 * s, 5 * s, 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+          }
+        }
+      }
+
+      // Optional 3D zone & harvest callout labels
+      if (state.showLabels) {
+        const anchors = [
+          { label: 'Drakensberg Slopes', wx: -0.75, wz: -0.35 },
+          { label: 'Midlands & River Corridor', wx: 0.02, wz: -0.45 },
+          {
+            label: `${KZN_CROPS[state.crop].shortName} (${metrics.harvestReadiness}% Harvest Ready)`,
+            wx: 0.25,
+            wz: 0.45
+          },
+          { label: 'uMngeni Estuary', wx: 0.82, wz: 0.14 }
+        ];
+
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+
+        for (const a of anchors) {
+          const p = project3D(a.wx, getTerrainHeight(a.wx, a.wz) + 0.09, a.wz);
+          const padX = 8;
+          const boxW = ctx.measureText(a.label).width + padX * 2;
+          const boxH = 22;
+
+          ctx.fillStyle = 'rgba(15, 23, 19, 0.78)';
+          ctx.beginPath();
+          ctx.roundRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH, 7);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(a.label, p.x, p.y + 4);
+        }
+      }
+
+      // Subtle rain streaks when rainfall > 65 (purely visual weather cue, no water-cycle diagram)
+      if (state.rainfall > 65) {
+        const dropCount = Math.floor(((state.rainfall - 65) / 35) * 36);
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < dropCount; i++) {
+          const rx = ((i * 97 + animTime * 190) % viewWidth);
+          const ry = ((i * 53 + animTime * 420) % viewHeight);
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + 12);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function render3DScene() {
+      animTime += 0.016 * state.speed;
+      ctx.clearRect(0, 0, viewWidth, viewHeight);
+
+      // Sky gradient adapted to KZN season
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewHeight * 0.65);
+      if (state.season === 'winter' || state.cold > 65) {
+        skyGrad.addColorStop(0, '#1e3a4c');
+        skyGrad.addColorStop(1, '#4b6b7a');
+      } else if (state.season === 'summer') {
+        skyGrad.addColorStop(0, '#143d3b');
+        skyGrad.addColorStop(1, '#2b6cb0');
+      } else {
+        skyGrad.addColorStop(0, '#18322a');
+        skyGrad.addColorStop(1, '#3c6e5c');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      const metrics = computeCropMetrics();
+      drawTerrainMesh(metrics);
+      drawCropsAndStructures(metrics);
+    }
+
+    /**
+     * =========================================================================
+     * 5. UI SYNCHRONIZATION, CONTROLS & EDUCATIONAL DIRECTORY
+     * =========================================================================
+     */
+    function showToast(message) {
+      const toast = document.getElementById('statusToast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function syncUI() {
+      const stage = getCurrentStage(state.timeline);
+      const metrics = computeCropMetrics();
+      const cropSpec = KZN_CROPS[state.crop];
+      const seasonSpec = SEASONS[state.season];
+
+      if (state.autoSeason) {
+        state.season = stage.defaultSeason;
+      }
+
+      // Timeline & stage readouts
+      document.getElementById('timelineSlider').value = state.timeline;
+      document.getElementById('timelinePctLabel').textContent = `${Math.round(state.timeline)}%`;
+      document.getElementById('monthWindowLabel').textContent = stage.months;
+      document.getElementById('heroGrowthPct').textContent = `${Math.round(metrics.stageProgress)}%`;
+      document.getElementById('heroStageName').textContent = stage.name;
+      document.getElementById('heroHarvestScore').textContent = `${metrics.harvestReadiness}%`;
+      document.getElementById('heroCropHealthLabel').textContent = `${metrics.healthLabel} (${metrics.health}%)`;
+      document.getElementById('heroSeasonBadge').textContent = SEASONS[state.season].label;
+
+      const zoneNames = {
+        overview: 'Drakensberg to uMngeni Estuary',
+        drakensberg: 'Drakensberg Highland Slopes',
+        midlands: 'Midlands & River Valley Terrace',
+        estuary: 'uMngeni Estuary & Coastal Plain'
+      };
+      document.getElementById('heroZoneReadout').textContent = zoneNames[state.zone];
+
+      // Stage buttons highlight
+      document.querySelectorAll('.stage-btn').forEach((btn, idx) => {
+        const active = idx === stage.index;
+        btn.classList.toggle('border-emerald-600', active);
+        btn.classList.toggle('bg-emerald-500/10', active);
+        btn.classList.toggle('border-[var(--border-soft)]', !active);
+      });
+
+      // Crop selector highlight & card
+      document.querySelectorAll('.crop-btn').forEach((btn) => {
+        const active = btn.dataset.crop === state.crop;
+        btn.classList.toggle('border-emerald-600', active);
+        btn.classList.toggle('bg-emerald-500/10', active);
+        btn.classList.toggle('border-[var(--border-soft)]', !active);
+      });
+      document.getElementById('cropDetailTitle').textContent = cropSpec.name;
+      document.getElementById('cropDetailDesc').textContent = cropSpec.description;
+      document.getElementById('cropDetailZone').textContent = cropSpec.zone;
+
+      // Season buttons highlight
+      document.querySelectorAll('.season-btn').forEach((btn) => {
+        const active = btn.dataset.season === state.season;
+        btn.classList.toggle('border-emerald-600', active);
+        btn.classList.toggle('bg-amber-500/15', active);
+        btn.classList.toggle('border-[var(--border-soft)]', !active);
+      });
+
+      // Rainfall & Cold sliders
+      document.getElementById('rainSlider').value = state.rainfall;
+      let rainDesc = 'Optimal';
+      if (state.rainfall < 25) rainDesc = 'Drought / Dry';
+      else if (state.rainfall > 78) rainDesc = 'Excessive Rain';
+      document.getElementById('rainLabel').textContent = `${rainDesc} (${Math.round(state.rainfall)}%)`;
+
+      document.getElementById('coldSlider').value = state.cold;
+      let coldDesc = 'Low';
+      if (state.cold >= 65) coldDesc = 'High / Frost Risk';
+      else if (state.cold >= 35) coldDesc = 'Moderate';
+      document.getElementById('coldLabel').textContent = `${coldDesc} (${Math.round(state.cold)}%)`;
+
+      // Force timing indicator
+      document.getElementById('forceTimingSelect').value = state.forceTiming;
+      document.getElementById('forceImpactTag').textContent = metrics.forceActive
+        ? 'Active in Stage'
+        : 'Outside Window';
+
+      // Camera & zone buttons
+      document.querySelectorAll('.zone-btn').forEach((btn) => {
+        const active = btn.dataset.zone === state.zone;
+        btn.classList.toggle('bg-emerald-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('subtle-box', !active);
+      });
+      document.getElementById('angleSlider').value = state.orbitAngleDeg;
+      document.getElementById('angleValueLabel').textContent = `${Math.round(state.orbitAngleDeg)}°`;
+      document.getElementById('zoomSlider').value = state.zoom;
+      document.getElementById('zoomValueLabel').textContent = `${state.zoom.toFixed(2)}x`;
+
+      // 3D HUD pills
+      document.getElementById('hudCropPill').textContent = `Crop: ${cropSpec.shortName} · ${stage.name}`;
+      document.getElementById('hudWeatherPill').textContent = `Rain: ${Math.round(state.rainfall)}% · Cold: ${Math.round(state.cold)}% · Health: ${metrics.health}%`;
+
+      // Play/pause button
+      document.getElementById('playPauseIcon').innerHTML = state.playing ? '&#10074;&#10074;' : '&#9654;';
+      document.getElementById('playPauseText').textContent = state.playing ? 'Pause' : 'Play';
+      document.getElementById('labelsStateText').textContent = state.showLabels ? 'On' : 'Off';
+    }
+
+    function applyHazard(hazardKey) {
+      const info = DISASTERS[hazardKey];
+      if (!info) return;
+      state.activeHazard = hazardKey;
+      state.autoSeason = false;
+
+      if (hazardKey === 'drought') {
+        state.rainfall = 10;
+        state.cold = 25;
+        state.forceTiming = 'any';
+      } else if (hazardKey === 'excess_rain') {
+        state.rainfall = 96;
+        state.cold = 15;
+        state.season = 'summer';
+        state.forceTiming = 'any';
+      } else if (hazardKey === 'frost') {
+        state.cold = 85;
+        state.rainfall = 30;
+        state.season = 'winter';
+        state.zone = 'drakensberg';
+        state.forceTiming = 'any';
+      } else if (hazardKey === 'harvest_rain') {
+        state.timeline = 88;
+        state.rainfall = 90;
+        state.season = 'autumn';
+        state.forceTiming = 'harvest';
+      }
+
+      const badge = document.getElementById('activeRiskBadge');
+      badge.textContent = info.badge;
+      badge.className = `px-3 py-1.5 rounded-xl text-xs font-bold border ${info.badgeClass}`;
+      document.getElementById('hazardCauseText').textContent = info.cause;
+      document.getElementById('hazardEffectText').textContent = info.effect;
+      document.getElementById('hazardMitigationText').textContent = info.mitigation;
+
+      syncUI();
+      showToast(info.badge);
+    }
+
+    function renderSARegionsDirectory(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const grid = document.getElementById('saRegionsGrid');
+      const filtered = SA_REGIONS.filter((item) => {
+        if (!q) return true;
+        return (
+          item.region.toLowerCase().includes(q) ||
+          item.subareas.toLowerCase().includes(q) ||
+          item.notes.toLowerCase().includes(q) ||
+          item.crops.some((c) => c.toLowerCase().includes(q))
+        );
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full subtle-box p-4 text-sm text-[var(--text-muted)]">No matching South African agricultural regions or crops found for "${filterText}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (item) => `
+          <article class="subtle-box p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <h3 class="font-display font-bold text-base">${item.region}</h3>
+              <div class="text-xs font-semibold text-[var(--text-muted)]">${item.subareas}</div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${item.crops
+                  .map(
+                    (c) =>
+                      `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-200">${c}</span>`
+                  )
+                  .join('')}
+              </div>
+              <p class="text-xs text-[var(--text-muted)] leading-relaxed pt-1">${item.notes}</p>
+            </div>
+            <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+              View Regional Agricultural Reference &rarr;
+            </a>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 6. EVENT BINDINGS & ANIMATION LOOP
+     * =========================================================================
+     */
+    function bindEvents() {
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('themeIcon').innerHTML = state.darkMode ? '&#9728;' : '&#9790;';
+        document.getElementById('themeLabel').textContent = state.darkMode ? 'Light' : 'Dark';
+      });
+
+      // Play / pause & speed
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        state.playing = !state.playing;
+        syncUI();
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.classList.remove('bg-emerald-700', 'text-white');
+          });
+          btn.classList.add('bg-emerald-700', 'text-white');
+          syncUI();
+        });
+      });
+
+      // Timeline scrubber & stage pills
+      document.getElementById('timelineSlider').addEventListener('input', (e) => {
+        state.timeline = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      document.querySelectorAll('.stage-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.stageIdx, 10);
+          const [startS, endS] = GROWTH_STAGES[idx].range;
+          state.timeline = (startS + endS) * 0.5;
+          syncUI();
+        });
+      });
+
+      // Crop buttons
+      document.querySelectorAll('.crop-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.crop = btn.dataset.crop;
+          syncUI();
+        });
+      });
+
+      // Season buttons & auto-sync
+      document.querySelectorAll('.season-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.season = btn.dataset.season;
+          state.autoSeason = false;
+          syncUI();
+        });
+      });
+
+      document.getElementById('syncSeasonBtn').addEventListener('click', () => {
+        state.autoSeason = true;
+        syncUI();
+        showToast('Season synced to current growth stage');
+      });
+
+      // Rainfall, cold & timing controls
+      document.getElementById('rainSlider').addEventListener('input', (e) => {
+        state.rainfall = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      document.querySelectorAll('.rain-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.rainfall = parseFloat(btn.dataset.rainPreset);
+          syncUI();
+        });
+      });
+
+      document.getElementById('coldSlider').addEventListener('input', (e) => {
+        state.cold = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      document.getElementById('forceTimingSelect').addEventListener('change', (e) => {
+        state.forceTiming = e.target.value;
+        syncUI();
+      });
+
+      // Transect zone focus & camera angle/zoom
+      document.querySelectorAll('.zone-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.zone = btn.dataset.zone;
+          if (state.zone === 'overview') state.zoom = 1.0;
+          else state.zoom = Math.max(state.zoom, 1.35);
+          syncUI();
+        });
+      });
+
+      document.getElementById('angleSlider').addEventListener('input', (e) => {
+        state.orbitAngleDeg = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      document.getElementById('zoomSlider').addEventListener('input', (e) => {
+        state.zoom = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        state.zoom = Math.min(1.85, +(state.zoom + 0.15).toFixed(2));
+        syncUI();
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        state.zoom = Math.max(0.75, +(state.zoom - 0.15).toFixed(2));
+        syncUI();
+      });
+
+      document.getElementById('orbitLeftBtn').addEventListener('click', () => {
+        state.orbitAngleDeg = Math.max(-85, state.orbitAngleDeg - 15);
+        syncUI();
+      });
+
+      document.getElementById('orbitRightBtn').addEventListener('click', () => {
+        state.orbitAngleDeg = Math.min(85, state.orbitAngleDeg + 15);
+        syncUI();
+      });
+
+      document.getElementById('toggleLabelsBtn').addEventListener('click', () => {
+        state.showLabels = !state.showLabels;
+        syncUI();
+      });
+
+      document.getElementById('resetSimBtn').addEventListener('click', () => {
+        state.timeline = 28;
+        state.playing = true;
+        state.speed = 1.0;
+        state.crop = 'maize';
+        state.season = 'spring';
+        state.autoSeason = true;
+        state.rainfall = 55;
+        state.cold = 15;
+        state.forceTiming = 'any';
+        state.zone = 'overview';
+        state.orbitAngleDeg = 34;
+        state.zoom = 1.0;
+        state.activeHazard = null;
+        document.getElementById('activeRiskBadge').textContent = 'Status: Normal Seasonal Conditions';
+        document.getElementById('activeRiskBadge').className =
+          'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+        syncUI();
+        showToast('Simulation reset to baseline KZN seasonal cycle');
+      });
+
+      // Disaster hazard buttons
+      document.querySelectorAll('.hazard-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyHazard(btn.dataset.hazard));
+      });
+
+      // SA regions search filter
+      document.getElementById('regionSearchInput').addEventListener('input', (e) => {
+        renderSARegionsDirectory(e.target.value);
+      });
+
+      // Copy study summary using execCommand fallback
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const stage = getCurrentStage(state.timeline);
+        const metrics = computeCropMetrics();
+        const summaryText = `KZN Crop & Harvest Explorer | Crop: ${KZN_CROPS[state.crop].name} | Stage: ${stage.name} (${Math.round(state.timeline)}%) | Season: ${SEASONS[state.season].label} | Rain: ${Math.round(state.rainfall)}% | Cold: ${Math.round(state.cold)}% | Health: ${metrics.health}% | Harvest Readiness: ${metrics.harvestReadiness}%`;
+
+        const helper = document.createElement('textarea');
+        helper.value = summaryText;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showToast('Study summary copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy summary in this browser context');
+        } finally {
+          document.body.removeChild(helper);
+        }
+      });
+
+      // Pointer & touch orbit on 3D canvas
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartAngle = state.orbitAngleDeg;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - dragStartX;
+        state.orbitAngleDeg = Math.max(-85, Math.min(85, dragStartAngle + deltaX * 0.25));
+        syncUI();
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 0.08 : -0.08;
+          state.zoom = Math.max(0.75, Math.min(1.85, +(state.zoom + step).toFixed(2)));
+          syncUI();
+        },
+        { passive: false }
+      );
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+      });
+    }
+
+    let lastFrameTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state.playing) {
+        state.timeline += dt * 4.2 * state.speed;
+        if (state.timeline > 100) {
+          state.timeline = 0;
+        }
+        syncUI();
+      }
+
+      render3DScene();
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      bindEvents();
+      renderSARegionsDirectory();
+      syncUI();
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>

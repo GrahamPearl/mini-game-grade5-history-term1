@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natalis: 1824–1839 Interactive Historical Archive</title>
+  <!-- Load Inter font alongside archival serif fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       THEME SYSTEM: SEPIA ARCHIVAL (DEFAULT) & HIGH-CONTRAST MODERN
+       ========================================================================= */
+    :root {
+      --bg-app: #f3ead8;
+      --bg-panel: #fbf6ec;
+      --bg-panel-alt: #efe3cb;
+      --bg-input: #fffdf8;
+      --text-main: #231911;
+      --text-muted: #665340;
+      --border-subtle: #cbb797;
+      --border-strong: #8d6e4c;
+      --accent-primary: #8b3a1e;
+      --accent-primary-hover: #6e2c15;
+      --accent-secondary: #2c5e4f;
+      --accent-gold: #a67c1e;
+      --danger: #9e2a2b;
+      --success: #2a6f47;
+      --canvas-ocean: #d9cbb0;
+      --canvas-land: #e7dcc4;
+      --canvas-land-stroke: #8f795b;
+      --canvas-relief: rgba(145, 114, 78, 0.22);
+      --canvas-grid: rgba(110, 82, 52, 0.15);
+      --shadow-card: 0 2px 10px rgba(45, 30, 14, 0.08);
+    }
+
+    html[data-theme="modern"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-alt: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: #273549;
+      --border-strong: #38bdf8;
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --accent-secondary: #0d9488;
+      --accent-gold: #eab308;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --canvas-ocean: #081224;
+      --canvas-land: #16243b;
+      --canvas-land-stroke: #334e78;
+      --canvas-relief: rgba(56, 189, 248, 0.12);
+      --canvas-grid: rgba(148, 163, 184, 0.12);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.45;
+      border-radius: 0;
+    }
+
+    body[data-show-labels="false"] .hex-label,
+    body[data-show-labels="false"] .compass-caption {
+      display: none !important;
+    }
+
+    .font-archival { font-family: Georgia, "Times New Roman", serif; }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 0.65rem;
+    }
+
+    .panel-sub {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #fff;
+      border: 1px solid var(--accent-primary);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-primary-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: #fff;
+      border: 1px solid var(--accent-gold);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .text-muted-theme { color: var(--text-muted); }
+
+    .topbar {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title { margin: 0; font-size: 1.25rem; color: var(--accent-primary); font-weight: 700; }
+    .brand-sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .topbar-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    .hud-strip {
+      padding: 0.55rem 1.25rem;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.8rem;
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .timeline-bar {
+      padding: 0.65rem 1.25rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .timeline-track { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.25rem; }
+    input[type="range"].time-slider { accent-color: var(--accent-primary); cursor: pointer; width: 100%; }
+
+    .main-grid {
+      padding: 1rem 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+      gap: 1rem;
+      align-items: start;
+      max-width: 100%;
+    }
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+    }
+
+    .map-wrapper { position: relative; padding: 0.75rem; }
+
+    .hex-svg {
+      width: 100%;
+      height: 620px;
+      display: block;
+      border-radius: 0.5rem;
+      background: var(--canvas-ocean);
+      border: 1px solid var(--border-subtle);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .hex-svg:active { cursor: grabbing; }
+    @media (max-width: 640px) {
+      .hex-svg { height: 420px; }
+    }
+
+    .map-node { cursor: pointer; transition: transform 0.15s ease; }
+    .map-node:hover { filter: url(#drop-glow); }
+
+    .compass-overlay {
+      position: absolute;
+      top: 1.15rem;
+      left: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      gap: 2px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .compass-overlay button {
+      padding: 3px 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .compass-overlay button:hover { border-color: var(--accent-primary); }
+
+    .zoom-overlay {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .zoom-overlay button {
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .zoom-overlay button:hover { border-color: var(--accent-primary); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem 0.85rem;
+      margin-top: 0.65rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 0.25rem;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .sub-tab-btn {
+      padding: 0.45rem 0.7rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .activity-card-box {
+      border: 2px solid var(--accent-gold);
+      background: var(--bg-panel-alt);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+
+    .perspective-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+    @media (max-width: 480px) {
+      .perspective-pills { grid-template-columns: 1fr; }
+    }
+
+    .persp-btn {
+      padding: 0.48rem 0.55rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .persp-btn:hover { border-color: var(--border-strong); }
+    .persp-btn.active[data-persp="zulu"] {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+    .persp-btn.active[data-persp="british"] {
+      background: var(--accent-secondary);
+      color: #fff;
+      border-color: var(--accent-secondary);
+    }
+    .persp-btn.active[data-persp="afrikaans"] {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: var(--accent-gold);
+    }
+
+    .archival-quote {
+      margin: 0.75rem 0 0;
+      padding: 0.65rem 0.85rem;
+      border-left: 3px solid var(--accent-gold);
+      background: var(--bg-input);
+      border-radius: 0 0.45rem 0.45rem 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.83rem;
+      font-style: italic;
+    }
+    .archival-quote footer {
+      margin-top: 0.35rem;
+      font-style: normal;
+      font-family: inherit;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .visual-stage {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.45rem;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .visual-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .corridor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+    }
+    .corridor-item {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .labour-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.82rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .labour-option:hover { border-color: var(--border-strong); }
+    .labour-option.active {
+      border: 2px solid var(--accent-secondary);
+      background: var(--bg-panel-alt);
+      font-weight: 600;
+    }
+
+    .feedback-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      border-left: 4px solid var(--accent-secondary);
+      font-size: 0.83rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 8, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-dialog {
+      max-width: 640px;
+      width: 100%;
+      padding: 1.15rem;
+      max-height: 90vh;
+      overflow: auto;
+      border-radius: 0.65rem;
+    }
+  </style>
+</head>
+<body data-show-labels="true">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title font-archival">Natalis: 1824–1839 Interactive Historical Archive</h1>
+      <p class="brand-sub">From the Port Natal Trading Concession to the Founding of Pietermaritzburg — Zulu, British &amp; Voortrekker Perspectives</p>
+    </div>
+    <div class="topbar-controls">
+      <button id="btn-toggle-labels" class="btn-secondary" type="button" title="Toggle Map Labels">Labels: ON</button>
+      <button id="btn-toggle-theme" class="btn-secondary" type="button" title="Switch Theme">Theme: Sepia</button>
+      <button id="btn-open-sources" class="btn-gold" type="button">Trusted Bibliography</button>
+    </div>
+  </header>
+
+  <!-- HUD STATUS STRIP -->
+  <section class="hud-strip" aria-label="Historical Context Telemetry">
+    <div class="stat-pills">
+      <div class="stat-pill"><span>Era:</span><strong id="hud-era">1824 — Port Natal Concession</strong></div>
+      <div class="stat-pill"><span>Zulu Monarch:</span><strong id="hud-monarch">King Shaka kaSenzangakhona</strong></div>
+      <div class="stat-pill"><span>Artifacts Discovered:</span><strong id="hud-artifacts">0 / 9</strong></div>
+      <div class="stat-pill"><span>Source Analysis Score:</span><strong id="hud-score">0 / 6</strong></div>
+    </div>
+    <div>
+      <span class="text-muted-theme" style="font-size: 0.8rem;">Click map markers or advance the timeline to unlock primary sources &amp; artifacts.</span>
+    </div>
+  </section>
+
+  <!-- CHRONOLOGICAL TIMELINE BAR -->
+  <section class="timeline-bar" aria-label="Chronological Timeline">
+    <button id="btn-prev-year" class="btn-secondary" type="button" aria-label="Previous Milestone">&larr; Prev</button>
+    <div class="timeline-track">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:0.8rem;">
+        <strong id="timeline-year-label" style="color:var(--accent-primary);">1824</strong>
+        <span id="timeline-event-title" class="font-archival" style="font-weight:700;">Farewell &amp; Fynn Establish Port Natal</span>
+        <span class="text-muted-theme" id="timeline-step-count">Milestone 1 of 8</span>
+      </div>
+      <input id="timeline-slider" class="time-slider" type="range" min="0" max="7" value="0" step="1" aria-label="Timeline Milestone Slider" />
+    </div>
+    <button id="btn-next-year" class="btn-secondary" type="button" aria-label="Next Milestone">Next &rarr;</button>
+  </section>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="main-grid">
+    <!-- LEFT COLUMN: INTERACTIVE REGIONAL MAP -->
+    <div class="panel-card map-wrapper">
+      <div class="compass-overlay" aria-label="Map Pan Controls">
+        <span></span>
+        <button type="button" data-pan="0,45" title="Pan North">N</button>
+        <span></span>
+        <button type="button" data-pan="45,0" title="Pan West">W</button>
+        <button type="button" id="btn-reset-view" title="Reset Map View">&bull;</button>
+        <button type="button" data-pan="-45,0" title="Pan East">E</button>
+        <span></span>
+        <button type="button" data-pan="0,-45" title="Pan South">S</button>
+        <span></span>
+      </div>
+
+      <div class="zoom-overlay" aria-label="Map Zoom Controls">
+        <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+      </div>
+
+      <svg id="natal-map-svg" class="hex-svg" viewBox="0 0 820 680" role="img" aria-label="Interactive Historical Map of KwaZulu-Natal 1824 to 1839">
+        <defs>
+          <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--canvas-grid)" stroke-width="1" />
+          </pattern>
+          <filter id="drop-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#231911" flood-opacity="0.35" />
+          </filter>
+        </defs>
+        <rect width="820" height="680" fill="var(--canvas-ocean)" />
+        <rect width="820" height="680" fill="url(#grid-pattern)" />
+        <g id="map-viewport"></g>
+      </svg>
+
+      <div class="legend-row">
+        <span><i class="legend-swatch" style="background:#8b3a1e;"></i>Zulu Royal &amp; Military Sites</span>
+        <span><i class="legend-swatch" style="background:#2c5e4f;"></i>British Trading &amp; Mission Posts</span>
+        <span><i class="legend-swatch" style="background:#a67c1e;"></i>Voortrekker Passes &amp; Settlements</span>
+        <span><i class="legend-swatch" style="background:#9e2a2b;"></i>Major Conflict / Treaty Sites</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: MULTI-PERSPECTIVE ARCHIVE & SOURCE ANALYSIS -->
+    <aside class="panel-card" style="padding: 1rem;">
+      <div class="sub-tabs" role="tablist">
+        <button class="sub-tab-btn active" data-tab="tab-perspectives" type="button">1. Perspectives</button>
+        <button class="sub-tab-btn" data-tab="tab-artifacts" type="button">2. Artifacts (<span id="tab-art-count">0</span>)</button>
+        <button class="sub-tab-btn" data-tab="tab-visuals" type="button">3. Sketches &amp; Photos</button>
+        <button class="sub-tab-btn" data-tab="tab-inquiry" type="button">4. Source Inquiry</button>
+      </div>
+
+      <!-- TAB 1: TRI-PERSPECTIVE HISTORIOGRAPHY -->
+      <div id="tab-perspectives" class="sub-panel active">
+        <div class="activity-card-box">
+          <span class="card-tag" id="loc-category-tag">Coastal Lagoon &amp; Trading Post</span>
+          <h2 id="loc-title" class="font-archival" style="margin:0.2rem 0; font-size:1.15rem; font-weight:700;">Port Natal / D'Urban (eThekwini)</h2>
+          <p id="loc-coords" class="text-muted-theme" style="margin:0; font-size:0.78rem;">29&deg;51&prime;S, 31&deg;01&prime;E &bull; Active Era: 1824–1839</p>
+        </div>
+
+        <div class="perspective-pills">
+          <button type="button" class="persp-btn active" data-persp="zulu">Zulu History</button>
+          <button type="button" class="persp-btn" data-persp="british">British History</button>
+          <button type="button" class="persp-btn" data-persp="afrikaans">Voortrekker / Afrikaans</button>
+        </div>
+
+        <article id="perspective-content" class="panel-sub" style="padding:0.85rem; margin-top:0.6rem;">
+          <!-- Populated dynamically -->
+        </article>
+
+        <blockquote id="primary-quote-box" class="archival-quote">
+          <!-- Primary source excerpt -->
+        </blockquote>
+      </div>
+
+      <!-- TAB 2: ARTIFACT DISCOVERY VAULT -->
+      <div id="tab-artifacts" class="sub-panel">
+        <p class="text-muted-theme" style="font-size:0.82rem; margin-top:0;">
+          Inspect physical and documentary artifacts tied to each site. Clicking <strong>Examine &amp; Log Artifact</strong> records it in your archival dossier.
+        </p>
+        <div id="artifact-list" class="corridor-list"></div>
+      </div>
+
+      <!-- TAB 3: VISUAL ARCHIVE (PERIOD SKETCHES & MONUMENT PHOTOGRAPHY) -->
+      <div id="tab-visuals" class="sub-panel">
+        <div class="panel-sub" style="padding:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+            <strong id="visual-caption-title" style="font-size:0.9rem;">Period Illustration</strong>
+            <span id="visual-medium-badge" class="card-tag" style="margin:0;">Lithograph Reconstruction</span>
+          </div>
+          <div id="visual-svg-stage" class="visual-stage"></div>
+          <p id="visual-historiography-note" style="font-size:0.8rem; margin:0.6rem 0 0; color:var(--text-muted);"></p>
+        </div>
+      </div>
+
+      <!-- TAB 4: GRADE 10-12 SOURCE-BASED ANALYSIS -->
+      <div id="tab-inquiry" class="sub-panel">
+        <div class="activity-card-box">
+          <span class="card-tag">CAPS Grade 10–12 Source Analysis</span>
+          <p id="inquiry-prompt" style="font-size:0.86rem; font-weight:600; margin:0.35rem 0;"></p>
+          <div id="inquiry-options" class="action-grid"></div>
+          <div id="inquiry-feedback" class="feedback-banner" hidden></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <button id="btn-prev-q" class="btn-secondary" type="button">Previous Question</button>
+          <span id="inquiry-counter" class="text-muted-theme" style="font-size:0.8rem;">Question 1 of 6</span>
+          <button id="btn-next-q" class="btn-secondary" type="button">Next Question</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL FOR ARTIFACT INSPECTION & BIBLIOGRAPHY -->
+  <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="panel-card modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:0.5rem; margin-bottom:0.75rem;">
+        <h3 id="modal-title" class="font-archival" style="margin:0; color:var(--accent-primary); font-weight:700;">Archival Record</h3>
+        <button id="btn-close-modal" class="btn-secondary" type="button">Close &times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HISTORICAL DATASET: PORT NATAL TO PIETERMARITZBURG (1824–1839)
+       ========================================================================= */
+    const NATAL_ARCHIVE = {
+      timeline: [
+        {
+          index: 0,
+          year: "1824",
+          era: "1824 — Port Natal Concession",
+          monarch: "King Shaka kaSenzangakhona",
+          title: "Farewell & Fynn Establish Port Natal",
+          siteId: "port-natal",
+          summary: "Lieutenant Francis Farewell and Henry Francis Fynn arrive at the Bay of Natal, securing trading access and a land grant from King Shaka."
+        },
+        {
+          index: 1,
+          year: "1824–1828",
+          era: "1824–1828 — KwaBulawayo Diplomacy",
+          monarch: "King Shaka kaSenzangakhona",
+          title: "Royal Audience at KwaBulawayo",
+          siteId: "kwabulawayo",
+          summary: "Port Natal traders operate as tributary izinduna under King Shaka's authority, trading ivory and assisting in regional campaigns."
+        },
+        {
+          index: 2,
+          year: "1828–1834",
+          era: "1828–1834 — Dingane's Accession",
+          monarch: "King Dingane kaSenzangakhona",
+          title: "Succession at uMgungundlovu",
+          siteId: "umgungundlovu",
+          summary: "Following Shaka's assassination in September 1828, King Dingane establishes his royal capital at uMgungundlovu and regulates coastal trade."
+        },
+        {
+          index: 3,
+          year: "1835",
+          era: "1835 — Naming of D'Urban & Missionaries",
+          monarch: "King Dingane kaSenzangakhona",
+          title: "Township of D'Urban & Allen Gardiner",
+          siteId: "port-natal",
+          summary: "Settlers lay out the town of D'Urban (named after Cape Governor Sir Benjamin D'Urban) and sign an extradition treaty with King Dingane."
+        },
+        {
+          index: 4,
+          year: "Oct 1837",
+          era: "1837 — Voortrekker Crossing of uKhahlamba",
+          monarch: "King Dingane kaSenzangakhona",
+          title: "Retief Descends the Drakensberg Passes",
+          siteId: "drakensberg",
+          summary: "Voortrekker parties led by Piet Retief and Gert Maritz cross the Drakensberg into the Thukela basin seeking grazing land and a port."
+        },
+        {
+          index: 5,
+          year: "Feb 1838",
+          era: "1838 — Treaty & Crisis at uMgungundlovu",
+          monarch: "King Dingane kaSenzangakhona",
+          title: "The Retief Delegation & Bloukrans",
+          siteId: "bloukrans",
+          summary: "After cattle recovery from Sekonyela, Retief's party is executed at kwaMatiwane on 6 February 1838, followed by Zulu attacks on Trekker laagers along the Bushmans and Bloukrans rivers."
+        },
+        {
+          index: 6,
+          year: "Dec 1838",
+          era: "1838 — Battle of Ncome / Blood River",
+          monarch: "King Dingane kaSenzangakhona",
+          title: "Battle of Ncome (16 December 1838)",
+          siteId: "ncome",
+          summary: "Andries Pretorius leads 470 Voortrekkers and Port Natal allies in a fortified wagon laager beside the Ncome River, defeating the Zulu uMkhonto regiments."
+        },
+        {
+          index: 7,
+          year: "1838–1839",
+          era: "1838–1839 — Founding of Pietermaritzburg",
+          monarch: "King Dingane / Prince Mpande",
+          title: "Capital of the Natalia Republic",
+          siteId: "pietermaritzburg",
+          summary: "Voortrekkers lay out Pietermaritzburg along the Msunduzi River—named after Piet Retief and Gert Maritz—while British troops briefly occupy Port Natal."
+        }
+      ],
+
+      sites: [
+        {
+          id: "port-natal",
+          name: "Port Natal / D'Urban (eThekwini)",
+          category: "Coastal Lagoon & Trading Post",
+          coords: "29°51′S, 31°01′E",
+          activeYears: "1824–1839",
+          x: 530,
+          y: 530,
+          faction: "british",
+          visualId: "port-natal-bay",
+          visualTitle: "Bay of Natal & Farewell's Camp (c. 1824–1835)",
+          visualBadge: "Lithograph Reconstruction",
+          visualNote: "Note on Visual Sources: Photography had not yet reached southern Africa in 1824 (the daguerreotype was announced in 1839). Historians rely on sketches by Allen Gardiner (1835) and George French Angas (1849), alongside 19th-century photographs of the Old Fort.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: eThekwini as a Tributary Outpost",
+              body: "Known in isiZulu as eThekwini (from itheku, meaning lagoon or bay), the coastal belt around the Mngeni and Mlazi rivers fell under the sovereignty of the Zulu Kingdom. King Shaka viewed Farewell, Fynn, and their followers not as independent landowners, but as subordinate client-chiefs (izinduna) permitted to reside at the bay to channel prestige goods—beads, brass, blankets, and firearms—exclusively to the royal court.",
+              quote: "Shaka regarded the white men at Port Natal as his subjects and expected them to render military service and tribute like any other chiefdom under his protection.",
+              citation: "Summary of oral testimonies recorded in The James Stuart Archive (Killie Campbell Africana Library)"
+            },
+            british: {
+              heading: "British Historiography: Ivory Trade & Unofficial Colony",
+              body: "In 1824, Cape merchants backed Lt. Francis Farewell and Henry Francis Fynn to establish an ivory trading station at Port Natal. Despite repeated petitions, the British Colonial Office in London refused to annex Natal until the 1840s. In June 1835, seventeen resident traders met to lay out a formal town named D'Urban after Cape Governor Sir Benjamin D'Urban, granting missionary Allen Gardiner land for the Berea mission.",
+              quote: "We, the undersigned residents of Port Natal, do hereby agree to form a town to be called D'Urban, and to establish regulations for its internal governance.",
+              citation: "Minutes of the Port Natal Residents' Meeting, 23 June 1835 (Bird, Annals of Natal, Vol. 1)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: Access to a Free Seaport",
+              body: "For the Voortrekkers leaving the Cape Colony, Port Natal represented vital access to maritime trade free from British customs duties and Cape colonial jurisdiction. Following the 1838 victories, the Natalia Volksraad sought to incorporate Port Natal as the republic's harbour, clashing briefly with Major Samuel Charters' British detachment sent by Governor Napier in December 1838.",
+              quote: "Without an open harbour at Port Natal, our new settlement in the interior would remain dependent upon the policies of the Cape Government.",
+              citation: "Contextual synthesis from Voortrekker Volksraad correspondence, 1838–1839 (Bird, Annals of Natal)"
+            }
+          },
+          artifactIds: ["shaka-grant-1824", "durban-town-plan-1835"]
+        },
+        {
+          id: "kwabulawayo",
+          name: "KwaBulawayo (Shaka's Royal Capital)",
+          category: "Zulu Royal Ikhanda",
+          coords: "28°48′S, 31°24′E",
+          activeYears: "1820–1828",
+          x: 650,
+          y: 330,
+          faction: "zulu",
+          visualId: "kwabulawayo-ikhanda",
+          visualTitle: "KwaBulawayo Royal Homestead & Cattle Enclosure (1824)",
+          visualBadge: "1824 Sketch Reconstruction",
+          visualNote: "Based on Henry Francis Fynn's written descriptions of the great semicircular ikhanda near present-day Eshowe, containing over 1,400 beehive huts (amaqhugwane) surrounding the central cattle kraal (isibaya).",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Seat of Statecraft & Diplomacy",
+              body: "KwaBulawayo ('The Place of the One Who Is Killed/Persecuted', recalling Shaka's youth) was the political, military, and ceremonial heart of the Zulu state. When Fynn treated Shaka's stab wound after an assassination attempt in July 1824, the King rewarded the traders with cattle and conditional residential rights at Port Natal, integrating them into the Zulu diplomatic network.",
+              quote: "The King sat surrounded by his izinduna; nothing entered or left the country without his word at KwaBulawayo.",
+              citation: "Magema M. Fuze, Abantu Abamnyama Lapa Bavela Ngakona (1922)"
+            },
+            british: {
+              heading: "British Historiography: First Eyewitness Accounts",
+              body: "Fynn, Farewell, and teenager Nathaniel Isaacs wrote the earliest European descriptions of the Zulu court at KwaBulawayo. While vivid, historians note their diaries were edited decades later and often exaggerated Shaka's cruelty to justify British intervention or boost book sales in London.",
+              quote: "Approaching KwaBulawayo, we beheld an immense circular town exceeding three miles in circumference, gleaming with cleanliness and strict military order.",
+              citation: "Adapted from The Diary of Henry Francis Fynn (edited by J. Stuart & D. McK. Malcolm, 1950)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: Legacy of the Mfecane",
+              body: "When Voortrekker scouts first entered Natal in 1834–1837, they encountered vast grasslands south of the Thukela River whose populations had been displaced or regrouped during Shaka's wars (the Mfecane). Voortrekker chroniclers interpreted these sparsely populated pastures as 'open land', overlooking existing Zulu grazing and tributary claims.",
+              quote: "From the heights of the Drakensberg, the land below appeared wide, well-watered, and scarcely inhabited.",
+              citation: "Sarel Cilliers, Journal excerpts in John Bird's Annals of Natal (1888)"
+            }
+          },
+          artifactIds: ["fynn-diary-page", "zulu-ikhanda-beads"]
+        },
+        {
+          id: "umgungundlovu",
+          name: "uMgungundlovu (Dingane's Capital)",
+          category: "Zulu Royal Capital & Treaty Site",
+          coords: "28°26′S, 31°16′E",
+          activeYears: "1828–1838",
+          x: 625,
+          y: 255,
+          faction: "zulu",
+          visualId: "umgungundlovu-court",
+          visualTitle: "uMgungundlovu & kwaMatiwane Ridge (1837–1838)",
+          visualBadge: "Archival Plan & Site Photo Study",
+          visualNote: "Archaeological excavations and 19th-century sketches confirm uMgungundlovu's elliptical layout in the eMakhosini valley, flanked by the execution hill kwaMatiwane.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Protecting Sovereignty Against Encroachment",
+              body: "King Dingane moved the royal capital to uMgungundlovu ('The Secret Conclave of the Elephant') in the sacred eMakhosini valley. Watching armed horsemen defeat Mzilikazi's Ndebele in 1837, Dingane feared the Voortrekkers would seize Zulu sovereignty. When Retief's men surrounded the royal homestead on horseback during cattle-return ceremonies, Dingane ordered their execution at kwaMatiwane to preempt a coup.",
+              quote: "Dingane said: 'These people have no king; they wander over the earth seizing land. If they remain, they will destroy our house.'",
+              citation: "Testimony of Lunguza kaMpukane, James Stuart Archive, Vol. 1"
+            },
+            british: {
+              heading: "British Historiography: Missionaries & Port Natal Allies",
+              body: "Anglican missionary Francis Owen resided on the ridge overlooking uMgungundlovu in February 1838 and witnessed the execution of Retief's party from his wagon. Following the crisis, Port Natal settlers under Robert Biggar launched a raid across the Thukela in April 1838, suffering heavy losses at the Battle of Ndondakusuka.",
+              quote: "February 6, 1838: A dreadful day in the annals of the Zulu mission. From my hill I saw the captive Boers led to the hill of execution.",
+              citation: "Rev. Francis Owen, Diary entry, 6 February 1838 (Cory Library)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: The Retief-Dingane Treaty",
+              body: "Piet Retief visited uMgungundlovu in November 1837 and again in February 1838 after recovering royal cattle from Chief Sekonyela. According to Trekker accounts, Dingane signed a deed ceding the land between the Thukela and Mzimvubu rivers on 4 February 1838—two days before Retief and roughly 70 Trekkers and 30 Coloured attendants were killed.",
+              quote: "Know all men by this that whereas Pieter Retief has retaken my cattle... I, Dingaan, King of the Zoolas, do hereby cede to the said Retief and his countrymen the place called Port Natal...",
+              citation: "Text of the purported Retief-Dingane Deed, dated 4 February 1838 (found in Retief's leather pouch, Dec 1838)"
+            }
+          },
+          artifactIds: ["retief-treaty-deed", "owen-diary-1838"]
+        },
+        {
+          id: "drakensberg",
+          name: "uKhahlamba / Drakensberg Passes",
+          category: "Mountain Crossing & Trek Corridor",
+          coords: "28°33′S, 28°58′E",
+          activeYears: "1837–1838",
+          x: 245,
+          y: 235,
+          faction: "afrikaans",
+          visualId: "drakensberg-wagons",
+          visualTitle: "Voortrekker Ox-Wagons Descending Oliviershoek & Retief Passes (1837)",
+          visualBadge: "Period Engraving",
+          visualNote: "To descend the steep escarpment of uKhahlamba ('Barrier of Spears'), Trekkers locked rear wagon wheels with chains (remskoene) and lashed tree trunks behind wagons as brakes.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: The Northern Frontier",
+              body: "The uKhahlamba mountains formed the natural western boundary of the Zulu sphere of influence, bordering Sotho and Tlokwa chiefdoms. The sudden descent of hundreds of tented wagons, horses, and firearms down passes unguarded by Zulu amabutho alarmed King Dingane's border scouts.",
+              quote: "Scouts reported houses on wheels descending the cliffs of uKhahlamba like white ants.",
+              citation: "Oral tradition context in Laband, Rope of Sand (1995)"
+            },
+            british: {
+              heading: "British Historiography: Exodus from the Cape Colony",
+              body: "British officials at the Cape viewed the Great Trek (1835–1838) as an unauthorized migration of British subjects beyond colonial borders, driven by frontier insecurity, the abolition of slavery (1834), and land shortages in the Eastern Cape.",
+              quote: "The emigrant farmers have crossed the Draakenberg mountains into Natal, placing themselves beyond the immediate reach of colonial magistrates.",
+              citation: "Despatch from Governor Sir George Napier to Lord Glenelg, 1838 (Bird, Annals of Natal)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: Promised Land Across the Berg",
+              body: "After scouting parties (Kommissietrek) reported fertile pastures in Natal in 1834, Piet Retief led his trek over the Drakensberg in October–November 1837, followed by Gert Maritz and Hendrik Potgieter. Retief's daughter Debora famously painted her father's name on a rock face at Kerkenberg on 12 November 1837.",
+              quote: "We quit this colony under the full assurance that the English Government has nothing more to require of us, and will allow us to govern ourselves.",
+              citation: "Piet Retief, Manifesto of the Emigrant Farmers, Grahamstown Journal, 2 February 1837"
+            }
+          },
+          artifactIds: ["kerkenberg-inscription"]
+        },
+        {
+          id: "bloukrans",
+          name: "Bloukrans & Bushmans River (Weenen)",
+          category: "Laager Encampments & Conflict Site",
+          coords: "28°51′S, 29°52′E",
+          activeYears: "Feb 1838",
+          x: 380,
+          y: 345,
+          faction: "conflict",
+          visualId: "bloukrans-laager",
+          visualTitle: "Scattered Trekker Encampments along Bloukrans River (Feb 1838)",
+          visualBadge: "Historical Map Diagram",
+          visualNote: "Expecting peaceful land grants after Retief's mission, Voortrekker families camped in small, unfortified groups along the Bloukrans and Bushmans rivers—making them vulnerable to the dawn attack of 17 February 1838.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Preemptive Military Strike",
+              body: "Immediately after executing Retief at uMgungundlovu, King Dingane dispatched regiments southward across the Thukela to expel the remaining intruders before they could unite and fortify. The regiments struck scattered camps along the Bloukrans and Bushmans rivers at dawn on 17 February 1838, capturing tens of thousands of cattle and sheep.",
+              quote: "The King commanded that the white strangers who had entered his land without permission be driven back over the mountains.",
+              citation: "Zulu military account summarized in John Laband, Rope of Sand (1995)"
+            },
+            british: {
+              heading: "British Historiography: Shock at Port Natal",
+              body: "Survivors carried news of the Bloukrans killings to Port Natal, prompting British traders and their African followers to ally with the Voortrekkers against Dingane—a partnership that suffered severe defeats at Italeni and Ndondakusuka in April 1838.",
+              quote: "The settlement at Port Natal was thrown into utmost alarm upon hearing of the slaughter of the Dutch farmers near the Bushmans River.",
+              citation: "John Bird, The Annals of Natal, Vol. 1 (1888)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: Weenen ('The Place of Weeping')",
+              body: "Over 500 people—including 41 Voortrekker men, 56 women, 185 children, and roughly 250 Khoikhoi and Basotho servants—were killed at Bloukrans and Moordspruit. Defensive stands at Rensburgkoppie and Gert Maritz's laager prevented total annihilation, and the nearby town established soon after was named Weenen ('Weeping').",
+              quote: "Young Dirkie Uys and Marthinus Oosthuizen rode through Zulu lines to bring ammunition and relief to the besieged wagons.",
+              citation: "Voortrekker survivor accounts in Brookes & Webb, A History of Natal (1965)"
+            }
+          },
+          artifactIds: []
+        },
+        {
+          id: "ncome",
+          name: "Ncome / Blood River Battlefield",
+          category: "Decisive Battle & Vow Site",
+          coords: "28°06′S, 30°32′E",
+          activeYears: "16 Dec 1838",
+          x: 505,
+          y: 175,
+          faction: "conflict",
+          visualId: "ncome-laager-map",
+          visualTitle: "Tactical Diagram: Ncome River & Hippo Pool Laager (16 Dec 1838)",
+          visualBadge: "Tactical Cartography",
+          visualNote: "Andries Pretorius anchored 64 ox-wagons in a D-shaped laager protected on two flanks by the deep Ncome River and a steep donga (erosion gully), funneling Zulu regiments into concentrated musket and cannon fire.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Ncome — Courage Against Superior Firepower",
+              body: "Commanded by Ndlela kaSompisi and Nzobo kaSobadli, an estimated 12,000–15,000 Zulu warriors attacked the fortified laager at dawn on 16 December 1838. Zulu tactics of encirclement ('horns of the buffalo') could not breach the chained wagons and two small cannons. Over 3,000 warriors fell, staining the Ncome River red—splitting the Zulu kingdom and leading to Prince Mpande's later alliance with the Trekkers.",
+              quote: "Our regiments charged repeatedly against the wall of wagons and fire, unable to reach the men sheltered behind wood and iron.",
+              citation: "Accounts of Ncome in The James Stuart Archive & Natalia Journal"
+            },
+            british: {
+              heading: "British Historiography: Turning Point in Regional Power",
+              body: "A small contingent of Port Natal British settlers and African auxiliaries under Alexander Biggar fought alongside Pretorius's commando at Ncome. The victory broke Dingane's military hegemony south of the Thukela and accelerated British debate over annexing Natal to protect regional stability.",
+              quote: "The defeat of Dingaan at the Blood River has entirely altered the balance of power between the Cape frontier and Delagoa Bay.",
+              citation: "Cape Town Commercial Advertiser, January 1839 (Bird, Annals of Natal)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: The Vow & Victory at Blood River",
+              body: "Elected Commandant-General in November 1838, Andries Pretorius led the 'Wenkommando' of 470 men. From 9 December onward, lay preacher Sarel Cilliers led the commando in taking a solemn Vow (Die Gelofte) to build a church and commemorate the day as a Sabbath if granted victory. Three Trekkers were wounded, including Pretorius, and none killed.",
+              quote: "If the Lord will give us the victory, we will build a House to the honour of His Name wherever it shall please Him, and keep this day as a day of thanksgiving.",
+              citation: "Sarel Cilliers' text of the Vow of 9 December 1838"
+            }
+          },
+          artifactIds: ["ncome-cannon-grietjie"]
+        },
+        {
+          id: "pietermaritzburg",
+          name: "Pietermaritzburg (uMgungundlovu)",
+          category: "Capital of the Natalia Republic",
+          coords: "29°36′S, 30°23′E",
+          activeYears: "1838–1839",
+          x: 425,
+          y: 465,
+          faction: "afrikaans",
+          visualId: "pmb-grid-1839",
+          visualTitle: "1839 Town Plan of Pietermaritzburg along the Msunduzi River",
+          visualBadge: "1839 Survey Plan",
+          visualNote: "Laid out in October 1838 and formally named in early 1839, Pietermaritzburg featured long parallel streets (Church, Pietermaritz, Longmarket) irrigated by open water furrows (sluits) fed from the Dorpspruit.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: uMgungundlovu & Post-1838 Realignment",
+              body: "In isiZulu, Pietermaritzburg also came to be called uMgungundlovu—transferred from Dingane's destroyed capital to the new seat of authority. Following the 1838–1839 upheaval, many displaced Zulu-speaking clans returned to their ancestral lands around the Msunduzi and Mngeni valleys, creating immediate debates over land and labour with the new republic.",
+              quote: "When Dingane's power receded north of the Thukela, the people returned to rebuild their homesteads along the Msunduzi.",
+              citation: "Regional oral historiography in Brookes & Webb, A History of Natal"
+            },
+            british: {
+              heading: "British Historiography: From Republican Capital to Crown Colony",
+              body: "Although founded as the capital of the Voortrekker Natalia Republic in 1839, Pietermaritzburg's strategic position on the wagon road between Port Natal and the Drakensberg made it the administrative centre when Britain annexed Natal in 1843 and established Fort Napier overlooking the town.",
+              quote: "Pietermaritzburg is regularly laid out in parallelograms, watered by clear streams running along every street.",
+              citation: "Early British surveyor report, Natal Colonial Archives (1843)"
+            },
+            afrikaans: {
+              heading: "Voortrekker Historiography: Seat of the Volksraad & Church of the Vow",
+              body: "Founded in late 1838 on the farm Welgeluk and named in February 1839 in honour of both Piet Retief and Gert Maritz (who had died of illness in September 1838), Pietermaritzburg became the seat of the 24-member Natalia Volksraad. Construction of the Church of the Vow (Geloftekerk) began in 1839 to fulfil the Ncome pledge.",
+              quote: "Resolved by the Volksraad that the chief town shall bear the name Pietermaritzburg, in lasting memory of our departed leaders Pieter Retief and Gerhardus Maritz.",
+              citation: "Natalia Volksraad Resolution, February 1839 (Bird, Annals of Natal)"
+            }
+          },
+          artifactIds: ["pmb-volksraad-seal"]
+        }
+      ],
+
+      artifacts: [
+        {
+          id: "shaka-grant-1824",
+          siteId: "port-natal",
+          year: "7 Aug 1824",
+          title: "King Shaka's Land Grant to F.G. Farewell",
+          origin: "Zulu / British Diplomatic Record",
+          repository: "Killie Campbell Africana Library / Bird's Annals",
+          summary: "Document drafted by Farewell and signed with King Shaka's mark, purporting to grant Port Natal and surrounding territory to Farewell & Co. Historians highlight the cultural gap between British freehold property law and Zulu royal usufruct (right to use land under the King's authority)."
+        },
+        {
+          id: "durban-town-plan-1835",
+          siteId: "port-natal",
+          year: "23 Jun 1835",
+          title: "Founding Resolution of the Town of D'Urban",
+          origin: "British Settler Community",
+          repository: "Local History Museums, Durban",
+          summary: "Signed by 17 European residents (including Allen Gardiner, Henry Ogle, and Richard King), establishing streets, a market square, and a church reserve around the bay."
+        },
+        {
+          id: "fynn-diary-page",
+          siteId: "kwabulawayo",
+          year: "1824–1834",
+          title: "Henry Francis Fynn's Manuscript Notes",
+          origin: "British Trader / Linguist",
+          repository: "Killie Campbell Africana Library, Durban",
+          summary: "Reconstructed after Fynn's original notebooks were accidentally buried with his brother Frank. Crucial primary source on early Port Natal, though historians cross-check it against Zulu oral histories for bias."
+        },
+        {
+          id: "zulu-ikhanda-beads",
+          siteId: "kwabulawayo",
+          year: "c. 1825",
+          title: "Royal Glass Trade Beads & Brass Armlets (Ingxotha)",
+          origin: "Zulu Royal Regalia",
+          repository: "KwaZulu Cultural Museum, Ondini",
+          summary: "Imported Venetian and Indian glass beads traded through Delagoa Bay and Port Natal. King Shaka tightly regulated bead colours and heavy brass armlets (ingxotha) as markers of royal favour and rank."
+        },
+        {
+          id: "retief-treaty-deed",
+          siteId: "umgungundlovu",
+          year: "4 Feb 1838",
+          title: "The Retief-Dingane Land Cession Deed",
+          origin: "Voortrekker / Zulu Diplomatic Artifact",
+          repository: "National Archives, Pretoria (Facsimile at Voortrekker Monument)",
+          summary: "Recovered by Andries Pretorius's commando from Piet Retief's leather satchel at kwaMatiwane on 21 December 1838. Debates continue among historians over translation, intent, and whether Dingane understood it as permanent alienation of land."
+        },
+        {
+          id: "owen-diary-1838",
+          siteId: "umgungundlovu",
+          year: "6 Feb 1838",
+          title: "Rev. Francis Owen's Eyewitness Journal",
+          origin: "Church Missionary Society (British)",
+          repository: "Cory Library for Historical Research, Makhanda",
+          summary: "Contemporary daily journal kept at uMgungundlovu, recording the diplomatic tensions preceding Retief's death without hindsight distortion."
+        },
+        {
+          id: "kerkenberg-inscription",
+          siteId: "drakensberg",
+          year: "12 Nov 1837",
+          title: "Debora Retief's Rock Inscription at Kerkenberg",
+          origin: "Voortrekker Heritage Artifact",
+          repository: "Kerkenberg Heritage Site, Free State / KZN Border",
+          summary: "Green paint inscription reading 'P. Retief 12 Nov 1837' painted by Debora Retief on her father's 57th birthday while awaiting word from Port Natal."
+        },
+        {
+          id: "ncome-cannon-grietjie",
+          siteId: "ncome",
+          year: "16 Dec 1838",
+          title: "Laager Brass Signal Cannon ('Grietjie') & Wagon Chains",
+          origin: "Voortrekker Military Artifact",
+          repository: "Voortrekker Monument / Ncome-Blood River Heritage Complex",
+          summary: "Small muzzle-loading brass cannon and iron trektouws used to lash the 64 wagons together into a continuous defensive barrier beside the Ncome River."
+        },
+        {
+          id: "pmb-volksraad-seal",
+          siteId: "pietermaritzburg",
+          year: "1839",
+          title: "Seal & Minute Book of the Natalia Volksraad",
+          origin: "Voortrekker Republican Administration",
+          repository: "KwaZulu-Natal Archives Repository, Pietermaritzburg",
+          summary: "Official legislative records of the 24-member Volksraad governing Pietermaritzburg, Weenen, and Port Natal between 1839 and British annexation in 1843."
+        }
+      ],
+
+      questions: [
+        {
+          prompt: "1. Source Reliability & Bias: Why do modern historians treat Henry Francis Fynn's diary with caution when studying King Shaka's reign?",
+          options: [
+            "Fynn never actually visited KwaBulawayo or met King Shaka in person.",
+            "Fynn reconstructed his diaries decades later from memory, often sensationalizing events to justify British intervention.",
+            "Fynn wrote exclusively in High Dutch and his work was never translated into English."
+          ],
+          correct: 1,
+          explanation: "Fynn's original notes were lost/buried, and his reconstructed memoirs were compiled years later—requiring cross-checking against Zulu oral traditions in the James Stuart Archive."
+        },
+        {
+          prompt: "2. Cross-Cultural Land Concepts: What was the central misunderstanding behind the 1824 Shaka-Farewell grant and the 1838 Retief-Dingane treaty?",
+          options: [
+            "European settlers viewed treaties as permanent private land ownership, whereas Zulu kings granted conditional grazing/settlement rights under royal sovereignty.",
+            "Neither King Shaka nor King Dingane knew where Port Natal or the Thukela River was located.",
+            "British law forbade any European from owning land outside Cape Town."
+          ],
+          correct: 0,
+          explanation: "Under Zulu custom, land belonged to the nation held in trust by the King; outsiders could be granted usufruct (permission to live and farm) as tributary subjects, not permanent independent states."
+        },
+        {
+          prompt: "3. Visual Source Evaluation: Why does this archive use period sketches, survey plans, and monument photos rather than contemporary 1824 photographs of Shaka or Farewell?",
+          options: [
+            "All 1824 photographs of Durban were destroyed in a fire at Pietermaritzburg.",
+            "Commercial photography (the daguerreotype) was only invented in 1839 and had not yet reached KwaZulu-Natal during 1824–1839.",
+            "Photography was banned by the Natalia Volksraad until 1899."
+          ],
+          correct: 1,
+          explanation: "Evaluating the anachronism and provenance of visual sources is a key Grade 10–12 historical skill: 1824–1839 visuals come from sketches (Gardiner, Angas), maps, and later photography of surviving artifacts."
+        },
+        {
+          prompt: "4. Strategic Geography: How did Andries Pretorius use the local terrain at the Ncome River on 16 December 1838?",
+          options: [
+            "He positioned his wagons on top of the Drakensberg escarpment.",
+            "He anchored a D-shaped wagon laager between a deep hippo pool in the Ncome River and a steep donga, limiting the angle of Zulu attack.",
+            "He fought an open cavalry charge across the Thukela River."
+          ],
+          correct: 1,
+          explanation: "By anchoring two sides of the laager against natural water and erosion barriers, Pretorius prevented the Zulu 'horns of the buffalo' encirclement tactic."
+        },
+        {
+          prompt: "5. Naming & Commemoration: Whom was Pietermaritzburg named after when it was established in 1838–1839?",
+          options: [
+            "Sir Benjamin D'Urban and Sir Harry Smith",
+            "King Mpande and Ndlela kaSompisi",
+            "Voortrekker leaders Piet Retief and Gert Maritz"
+          ],
+          correct: 2,
+          explanation: "Pietermaritzburg honours both Piet Retief (killed at uMgungundlovu in Feb 1838) and Gert Maritz (who died of fever near the Little Thukela in Sept 1838)."
+        },
+        {
+          prompt: "6. Multi-Perspective Synthesis: Which archival collection preserves hundreds of verbatim isiZulu oral testimonies recorded from elders in the late 19th and early 20th centuries?",
+          options: [
+            "The James Stuart Archive",
+            "The Grahamstown Journal",
+            "The British Colonial Office Blue Books"
+          ],
+          correct: 0,
+          explanation: "Magistrate James Stuart recorded interviews with nearly 200 Zulu informants between 1897 and 1924, forming an indispensable counterbalance to European written accounts."
+        }
+      ],
+
+      bibliography: [
+        {
+          title: "The James Stuart Archive of Recorded Oral Evidence Relating to the History of the Zulu and Neighbouring Peoples (Vols. 1–6)",
+          author: "Edited by C. de B. Webb & J.B. Wright (University of Natal Press)",
+          type: "Primary Oral Historiography (Zulu Perspectives)"
+        },
+        {
+          title: "The Annals of Natal, 1495 to 1845 (Vols. 1 & 2)",
+          author: "Compiled by John Bird (1888)",
+          type: "Primary Colonial, Missionary & Voortrekker Documents"
+        },
+        {
+          title: "The Diary of Henry Francis Fynn",
+          author: "Edited by James Stuart & D. McK. Malcolm (Shuter & Shooter, 1950)",
+          type: "Early Port Natal Trader Eyewitness Account"
+        },
+        {
+          title: "Rev. Francis Owen's Journal at Dingane's Kraal (1838)",
+          author: "Edited by Sir George E. Cory (Van Riebeeck Society, 1926)",
+          type: "Contemporary Missionary Eyewitness Source"
+        },
+        {
+          title: "Rope of Sand: The Rise and Fall of the Zulu Kingdom in the Nineteenth Century",
+          author: "John Laband (Jonathan Ball, 1995)",
+          type: "Modern Academic Synthesis"
+        },
+        {
+          title: "A History of Natal",
+          author: "Edgar H. Brookes & Colin de B. Webb (University of Natal Press, 1965)",
+          type: "Standard Regional Reference"
+        },
+        {
+          title: "Natalia: Journal of the Natal Society Foundation (1971–Present)",
+          author: "Natal Society Foundation, Pietermaritzburg",
+          type: "Peer-Reviewed Regional History Journal"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       2. BESPOKE SVG GENERATOR: REGIONAL RELIEF MAP & ARCHIVAL ILLUSTRATIONS
+       ========================================================================= */
+    const NATAL_SVG = {
+      renderTerrainBase() {
+        return `
+          <!-- Coastal Shelf & Landmass of Natal / Zululand -->
+          <path d="M 60,40 L 790,40 L 790,140 C 745,210 695,295 620,415 C 575,485 545,525 535,532 C 525,538 518,530 526,522 C 534,515 532,535 510,565 C 470,615 435,650 410,670 L 60,670 Z"
+                fill="var(--canvas-land)" stroke="var(--canvas-land-stroke)" stroke-width="2.5" />
+
+          <!-- Bluff Spit Accent near Port Natal -->
+          <path d="M 526,536 Q 534,548 522,558" fill="none" stroke="var(--canvas-land-stroke)" stroke-width="4" stroke-linecap="round" />
+          <text x="546" y="566" class="hex-label" fill="var(--text-muted)" font-size="10">The Bluff</text>
+
+          <!-- uKhahlamba / Drakensberg Escarpment Relief -->
+          <g fill="var(--canvas-relief)" stroke="var(--canvas-land-stroke)" stroke-width="1">
+            <polygon points="150,150 185,95 220,150" />
+            <polygon points="180,190 220,120 260,190" />
+            <polygon points="205,245 245,175 285,245" />
+            <polygon points="195,305 235,235 275,305" />
+            <polygon points="175,375 215,300 255,375" />
+            <polygon points="145,450 185,380 225,450" />
+          </g>
+          <text x="145" y="135" class="hex-label" fill="var(--text-muted)" font-size="11" font-weight="700" transform="rotate(-24 145,135)">
+            uKHAHLAMBA / DRAKENSBERG
+          </text>
+
+          <!-- Major Rivers: Thukela, Mngeni, Ncome -->
+          <g fill="none" stroke="#4a7c8c" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+            <path d="M 235,245 Q 350,275 460,315 T 648,385" />
+            <path d="M 355,435 Q 435,465 532,520" />
+            <path d="M 485,145 Q 505,195 495,265" />
+          </g>
+          <text x="545" y="348" class="hex-label" fill="#366270" font-size="10" font-style="italic">Thukela River</text>
+          <text x="435" y="492" class="hex-label" fill="#366270" font-size="10" font-style="italic">Mngeni / Msunduzi</text>
+          <text x="518" y="160" class="hex-label" fill="#366270" font-size="10" font-style="italic">Ncome</text>
+          <text x="580" y="525" class="hex-label" fill="#366270" font-size="11" font-weight="700">INDIAN OCEAN</text>
+
+          <!-- Historical Trek & Commando Routes -->
+          <g fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-dasharray="6,5">
+            <path d="M 245,235 Q 315,295 380,345 T 530,530" />
+            <path d="M 380,345 Q 440,255 505,175" />
+          </g>
+        `;
+      },
+
+      getVisualPlate(visualId) {
+        const plates = {
+          "port-natal-bay": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <path d="M0,130 Q140,115 260,145 T420,135 L420,220 L0,220 Z" fill="#c7b899"/>
+              <path d="M230,135 Q310,85 420,115 L420,140 Z" fill="#7d684c"/>
+              <path d="M135,145 L175,145 L168,155 L142,155 Z" fill="#4a2e1b"/>
+              <line x1="155" y1="145" x2="155" y2="105" stroke="#231911" stroke-width="2"/>
+              <polygon points="155,108 175,135 155,135" fill="#fffdf8" stroke="#665340"/>
+              <polygon points="45,155 70,135 95,155" fill="#8b3a1e"/>
+              <rect x="52" y="155" width="36" height="18" fill="#d9cbb0" stroke="#665340"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate I: Port Natal Lagoon &amp; Bluff Headland (1824)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Archival Reconstruction after Farewell &amp; Gardiner Sketches</text>
+            </svg>`,
+          "kwabulawayo-ikhanda": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <path d="M0,95 Q120,55 240,90 T420,80 L420,220 L0,220 Z" fill="#d9cbb0"/>
+              <ellipse cx="210" cy="145" rx="145" ry="52" fill="none" stroke="#8b3a1e" stroke-width="10" stroke-dasharray="8,5"/>
+              <ellipse cx="210" cy="145" rx="75" ry="26" fill="#cbb797" stroke="#5c4228" stroke-width="2"/>
+              <text x="172" y="149" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">Isibaya (Kraal)</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate II: KwaBulawayo Royal Ikhanda Layout (1824)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Concentric beehive dwellings (amaqhugwane) surrounding the royal cattle enclosure</text>
+            </svg>`,
+          "umgungundlovu-court": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <polygon points="270,130 345,65 420,130" fill="#9e7b56"/>
+              <text x="305" y="118" font-family="Georgia, serif" font-size="10" fill="#fffdf8">kwaMatiwane</text>
+              <ellipse cx="165" cy="145" rx="115" ry="45" fill="#d9cbb0" stroke="#8b3a1e" stroke-width="6"/>
+              <circle cx="165" cy="112" r="8" fill="#8b3a1e"/>
+              <text x="115" y="148" font-family="Georgia, serif" font-size="11" fill="#231911">Isigodlo (Royal Enclosure)</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate III: uMgungundlovu &amp; kwaMatiwane Ridge (Feb 1838)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Site plan in the eMakhosini valley based on archaeological &amp; Rev. Owen surveys</text>
+            </svg>`,
+          "drakensberg-wagons": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <polygon points="0,40 165,40 285,185 0,185" fill="#8d6e4c"/>
+              <g transform="translate(195,120) rotate(22)">
+                <rect x="0" y="0" width="54" height="22" rx="8" fill="#fffdf8" stroke="#231911" stroke-width="1.5"/>
+                <rect x="-4" y="18" width="62" height="10" fill="#6e2c15"/>
+                <circle cx="10" cy="32" r="8" fill="none" stroke="#231911" stroke-width="2.5"/>
+                <circle cx="46" cy="32" r="10" fill="none" stroke="#231911" stroke-width="2.5"/>
+              </g>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate IV: Kakebeenwa Descent of uKhahlamba (Oct 1837)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Locked rear wheels and drag-branches slowed wagons down steep mountain passes</text>
+            </svg>`,
+          "bloukrans-laager": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <path d="M20,170 Q180,120 390,150" fill="none" stroke="#4a7c8c" stroke-width="6"/>
+              <circle cx="110" cy="120" r="14" fill="none" stroke="#a67c1e" stroke-width="3" stroke-dasharray="4,3"/>
+              <circle cx="215" cy="105" r="14" fill="none" stroke="#a67c1e" stroke-width="3" stroke-dasharray="4,3"/>
+              <circle cx="315" cy="115" r="16" fill="none" stroke="#2c5e4f" stroke-width="3"/>
+              <text x="275" y="92" font-family="sans-serif" font-size="10" fill="#231911" font-weight="bold">Rensburgkoppie Stand</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate V: Dispersed Camps along Bloukrans River (17 Feb 1838)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Dispersed family groups lacked a unified defensive wagon circle prior to the dawn attack</text>
+            </svg>`,
+          "ncome-laager-map": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <path d="M270,30 L270,200" stroke="#4a7c8c" stroke-width="18"/>
+              <path d="M90,155 L265,155" stroke="#7d684c" stroke-width="10"/>
+              <path d="M260,75 C165,75 165,150 260,150 Z" fill="#fffdf8" stroke="#8b3a1e" stroke-width="4" stroke-dasharray="6,2"/>
+              <text x="182" y="116" font-family="Georgia, serif" font-size="10" fill="#231911" font-weight="bold">64 Wagons</text>
+              <text x="285" y="116" font-family="sans-serif" font-size="10" fill="#231911" font-weight="bold">Ncome River</text>
+              <text x="115" y="175" font-family="sans-serif" font-size="10" fill="#231911">Steep Donga</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate VI: Ncome / Blood River Tactical Laager (16 Dec 1838)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Natural river &amp; donga barriers protected two flanks of Pretorius's 64-wagon laager</text>
+            </svg>`,
+          "pmb-grid-1839": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <g stroke="#8b3a1e" stroke-width="1.5" fill="#fffdf8">
+                <rect x="75" y="65" width="270" height="22"/>
+                <rect x="75" y="95" width="270" height="22"/>
+                <rect x="75" y="125" width="270" height="22"/>
+              </g>
+              <rect x="185" y="95" width="48" height="22" fill="#a67c1e"/>
+              <text x="188" y="110" font-family="sans-serif" font-size="9" fill="#fff" font-weight="bold">Market Sq</text>
+              <path d="M40,175 Q210,165 385,180" fill="none" stroke="#4a7c8c" stroke-width="5"/>
+              <text x="275" y="168" font-family="sans-serif" font-size="10" fill="#366270">Msunduzi River</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="12" fill="#231911" font-weight="bold">Plate VII: Pietermaritzburg Grid &amp; Water Sluits (1839)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="10" fill="#665340">Long erven irrigated by gravity-fed water furrows from the Dorpspruit</text>
+            </svg>`
+        };
+        return plates[visualId] || plates["port-natal-bay"];
+      }
+    };
+
+    /* =========================================================================
+       3. APPLICATION ENGINE: MAP INTERACTION, TIMELINE SYNC & SOURCE INQUIRY
+       ========================================================================= */
+    (function () {
+      const state = {
+        timelineIdx: 0,
+        selectedSiteId: "port-natal",
+        selectedPerspective: "zulu",
+        discoveredArtifacts: new Set(),
+        questionIdx: 0,
+        answeredQuestions: new Map(),
+        viewBox: { x: 0, y: 0, w: 820, h: 680 },
+        isDragging: false,
+        dragStart: { x: 0, y: 0 }
+      };
+
+      const FACTION_COLORS = {
+        zulu: "#8b3a1e",
+        british: "#2c5e4f",
+        afrikaans: "#a67c1e",
+        conflict: "#9e2a2b"
+      };
+
+      const svgEl = document.getElementById("natal-map-svg");
+      const viewportEl = document.getElementById("map-viewport");
+      const sliderEl = document.getElementById("timeline-slider");
+
+      function init() {
+        try {
+          renderMap();
+          bindNavigationEvents();
+          selectTimelineMilestone(0);
+          renderQuestion();
+          updateArtifactCounters();
+        } catch (err) {
+          openModal("Initialization Notice", `<p>Unable to initialize archive components: ${err.message}</p>`);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         MAP RENDERING, PAN & ZOOM
+         --------------------------------------------------------------------- */
+      function renderMap() {
+        let html = NATAL_SVG.renderTerrainBase();
+
+        NATAL_ARCHIVE.sites.forEach((site) => {
+          const isSelected = site.id === state.selectedSiteId;
+          const fill = FACTION_COLORS[site.faction] || "#8b3a1e";
+          const radius = isSelected ? 13 : 9.5;
+
+          html += `
+            <g class="map-node" data-site-id="${site.id}" transform="translate(${site.x}, ${site.y})">
+              ${isSelected ? `<circle r="21" fill="none" stroke="${fill}" stroke-width="2.5" opacity="0.65" />` : ""}
+              <circle r="${radius}" fill="${fill}" stroke="#fffdf8" stroke-width="2.5" />
+              <circle r="3.2" fill="#fffdf8" />
+              <g class="hex-label" transform="translate(0, -17)">
+                <rect x="-84" y="-13" width="168" height="17" rx="4" fill="var(--bg-panel)" stroke="var(--border-strong)" stroke-width="1" opacity="0.95" />
+                <text text-anchor="middle" y="-1" font-size="10.5" font-weight="700" fill="var(--text-main)">
+                  ${site.name.split("(")[0].trim()}
+                </text>
+              </g>
+            </g>
+          `;
+        });
+
+        viewportEl.innerHTML = html;
+
+        viewportEl.querySelectorAll(".map-node").forEach((node) => {
+          node.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectSite(node.getAttribute("data-site-id"));
+          });
+        });
+      }
+
+      function updateViewBox() {
+        const { x, y, w, h } = state.viewBox;
+        svgEl.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+      }
+
+      function zoomMap(factor) {
+        const { x, y, w, h } = state.viewBox;
+        const nw = Math.max(320, Math.min(820, w * factor));
+        const nh = Math.max(265, Math.min(680, h * factor));
+        state.viewBox = {
+          x: x + (w - nw) / 2,
+          y: y + (h - nh) / 2,
+          w: nw,
+          h: nh
+        };
+        updateViewBox();
+      }
+
+      /* ---------------------------------------------------------------------
+         TIMELINE & SITE SELECTION
+         --------------------------------------------------------------------- */
+      function selectTimelineMilestone(index) {
+        state.timelineIdx = Math.max(0, Math.min(NATAL_ARCHIVE.timeline.length - 1, index));
+        const item = NATAL_ARCHIVE.timeline[state.timelineIdx];
+        sliderEl.value = state.timelineIdx;
+
+        document.getElementById("timeline-year-label").textContent = item.year;
+        document.getElementById("timeline-event-title").textContent = item.title;
+        document.getElementById("timeline-step-count").textContent = `Milestone ${state.timelineIdx + 1} of ${NATAL_ARCHIVE.timeline.length}`;
+        document.getElementById("hud-era").textContent = item.era;
+        document.getElementById("hud-monarch").textContent = item.monarch;
+
+        selectSite(item.siteId);
+      }
+
+      function selectSite(siteId) {
+        state.selectedSiteId = siteId;
+        const site = NATAL_ARCHIVE.sites.find((s) => s.id === siteId) || NATAL_ARCHIVE.sites[0];
+
+        document.getElementById("loc-category-tag").textContent = site.category;
+        document.getElementById("loc-title").textContent = site.name;
+        document.getElementById("loc-coords").textContent = `${site.coords} • Active Era: ${site.activeYears}`;
+
+        renderPerspective(site);
+        renderArtifactsForSite(site);
+        renderVisualPlate(site);
+        renderMap();
+      }
+
+      function renderPerspective(site) {
+        const pData = site.perspectives[state.selectedPerspective];
+        document.getElementById("perspective-content").innerHTML = `
+          <h3 class="font-archival" style="margin:0 0 0.45rem; font-size:0.98rem; font-weight:700; color:var(--accent-primary);">${pData.heading}</h3>
+          <p style="margin:0; font-size:0.86rem;">${pData.body}</p>
+        `;
+        document.getElementById("primary-quote-box").innerHTML = `
+          “${pData.quote}”
+          <footer>— ${pData.citation}</footer>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         ARTIFACT VAULT & VISUAL ARCHIVE
+         --------------------------------------------------------------------- */
+      function updateArtifactCounters() {
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+        document.getElementById("hud-artifacts").textContent = `${count} / ${total}`;
+        document.getElementById("tab-art-count").textContent = count;
+      }
+
+      function renderArtifactsForSite(site) {
+        const container = document.getElementById("artifact-list");
+        const siteArtifacts = NATAL_ARCHIVE.artifacts.filter((a) => site.artifactIds.includes(a.id));
+
+        if (!siteArtifacts.length) {
+          container.innerHTML = `
+            <div class="panel-sub" style="padding:0.75rem; font-size:0.83rem;">
+              No single physical artifact is pinned exclusively to ${site.name} in this milestone. Select another site on the map or browse all 9 archival artifacts below:
+            </div>
+            ${NATAL_ARCHIVE.artifacts.map((art) => renderArtifactCard(art)).join("")}
+          `;
+        } else {
+          container.innerHTML = siteArtifacts.map((art) => renderArtifactCard(art)).join("");
+        }
+
+        container.querySelectorAll("button[data-art-id]").forEach((btn) => {
+          btn.addEventListener("click", () => inspectArtifact(btn.getAttribute("data-art-id")));
+        });
+      }
+
+      function renderArtifactCard(art) {
+        const isDiscovered = state.discoveredArtifacts.has(art.id);
+        return `
+          <div class="corridor-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <strong>${art.title}</strong>
+              <span class="card-tag" style="margin:0;">${art.year}</span>
+            </div>
+            <span class="text-muted-theme" style="font-size:0.76rem;">${art.origin} &bull; ${art.repository}</span>
+            <p style="margin:0.25rem 0; font-size:0.82rem;">${art.summary}</p>
+            <button type="button" class="${isDiscovered ? "btn-secondary" : "btn-primary"}" data-art-id="${art.id}">
+              ${isDiscovered ? "Logged in Dossier (Inspect Again)" : "Examine & Log Artifact"}
+            </button>
+          </div>
+        `;
+      }
+
+      function inspectArtifact(artId) {
+        const art = NATAL_ARCHIVE.artifacts.find((a) => a.id === artId);
+        if (!art) return;
+
+        state.discoveredArtifacts.add(art.id);
+        updateArtifactCounters();
+
+        const currentSite = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+        renderArtifactsForSite(currentSite);
+
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+
+        openModal(
+          `Artifact Dossier: ${art.title}`,
+          `
+            <p><span class="card-tag">${art.year}</span> <strong>${art.origin}</strong></p>
+            <p style="font-size:0.88rem;">${art.summary}</p>
+            <div class="panel-sub" style="padding:0.65rem; font-size:0.82rem;">
+              <strong>Archival Repository:</strong> ${art.repository}<br/>
+              <strong>Discovery Progress:</strong> ${count} of ${total} artifacts logged in your dossier.
+            </div>
+          `
+        );
+      }
+
+      function renderVisualPlate(site) {
+        document.getElementById("visual-caption-title").textContent = site.visualTitle;
+        document.getElementById("visual-medium-badge").textContent = site.visualBadge;
+        document.getElementById("visual-svg-stage").innerHTML = NATAL_SVG.getVisualPlate(site.visualId);
+        document.getElementById("visual-historiography-note").textContent = site.visualNote;
+      }
+
+      /* ---------------------------------------------------------------------
+         GRADE 10–12 SOURCE-BASED ANALYSIS QUIZ
+         --------------------------------------------------------------------- */
+      function renderQuestion() {
+        const q = NATAL_ARCHIVE.questions[state.questionIdx];
+        const total = NATAL_ARCHIVE.questions.length;
+        const savedAnswer = state.answeredQuestions.get(state.questionIdx);
+
+        document.getElementById("inquiry-prompt").textContent = q.prompt;
+        document.getElementById("inquiry-counter").textContent = `Question ${state.questionIdx + 1} of ${total}`;
+
+        const optionsEl = document.getElementById("inquiry-options");
+        optionsEl.innerHTML = q.options.map((opt, idx) => {
+          const isChosen = savedAnswer === idx;
+          return `
+            <button type="button" class="labour-option ${isChosen ? "active" : ""}" data-opt-idx="${idx}">
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        const feedbackEl = document.getElementById("inquiry-feedback");
+        if (savedAnswer !== undefined) {
+          const isCorrect = savedAnswer === q.correct;
+          feedbackEl.hidden = false;
+          feedbackEl.style.borderLeftColor = isCorrect ? "var(--success)" : "var(--danger)";
+          feedbackEl.textContent = isCorrect
+            ? `Correct! ${q.explanation}`
+            : `Not quite — review the archival sources and try again. Hint: ${q.explanation}`;
+        } else {
+          feedbackEl.hidden = true;
+        }
+
+        optionsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = Number(btn.getAttribute("data-opt-idx"));
+            state.answeredQuestions.set(state.questionIdx, chosen);
+            updateQuizScore();
+            renderQuestion();
+          });
+        });
+      }
+
+      function updateQuizScore() {
+        let score = 0;
+        NATAL_ARCHIVE.questions.forEach((q, idx) => {
+          if (state.answeredQuestions.get(idx) === q.correct) score++;
+        });
+        document.getElementById("hud-score").textContent = `${score} / ${NATAL_ARCHIVE.questions.length}`;
+      }
+
+      /* ---------------------------------------------------------------------
+         UI CONTROLS, MODALS & EVENT LISTENERS
+         --------------------------------------------------------------------- */
+      function openModal(title, htmlBody) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = htmlBody;
+        document.getElementById("archive-modal").hidden = false;
+      }
+
+      function bindNavigationEvents() {
+        sliderEl.addEventListener("input", (e) => selectTimelineMilestone(Number(e.target.value)));
+        document.getElementById("btn-prev-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx - 1));
+        document.getElementById("btn-next-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx + 1));
+
+        document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".sub-tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+          });
+        });
+
+        document.querySelectorAll(".persp-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".persp-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.selectedPerspective = btn.getAttribute("data-persp");
+            const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+            renderPerspective(site);
+          });
+        });
+
+        document.querySelectorAll("[data-pan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [dx, dy] = btn.getAttribute("data-pan").split(",").map(Number);
+            state.viewBox.x = Math.max(-120, Math.min(260, state.viewBox.x - dx));
+            state.viewBox.y = Math.max(-120, Math.min(240, state.viewBox.y - dy));
+            updateViewBox();
+          });
+        });
+
+        document.getElementById("btn-reset-view").addEventListener("click", () => {
+          state.viewBox = { x: 0, y: 0, w: 820, h: 680 };
+          updateViewBox();
+        });
+
+        document.getElementById("btn-zoom-in").addEventListener("click", () => zoomMap(0.82));
+        document.getElementById("btn-zoom-out").addEventListener("click", () => zoomMap(1.22));
+
+        // Pointer drag-to-pan supporting both mouse and touch
+        svgEl.addEventListener("pointerdown", (e) => {
+          state.isDragging = true;
+          state.dragStart = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (!state.isDragging) return;
+          const rect = svgEl.getBoundingClientRect();
+          if (!rect.width) return;
+          const scale = state.viewBox.w / rect.width;
+          state.viewBox.x = Math.max(-160, Math.min(300, state.viewBox.x - (e.clientX - state.dragStart.x) * scale));
+          state.viewBox.y = Math.max(-160, Math.min(280, state.viewBox.y - (e.clientY - state.dragStart.y) * scale));
+          state.dragStart = { x: e.clientX, y: e.clientY };
+          updateViewBox();
+        });
+        window.addEventListener("pointerup", () => { state.isDragging = false; });
+
+        document.getElementById("btn-toggle-theme").addEventListener("click", (e) => {
+          const html = document.documentElement;
+          const next = html.getAttribute("data-theme") === "modern" ? "sepia" : "modern";
+          html.setAttribute("data-theme", next);
+          e.target.textContent = `Theme: ${next === "modern" ? "Modern" : "Sepia"}`;
+        });
+
+        document.getElementById("btn-toggle-labels").addEventListener("click", (e) => {
+          const current = document.body.getAttribute("data-show-labels") === "true";
+          document.body.setAttribute("data-show-labels", String(!current));
+          e.target.textContent = `Labels: ${!current ? "ON" : "OFF"}`;
+        });
+
+        document.getElementById("btn-prev-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx - 1 + NATAL_ARCHIVE.questions.length) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-next-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx + 1) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-open-sources").addEventListener("click", () => {
+          const listHtml = NATAL_ARCHIVE.bibliography.map((b) => `
+            <div class="panel-sub" style="padding:0.65rem; margin-bottom:0.5rem;">
+              <strong style="font-size:0.86rem;">${b.title}</strong><br/>
+              <span class="text-muted-theme" style="font-size:0.78rem;">${b.author} &bull; <em>${b.type}</em></span>
+            </div>
+          `).join("");
+          openModal("Trusted Primary & Secondary Sources (1824–1839)", listHtml);
+        });
+
+        document.getElementById("btn-close-modal").addEventListener("click", () => {
+          document.getElementById("archive-modal").hidden = true;
+        });
+
+        document.getElementById("archive-modal").addEventListener("click", (e) => {
+          if (e.target.id === "archive-modal") {
+            e.currentTarget.hidden = true;
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

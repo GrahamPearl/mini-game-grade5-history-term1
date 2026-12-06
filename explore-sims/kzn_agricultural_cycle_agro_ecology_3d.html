@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KwaZulu-Natal Agricultural Cycle & Agro-Ecology 3D</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#141c2b',
+              900: '#0d131f',
+              950: '#070b12',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070b12;
+      color: #f1f5f9;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .custom-scroll {
+      user-select: text;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(30, 41, 59, 0.9);
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(71, 85, 105, 0.5);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #10b981;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .glass-panel {
+      background: rgba(13, 19, 31, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-pill {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .marker-3d {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-100">
+
+  <!-- 3D Viewport Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Labels Container -->
+  <div id="labels-overlay" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- Top Navigation & Zone Isolation Bar -->
+  <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Elevation Zone Filter -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center gap-2.5 pointer-events-auto">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-3.5 2.5-5 6-5 9.5S8.5 19 12 21m0-18c3.5 2.5 5 6 5 9.5S15.5 19 12 21M5 12h14" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white leading-tight">KZN Agricultural Cycle 3D</h1>
+          <p class="text-[10px] text-emerald-300/90 font-mono">Drakensberg → Midlands → Durban uMngeni Estuary</p>
+        </div>
+      </div>
+
+      <div class="h-6 w-px bg-slate-700/70 hidden md:block"></div>
+
+      <!-- 3 Elevation Zones Visibility Selector -->
+      <div class="flex flex-wrap items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/60 gap-0.5" role="group" aria-label="Agro-Ecological Zone Filter">
+        <button id="zone-btn-all" onclick="setZoneFocus('all')"
+          class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all bg-emerald-500 text-slate-950 shadow">
+          All Zones
+        </button>
+        <button id="zone-btn-1" onclick="setZoneFocus('zone1')"
+          class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white">
+          Zone 1: Highlands
+        </button>
+        <button id="zone-btn-2" onclick="setZoneFocus('zone2')"
+          class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white">
+          Zone 2: Midlands
+        </button>
+        <button id="zone-btn-3" onclick="setZoneFocus('zone3')"
+          class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white">
+          Zone 3: Coastal Belt
+        </button>
+      </div>
+    </div>
+
+    <!-- Dual Curriculum Toggle + Display & Drawer Toggles -->
+    <div class="glass-panel rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 pointer-events-auto">
+      <!-- Dual Audience Level Toggle -->
+      <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/60">
+        <button id="btn-level-caps" onclick="setAcademicLevel('caps')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all bg-sky-500 text-slate-950 shadow">
+          Grades 10–12 (CAPS)
+        </button>
+        <button id="btn-level-uni" onclick="setAcademicLevel('uni')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white">
+          University Agronomy
+        </button>
+      </div>
+
+      <!-- 3D Vectors & Labels Toggles -->
+      <button id="btn-toggle-vectors" onclick="toggleVectors()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30 transition flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>Forces</span>
+      </button>
+
+      <button id="btn-toggle-labels" onclick="toggleLabels()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+        Labels: ON
+      </button>
+
+      <!-- Drawer Toggles -->
+      <button onclick="toggleLeftDrawer()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-emerald-300 border border-slate-700 hover:bg-slate-700 transition">
+        Controls
+      </button>
+      <button onclick="toggleRightDrawer()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-amber-300 border border-slate-700 hover:bg-slate-700 transition">
+        Knowledge Hub
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Control Drawer: Seasons, Crop Growth, Disaster Scenarios & Conservation Engineering -->
+  <aside id="left-drawer"
+    class="fixed top-20 left-3 bottom-20 w-80 max-w-[calc(100vw-1.5rem)] glass-panel rounded-2xl z-20 flex flex-col overflow-hidden transition-transform duration-300">
+    <div class="px-4 py-3 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Agro-Climate Controls</span>
+      </div>
+      <button onclick="toggleLeftDrawer()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-3.5 overflow-y-auto custom-scroll space-y-4 flex-1 text-xs">
+
+      <!-- 1. Agricultural Disaster & Climate Scenarios -->
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+          KZN Agro-Climate Scenario
+        </label>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="scen-optimal" onclick="applyScenario('optimal')"
+            class="py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-emerald-500/20 border-emerald-400 text-emerald-200">
+            Optimal Season
+          </button>
+          <button id="scen-drought" onclick="applyScenario('drought')"
+            class="py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-slate-900/70 border-slate-700 text-slate-300 hover:border-amber-400/60">
+            Severe Drought
+          </button>
+          <button id="scen-flood" onclick="applyScenario('flood')"
+            class="py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-slate-900/70 border-slate-700 text-slate-300 hover:border-rose-400/60">
+            Cut-off Flood
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. KwaZulu-Natal Agricultural Seasons -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">KZN Season</label>
+          <span id="season-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+            Summer (Peak Growth)
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button id="season-spring" onclick="setSeason('spring')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+            Spring
+          </button>
+          <button id="season-summer" onclick="setSeason('summer')"
+            class="py-1.5 rounded-lg font-semibold text-[11px] bg-emerald-500 text-slate-950">
+            Summer
+          </button>
+          <button id="season-autumn" onclick="setSeason('autumn')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+            Autumn
+          </button>
+          <button id="season-winter" onclick="setSeason('winter')"
+            class="py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+            Winter
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Crop Phenology & Weather Sliders -->
+      <div class="space-y-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Crop Lifecycle & Weather</div>
+
+        <!-- Crop Growth Stage Progress Slider -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Crop Growth Progress</span>
+            <span id="val-growth" class="font-mono text-emerald-300">55% (Canopy)</span>
+          </div>
+          <input id="slider-growth" type="range" min="0" max="100" value="55" class="w-full" oninput="onGrowthSliderInput()" />
+          <label class="flex items-center gap-2 mt-1.5 text-[10px] text-slate-400 cursor-pointer">
+            <input id="toggle-auto-grow" type="checkbox" checked onchange="state.autoGrow = this.checked" class="rounded accent-emerald-500" />
+            <span>Auto-advance seed to harvest over timeline</span>
+          </label>
+        </div>
+
+        <!-- Rainfall Volume -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Rainfall Volume</span>
+            <span id="val-rainfall" class="font-mono text-sky-300">55 mm</span>
+          </div>
+          <input id="slider-rainfall" type="range" min="0" max="160" value="55" class="w-full" oninput="updateParams()" />
+        </div>
+
+        <!-- Storm / Wind Intensity -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Storm & Wind Intensity</span>
+            <span id="val-intensity" class="font-mono text-sky-300">50%</span>
+          </div>
+          <input id="slider-intensity" type="range" min="5" max="100" value="50" class="w-full" oninput="updateParams()" />
+        </div>
+
+        <!-- Rain / Wind Angle -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Onshore Wind / Rain Angle</span>
+            <span id="val-angle" class="font-mono text-sky-300">-16° (SE Onshore)</span>
+          </div>
+          <input id="slider-angle" type="range" min="-45" max="45" value="-16" class="w-full" oninput="updateParams()" />
+        </div>
+      </div>
+
+      <!-- 4. Farm Management & Disaster Mitigation Structures -->
+      <div class="space-y-2.5 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Farm Structures & Mitigation</span>
+          <span class="text-[10px] text-slate-400">Conservation Ag</span>
+        </div>
+
+        <label class="flex items-center justify-between cursor-pointer">
+          <div>
+            <span class="text-slate-200 font-medium block">Contour Bunds & Terracing</span>
+            <span class="text-[10px] text-slate-400">Cuts hillside sheet/rill soil erosion by 68%</span>
+          </div>
+          <input id="toggle-contours" type="checkbox" checked onchange="updateParams()" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <div>
+            <span class="text-slate-200 font-medium block">Centre-Pivot & Canal Irrigation</span>
+            <span class="text-[10px] text-slate-400">Draws Midmar/Berg water during dry spells</span>
+          </div>
+          <input id="toggle-irrigation" type="checkbox" checked onchange="updateParams()" class="w-4 h-4 rounded accent-sky-500 cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <div>
+            <span class="text-slate-200 font-medium block">Agricultural Shade Tunnels</span>
+            <span class="text-[10px] text-slate-400">Protects Midlands veg from hail, wind & frost</span>
+          </div>
+          <input id="toggle-tunnels" type="checkbox" checked onchange="updateParams()" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <div>
+            <span class="text-slate-200 font-medium block">Riparian Wetland Buffers</span>
+            <span class="text-[10px] text-slate-400">Traps agro-chemical runoff before uMngeni</span>
+          </div>
+          <input id="toggle-wetlands" type="checkbox" checked onchange="updateParams()" class="w-4 h-4 rounded accent-teal-500 cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- 5. Live Agronomic & Soil Telemetry -->
+      <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Live Agro-Telemetry</span>
+          <span id="telemetry-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">OPTIMAL GROWTH</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">A-Horizon Moisture</div>
+            <div id="tel-moisture" class="text-sm font-bold text-sky-300">68%</div>
+          </div>
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">Crop Yield Index</div>
+            <div id="tel-yield" class="text-sm font-bold text-emerald-300">94%</div>
+          </div>
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">Topsoil Erosion</div>
+            <div id="tel-erosion" class="text-sm font-bold text-amber-300">3.2 t/ha</div>
+          </div>
+          <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800/80">
+            <div class="text-[9px] text-slate-400 uppercase">Dam Storage / Frost</div>
+            <div id="tel-dam-frost" class="text-sm font-bold text-cyan-300">82% | Low</div>
+          </div>
+        </div>
+        <div id="tel-formula-box" class="text-[10px] font-mono text-slate-300 bg-slate-900/60 p-2 rounded-lg border border-slate-800/60 leading-relaxed">
+          CAPS: Contour ploughing & irrigation sustain A-horizon topsoil moisture.
+        </div>
+      </div>
+
+      <!-- 6. 3D Agro-Hydrological Vector Legend -->
+      <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800 space-y-1.5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">3D Force & Flux Vector Legend</div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-sky-400 inline-block"></span>
+          <span class="text-slate-300">Rainfall Vector & Wind Tilt</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-amber-300 inline-block"></span>
+          <span class="text-slate-300">Crop Evapotranspiration (ETc)</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-rose-500 inline-block"></span>
+          <span class="text-slate-300">Surface Runoff & Topsoil Sheet Erosion</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-purple-400 inline-block"></span>
+          <span class="text-slate-300">Root-Zone Infiltration & Aquifer Recharge</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-3 h-1.5 rounded bg-cyan-300 inline-block"></span>
+          <span class="text-slate-300">Canal & Centre-Pivot Irrigation Flow</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Knowledge Hub Drawer -->
+  <aside id="right-drawer"
+    class="fixed top-20 right-3 bottom-20 w-96 max-w-[calc(100vw-1.5rem)] glass-panel rounded-2xl z-20 flex flex-col overflow-hidden transition-transform duration-300">
+    <div class="px-3 pt-3 pb-2 border-b border-slate-700/60 bg-slate-900/40">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">KZN Agricultural Knowledge Hub</span>
+        <button onclick="toggleRightDrawer()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-3 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <button id="tab-agronomy" onclick="setKnowledgeTab('agronomy')"
+          class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-emerald-500 text-slate-950 transition">
+          Crops & Soils
+        </button>
+        <button id="tab-history" onclick="setKnowledgeTab('history')"
+          class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+          History & Media
+        </button>
+        <button id="tab-regions" onclick="setKnowledgeTab('regions')"
+          class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+          SA Agri-Belts
+        </button>
+      </div>
+    </div>
+
+    <div id="knowledge-content" class="p-4 overflow-y-auto custom-scroll flex-1 space-y-4 text-xs leading-relaxed">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Stage Focus Presets & Playback Controls -->
+  <footer class="fixed bottom-3 left-3 right-3 z-30 flex flex-col lg:flex-row items-center justify-between gap-2 pointer-events-none">
+    <!-- Camera Focus Presets -->
+    <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto max-w-full pointer-events-auto">
+      <button onclick="focusStage(0)" id="stage-btn-0"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition">
+        Full Transect
+      </button>
+      <button onclick="focusStage(1)" id="stage-btn-1"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        1. Planting & Soil Prep
+      </button>
+      <button onclick="focusStage(2)" id="stage-btn-2"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        2. Vegetative & Irrigation
+      </button>
+      <button onclick="focusStage(3)" id="stage-btn-3"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        3. Flowering & Canopy
+      </button>
+      <button onclick="focusStage(4)" id="stage-btn-4"
+        class="stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">
+        4. Harvest & Processing
+      </button>
+    </div>
+
+    <!-- Timeline Playback Controls -->
+    <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2 pointer-events-auto">
+      <button id="btn-play-pause" onclick="togglePlayPause()"
+        class="px-3 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition">
+        <span id="play-icon">❚❚ Pause</span>
+      </button>
+
+      <button onclick="stepSimulation()"
+        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition"
+        title="Step Forward">
+        Step ▸|
+      </button>
+
+      <button onclick="resetCycle()"
+        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition"
+        title="Reset Crop Cycle to Planting">
+        Reset
+      </button>
+
+      <div class="h-4 w-px bg-slate-700"></div>
+
+      <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Speed:</span>
+      <div class="flex items-center gap-1">
+        <button onclick="setSimSpeed(0.5)" id="spd-0.5" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800">0.5×</button>
+        <button onclick="setSimSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono bg-emerald-500 text-slate-950 font-bold">1×</button>
+        <button onclick="setSimSpeed(2)" id="spd-2" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800">2×</button>
+        <button onclick="setSimSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800">5×</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel border-emerald-400/50 px-4 py-2 rounded-full text-xs font-medium text-emerald-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+  </div>
+
+  <script>
+    /***************************************************************************
+     * 1. APPLICATION STATE & EDUCATIONAL DATASETS
+     ***************************************************************************/
+    const state = {
+      zoneFocus: 'all', // 'all' | 'zone1' | 'zone2' | 'zone3'
+      academicLevel: 'caps', // 'caps' | 'uni'
+      knowledgeTab: 'agronomy', // 'agronomy' | 'history' | 'regions'
+      activeStage: 0,
+      season: 'summer', // 'spring' | 'summer' | 'autumn' | 'winter'
+      scenario: 'optimal', // 'optimal' | 'drought' | 'flood'
+      growthProgress: 0.55, // 0.0 (Planting) to 1.0 (Harvest)
+      autoGrow: true,
+      rainfall: 55, // mm
+      intensity: 50, // %
+      rainAngle: -16, // degrees
+      contoursActive: true,
+      irrigationActive: true,
+      tunnelsActive: true,
+      wetlandsActive: true,
+      showVectors: true,
+      showLabels: true,
+      isPlaying: true,
+      simSpeed: 1.0,
+      simTime: 0,
+      // Telemetry outputs
+      soilMoisture: 68, // %
+      yieldIndex: 94, // %
+      erosionRate: 3.2, // t/ha
+      damStorage: 82, // %
+      frostRisk: 'Low',
+      leftDrawerOpen: true,
+      rightDrawerOpen: true
+    };
+
+    const ZONE_PROFILES = {
+      all: {
+        title: 'Complete uMngeni Agro-Ecological Transect',
+        elevation: '3,000 m (Drakensberg) → 0 m (Durban Estuary)',
+        crops: 'Winter Wheat, Pasture, Maize, Soybeans, Potatoes, Sugarcane, Macadamias, Bananas',
+        caps: 'KwaZulu-Natal’s steep elevation drop from the Drakensberg to the Indian Ocean creates three distinct farming belts within 200 km. Cooler inland highlands support dairy pastures, maize, and irrigated winter wheat, while the warm, frost-free coastal belt produces sugarcane and subtropical fruit.',
+        uni: 'An altitudinal bioclimatic gradient governed by adiabatic lapse rates (~6.5°C/km) and moist Indian Ocean advection. Soil catenas transition from leached humic ferralsols and acrisols in the mistbelt Midlands to coastal arenosols and alluvial vertisols along the lower uMngeni floodplain.'
+      },
+      zone1: {
+        title: 'Zone 1: Drakensberg Highlands & Foothills (Bergville / Winterton)',
+        elevation: '1,200 m – 3,000 m | Frost-Prone Alpine & Foothill Belt',
+        crops: 'Irrigated Winter Wheat, Yellow/White Maize, Soybeans, Ryegrass & Lucerne Dairy Pastures',
+        caps: 'Located below the high basalt escarpment, this zone receives summer thunderstorms and cold, dry winters with severe frost and mountain snow. Farmers use rotating centre-pivot irrigation rigs fed by Drakensberg meltwater and dams to grow winter wheat and lush pastures for dairy cattle.',
+        uni: 'High solar radiation and cool night temperatures extend grain-filling duration in C3 winter wheat (Triticum aestivum) under centre-pivot overhead irrigation, maximizing kernel test weight. Dairy pasture systems utilize perennial ryegrass (Lolium perenne) and lucerne (Medicago sativa) on deep Hutton/Avalon soils.'
+      },
+      zone2: {
+        title: 'Zone 2: KZN Midlands & Midmar Corridor (Howick / Karkloof)',
+        elevation: '750 m – 1,200 m | Mistbelt & Midlands Plateau',
+        crops: 'Contoured Maize, Soybeans, Seed Potatoes, Cabbage/Vegetables in Shade Tunnels, Timber',
+        caps: 'The KZN Midlands has deep, fertile red soils and misty summer rains, making it ideal for commercial maize, soybeans, and vegetables. Because rolling hills are prone to water erosion, farmers plough along contour bunds and use shade tunnels to protect high-value crops from hail and frost.',
+        uni: 'Humic clay-loam soils (Inanda/Magwa forms) exhibit high organic carbon (>3.5%) and strong phosphorus fixation. Conservation tillage combined with graded contour bunds reduces RUSLE LS-factor slope-length erosion, while Midmar and Albert Falls reservoirs supply pressurized irrigation canals.'
+      },
+      zone3: {
+        title: 'Zone 3: Coastal Belt & Lower uMngeni Valley (Inanda to Blue Lagoon)',
+        elevation: '0 m – 450 m | Humid Subtropical Coastal Belt',
+        crops: 'Sugarcane (Saccharum officinarum), Macadamia Nuts, Bananas, Litchis, Amadumbe (Taro)',
+        caps: 'Warm ocean breezes from the Agulhas Current keep the coastal belt frost-free year-round. Steep coastal hills are planted with contour-aligned sugarcane—KZN’s largest cash crop—alongside macadamia and banana orchards, processed at coastal sugar mills near the uMngeni estuary.',
+        uni: 'High growing-degree days (GDD) and 950–1,150 mm annual rainfall drive C4 photosynthetic biomass accumulation in sugarcane. Ripening and sucrose partitioning (Pol %) peak during cooler, drier autumn/winter months, while riparian mangrove and wetland buffers filter nitrate/sediment loads entering Blue Lagoon.'
+      }
+    };
+
+    const LIFECYCLE_STAGES = [
+      {
+        name: '0. Full Transect Overview',
+        window: 'Annual Integrated Cycle',
+        caps: 'Observe how rainfall, river irrigation from Midmar/Albert Falls, and conservation structures connect highland grain farms, Midlands maize fields, and coastal sugarcane estates.',
+        uni: 'Integrated catchment-scale agro-hydrological coupling: upstream reservoir storage and riparian wetlands regulate baseflow for downstream irrigation abstraction and estuarine ecological reserve requirements.'
+      },
+      {
+        name: '1. Soil Prep & Planting (Spring)',
+        window: 'September – November (0% – 25% Growth)',
+        caps: 'Early spring rains soften the soil. Farmers prepare contour seedbeds, apply lime/fertilizer, and plant maize seeds, soybean rows, and sugarcane setts while soil moisture rises.',
+        uni: 'Seedbed preparation targets optimal soil matric potential (-10 to -33 kPa field capacity) and soil temperatures >14°C for maize radicle emergence. Minimum-till residue retention preserves A-horizon aggregate stability against early convective storms.'
+      },
+      {
+        name: '2. Vegetative Growth & Irrigation (Early Summer)',
+        window: 'December – January (25% – 55% Growth)',
+        caps: 'Warm summer temperatures and regular rains trigger rapid leaf and stalk growth. Centre-pivot sprinklers and drip lines supplement rainfall during dry weeks so crops build a dense green canopy.',
+        uni: 'Exponential leaf area index (LAI) expansion elevates crop coefficient (Kc from 0.4 to 1.15), increasing crop evapotranspiration (ETc = Kc · ET0). Supplemental irrigation prevents stomatal closure and leaf rolling.'
+      },
+      {
+        name: '3. Flowering & Grain / Sucrose Filling (Late Summer)',
+        window: 'February – March (55% – 85% Growth)',
+        caps: 'Maize plants produce tassels and silk cobs, wheat forms grain heads, macadamia trees set nuts, and tall sugarcane stalks store sugar. Water stress during flowering sharply reduces harvest yields.',
+        uni: 'Anthesis and silking represent the critical moisture-sensitive phenological window; vapor pressure deficit (VPD) spikes or drought induce kernel abortion. In sugarcane, moisture stress shifts carbon allocation from structural fiber to sucrose storage.'
+      },
+      {
+        name: '4. Maturation & Harvest (Autumn / Winter)',
+        window: 'April – August (85% – 100% Growth)',
+        caps: 'Drier autumn weather dries golden maize cobs and wheat grains for combine harvesting, while coastal cane cutters and harvesters transport mature sugarcane to the mill for crushing.',
+        uni: 'Grain moisture dry-down (<14% for maize/wheat) minimizes post-harvest mycotoxin risk. Coastal sugarcane harvesting campaigns run April–December, while irrigated winter wheat is sown in Zone 1 highlands.'
+      }
+    ];
+
+    const SA_AGRI_REGIONS = [
+      {
+        name: 'KwaZulu-Natal Coastal & Midlands Belt',
+        climate: 'Subtropical Coastal to Mistbelt & Highland',
+        crops: 'Sugarcane, Maize, Dairy Pasture, Timber, Macadamias, Bananas, Potatoes',
+        waterSoil: 'uMngeni, uThukela & uMfolozi catchments; humic ferralsols & coastal alluvial soils.'
+      },
+      {
+        name: 'Free State & North West Maize Triangle',
+        climate: 'Semi-Arid to Sub-Humid Summer Rainfall',
+        crops: 'White & Yellow Maize, Sunflowers, Soybeans, Dryland Wheat, Beef Cattle',
+        waterSoil: 'Vaal & Orange river basins; deep sandy-loam Avalon & Hutton soils.'
+      },
+      {
+        name: 'Western Cape Winelands & Swartland',
+        climate: 'Mediterranean Winter Rainfall (Frontal Cyclones)',
+        crops: 'Wine & Table Grapes, Winter Wheat, Canola, Apples, Pears, Stone Fruit',
+        waterSoil: 'Berg & Breede river irrigation schemes (Theewaterskloof); shale-derived & Table Mountain sandstone soils.'
+      },
+      {
+        name: 'Mpumalanga Lowveld & Escarpment',
+        climate: 'Warm Subtropical Summer Rainfall',
+        crops: 'Citrus, Avocados, Macadamias, Mangoes, Bananas, Sugarcane (Onderberg), Forestry',
+        waterSoil: 'Crocodile, Komati & Sabie rivers; weathered granitic & basaltic red soils.'
+      },
+      {
+        name: 'Limpopo Subtropical & Bushveld Belt',
+        climate: 'Hot Subtropical / Semi-Arid Bushveld',
+        crops: 'Citrus (Letaba/Zebediela), Tomatoes (Mooketsi), Avocados, Potatoes, Game & Cattle',
+        waterSoil: 'Letaba, Olifants & Limpopo alluvial valleys; intensive drip & micro-jet irrigation.'
+      },
+      {
+        name: 'Northern Cape Orange River Irrigation Corridor',
+        climate: 'Arid Desert / Karoo Oasis',
+        crops: 'Table Grapes, Raisins, Sultanas, Pecans, Lucerne, Cotton, Dates',
+        waterSoil: 'Gariep & Vanderkloof dams feeding the Lower Orange River canal network; fertile alluvial silt.'
+      },
+      {
+        name: 'Eastern Cape Sundays / Gamtoos & Karoo',
+        climate: 'Warm Temperate Coastal to Arid Interior',
+        crops: 'Citrus (Sundays & Gamtoos valleys), Chicory, Pineapples, Mohair, Merino Wool',
+        waterSoil: 'Orange-Fish River Tunnel transfer into Sundays/Fish rivers; calcisols & alluvial loams.'
+      }
+    ];
+
+    /***************************************************************************
+     * 2. THREE.JS SCENE, AGRO-ECOLOGICAL TERRAIN & SOIL CROSS-SECTION
+     ***************************************************************************/
+    let scene, camera, renderer, controls;
+    let terrainMesh, crossSectionGroup, riverMesh, estuaryMesh, canalMesh;
+    let zone1Group, zone2Group, zone3Group;
+    let contoursGroup, tunnelsGroup, wetlandsGroup;
+    let cloudsGroup, rainParticles, snowParticles, evapParticles, runoffParticles, pivotSprayParticles;
+    let vectorsGroup;
+
+    // Dynamic 3D crop & rig references for smooth per-frame animation
+    let dynamicCrops = {
+      wheatStalks: [],
+      pasturePatches: [],
+      maizePlants: [],
+      soybeanRows: [],
+      caneStalks: [],
+      orchardCanopies: [],
+      pivotArm: null,
+      harvesterRig: null
+    };
+
+    const TERRAIN_W = 124;
+    const TERRAIN_D = 68;
+    const SEG_X = 164;
+    const SEG_Z = 96;
+
+    // Zone X boundaries:
+    // Zone 1 (Highlands): x = -62 to -22
+    // Zone 2 (Midlands):  x = -22 to +18
+    // Zone 3 (Coastal):   x = +18 to +42
+    // Ocean / Estuary:    x = +42 to +62
+    const CAMERA_STAGES = [
+      { pos: [2, 56, 86], target: [0, 6, 0] },        // 0: Full Transect
+      { pos: [-26, 26, 36], target: [-28, 12, -2] },   // 1: Zone 1 Planting & Highlands
+      { pos: [-4, 22, 32], target: [-4, 7, 2] },       // 2: Zone 2 Midlands Irrigation & Maize
+      { pos: [16, 18, 28], target: [18, 4, -2] },      // 3: Zone 3 Sugarcane & Orchards
+      { pos: [34, 16, 32], target: [34, 1, 2] }        // 4: Harvest Mill & uMngeni Estuary
+    ];
+
+    let camAnim = {
+      active: false,
+      startPos: new THREE.Vector3(),
+      endPos: new THREE.Vector3(),
+      startTarget: new THREE.Vector3(),
+      endTarget: new THREE.Vector3(),
+      progress: 0
+    };
+
+    function hash2D(x, z) {
+      const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+      return h - Math.floor(h);
+    }
+
+    function valueNoise(x, z) {
+      const ix = Math.floor(x);
+      const iz = Math.floor(z);
+      const fx = x - ix;
+      const fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uz = fz * fz * (3 - 2 * fz);
+      const a = hash2D(ix, iz);
+      const b = hash2D(ix + 1, iz);
+      const c = hash2D(ix, iz + 1);
+      const d = hash2D(ix + 1, iz + 1);
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+
+    function fbm(x, z, octaves = 4) {
+      let val = 0;
+      let amp = 0.5;
+      let freq = 1.0;
+      for (let i = 0; i < octaves; i++) {
+        val += amp * valueNoise(x * freq, z * freq);
+        freq *= 2.05;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    // uMngeni River centerline Z across the transect
+    function getRiverCenterZ(x) {
+      if (x < -46) return -6;
+      const wave = Math.sin((x + 25) * 0.14) * 6.5 + Math.cos(x * 0.08) * 2.0;
+      return wave;
+    }
+
+    function getRiverHalfWidth(x) {
+      if (x < -25) return 1.4;
+      if (x < 34) return 2.2 + (x + 25) * 0.025;
+      return 3.8 + (x - 34) * 0.45; // Blue Lagoon Estuary mouth widening
+    }
+
+    function getRiverBedY(x) {
+      if (x <= -44) {
+        const t = (x + 62) / 18;
+        return 22.5 - Math.pow(Math.max(0, t), 0.75) * 11.0;
+      } else if (x <= -12) {
+        const t = (x + 44) / 32;
+        return 11.5 - t * 4.8;
+      } else if (x <= 38) {
+        const t = (x + 12) / 50;
+        return 6.7 - t * 6.9;
+      } else {
+        const t = (x - 38) / 24;
+        return -0.2 - t * 4.5;
+      }
+    }
+
+    // Terrain height with flattened agricultural terraces where farms sit
+    function getTerrainHeight(x, z) {
+      const riverZ = getRiverCenterZ(x);
+      const distRiver = Math.abs(z - riverZ);
+      const halfW = getRiverHalfWidth(x);
+      const bedY = getRiverBedY(x);
+
+      let baseSlopeY = 0;
+      if (x < -45) {
+        // Drakensberg steep basalt escarpment
+        const p = Math.min(1, (-45 - x) / 17);
+        const crag = Math.abs(fbm(x * 0.14 + 3.1, z * 0.14 + 1.9, 5) - 0.5) * 2.0;
+        baseSlopeY = 13.0 + p * 14.0 + crag * 6.2;
+      } else if (x < 39) {
+        // Transect from Foothills (-45) -> Midlands (-22..+18) -> Coastal Hills (+18..+39)
+        const t = (x + 45) / 84; // 0 to 1
+        const hills = fbm(x * 0.075 + 1.5, z * 0.075 + 2.7, 4);
+        baseSlopeY = (1 - t) * 12.2 + hills * (4.2 * (1 - t * 0.35));
+      } else {
+        // Durban Beachfront & Indian Ocean Continental Shelf
+        const t = (x - 39) / 23;
+        baseSlopeY = 0.4 - t * 5.2;
+      }
+
+      // Carve uMngeni river valley
+      if (x > -52 && x < 43) {
+        const valleyR = halfW * 3.1;
+        if (distRiver < valleyR) {
+          const norm = distRiver / valleyR;
+          const blend = norm < (halfW / valleyR)
+            ? 0
+            : Math.pow((norm - halfW / valleyR) / (1 - halfW / valleyR), 1.4);
+          const bankY = Math.max(bedY + 1.2, baseSlopeY);
+          return bedY + (bankY - bedY) * blend;
+        }
+      }
+
+      return Math.max(bedY + 0.7, baseSlopeY);
+    }
+
+    function initThree() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b12);
+      scene.fog = new THREE.FogExp2(0x09111e, 0.004);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 450);
+      camera.position.set(...CAMERA_STAGES[0].pos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.minDistance = 12;
+      controls.maxDistance = 165;
+      controls.target.set(...CAMERA_STAGES[0].target);
+
+      const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.74);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+      dirLight.position.set(42, 68, 36);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 10;
+      dirLight.shadow.camera.far = 190;
+      const d = 70;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x34d399, 0.35);
+      rimLight.position.set(-55, 28, -38);
+      scene.add(rimLight);
+
+      buildTerrainAndSoilCrossSection();
+      buildWaterSystem();
+      buildAgroEcologicalZones();
+      buildConservationStructures();
+      buildAtmosphereAndParticles();
+      buildForceVectors();
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    /***************************************************************************
+     * 3. TERRAIN MESH & STRATIFIED SUBTERRANEAN SOIL PROFILE (A/B/C HORIZONS)
+     ***************************************************************************/
+    function buildTerrainAndSoilCrossSection() {
+      if (terrainMesh) scene.remove(terrainMesh);
+      if (crossSectionGroup) scene.remove(crossSectionGroup);
+
+      const geom = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, SEG_X, SEG_Z);
+      geom.rotateX(-Math.PI / 2);
+
+      const posAttr = geom.attributes.position;
+      const colors = new Float32Array(posAttr.count * 3);
+      const color = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = getTerrainHeight(x, z);
+        posAttr.setY(i, y);
+
+        const riverZ = getRiverCenterZ(x);
+        const distRiver = Math.abs(z - riverZ);
+        const halfW = getRiverHalfWidth(x);
+
+        // Determine Zone dim factor if learner isolated a single zone
+        let dimFactor = 1.0;
+        if (state.zoneFocus === 'zone1' && (x < -62 || x > -22)) dimFactor = 0.42;
+        if (state.zoneFocus === 'zone2' && (x < -22 || x > 18)) dimFactor = 0.42;
+        if (state.zoneFocus === 'zone3' && (x < 18 || x > 43)) dimFactor = 0.42;
+
+        if (x > 38.5 && y < 0.45) {
+          // Coastal sand & ocean shelf
+          color.setHex(y > -0.3 ? 0xd6c39c : 0x64748b);
+        } else if (distRiver < halfW * 1.15 && x < 40) {
+          // River alluvial bed
+          color.setHex(0x78716c);
+        } else if (y > 22.5) {
+          // High Drakensberg snow in winter/spring or dark basalt rock
+          color.setHex((state.season === 'winter' || state.season === 'spring') ? 0xf8fafc : 0x475569);
+        } else if (y > 15.5) {
+          // Escarpment basalt cliffs
+          color.setHex(0x57534e).lerp(new THREE.Color(0x4d7c0f), 0.32);
+        } else {
+          // Agricultural soils & pastures colored by moisture / drought / erosion
+          if (state.scenario === 'drought') {
+            color.setHex(0x9a7b4f); // Parched dry ochre soil
+          } else if (state.scenario === 'flood') {
+            color.setHex(0x5c4033); // Waterlogged dark mud & sheet erosion
+          } else if (state.growthProgress < 0.22) {
+            color.setHex(0x5b3e2b); // Freshly tilled dark topsoil for planting
+          } else if (x < -22) {
+            color.setHex(state.season === 'winter' ? 0x7c8248 : 0x2e7d32); // Zone 1 highland pasture
+          } else if (x < 18) {
+            color.setHex(0x3a5a35); // Zone 2 Midlands humic loam under crops
+          } else {
+            color.setHex(0x276738); // Zone 3 subtropical coastal green
+          }
+        }
+
+        color.multiplyScalar(dimFactor);
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+      }
+
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geom.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.05
+      });
+
+      terrainMesh = new THREE.Mesh(geom, mat);
+      terrainMesh.receiveShadow = true;
+      terrainMesh.castShadow = true;
+      scene.add(terrainMesh);
+
+      // Build Stratified Subterranean Soil & Geological Cross-Section Walls
+      crossSectionGroup = new THREE.Group();
+      const baseDepth = -10.5;
+
+      // Dynamic Topsoil A-Horizon Color reflecting moisture / drought / flood
+      const aHorizonHex = state.scenario === 'drought'
+        ? 0x8c6d46
+        : (state.scenario === 'flood' ? 0x291d16 : 0x3b281c);
+
+      function createSoilWall(pointsTop, invertNormal = false) {
+        const segs = pointsTop.length - 1;
+        const wallGeom = new THREE.BufferGeometry();
+        const verts = [];
+        const wallColors = [];
+        const indices = [];
+
+        // 5 strata horizons:
+        // 1.00 - 0.90: Topsoil (A-Horizon - Organic Humic Loam)
+        // 0.90 - 0.72: Subsoil (B-Horizon - Illuvial Clay / Hutton Red)
+        // 0.72 - 0.45: Weathered Regolith (C-Horizon)
+        // 0.45 - 0.00: Karoo Sandstone / Shale & Fractured Aquifer Bedrock
+        const fractions = [1.0, 0.90, 0.72, 0.45, 0.0];
+        const strataHex = [aHorizonHex, 0x854d27, 0x6b5b4b, 0x334155, 0x1e293b];
+
+        for (let i = 0; i <= segs; i++) {
+          const p = pointsTop[i];
+          for (let s = 0; s < fractions.length; s++) {
+            const wy = baseDepth + (p.y - baseDepth) * fractions[s];
+            verts.push(p.x, wy, p.z);
+            const c = new THREE.Color(strataHex[s]);
+            wallColors.push(c.r, c.g, c.b);
+          }
+        }
+
+        const stride = fractions.length;
+        for (let i = 0; i < segs; i++) {
+          for (let s = 0; s < stride - 1; s++) {
+            const a = i * stride + s;
+            const b = (i + 1) * stride + s;
+            const c = (i + 1) * stride + (s + 1);
+            const d = i * stride + (s + 1);
+            if (!invertNormal) {
+              indices.push(a, d, b, b, d, c);
+            } else {
+              indices.push(a, b, d, b, c, d);
+            }
+          }
+        }
+
+        wallGeom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        wallGeom.setAttribute('color', new THREE.Float32BufferAttribute(wallColors, 3));
+        wallGeom.setIndex(indices);
+        wallGeom.computeVertexNormals();
+
+        const wallMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.92,
+          metalness: 0.04
+        });
+        crossSectionGroup.add(new THREE.Mesh(wallGeom, wallMat));
+      }
+
+      const frontPts = [];
+      const backPts = [];
+      for (let i = 0; i <= SEG_X; i++) {
+        const x = -TERRAIN_W / 2 + (i / SEG_X) * TERRAIN_W;
+        frontPts.push(new THREE.Vector3(x, getTerrainHeight(x, TERRAIN_D / 2), TERRAIN_D / 2));
+        backPts.push(new THREE.Vector3(x, getTerrainHeight(x, -TERRAIN_D / 2), -TERRAIN_D / 2));
+      }
+      createSoilWall(frontPts, false);
+      createSoilWall(backPts, true);
+
+      const leftPts = [];
+      const rightPts = [];
+      for (let j = 0; j <= SEG_Z; j++) {
+        const z = -TERRAIN_D / 2 + (j / SEG_Z) * TERRAIN_D;
+        leftPts.push(new THREE.Vector3(-TERRAIN_W / 2, getTerrainHeight(-TERRAIN_W / 2, z), z));
+        rightPts.push(new THREE.Vector3(TERRAIN_W / 2, getTerrainHeight(TERRAIN_W / 2, z), z));
+      }
+      createSoilWall(leftPts, false);
+      createSoilWall(rightPts, true);
+
+      // Bedrock Base Plate
+      const bottomMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(TERRAIN_W, 0.8, TERRAIN_D),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+      );
+      bottomMesh.position.set(0, baseDepth - 0.4, 0);
+      crossSectionGroup.add(bottomMesh);
+
+      // Glowing Subterranean Groundwater Table along Front Cutaway
+      const aqPts = [];
+      for (let i = 0; i <= 80; i++) {
+        const x = -56 + (i / 80) * 98;
+        const surfY = getTerrainHeight(x, TERRAIN_D / 2);
+        const aqY = Math.max(-7.5, surfY * 0.34 - 3.6);
+        aqPts.push(new THREE.Vector3(x, aqY, TERRAIN_D / 2 + 0.12));
+      }
+      const aqTube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(aqPts), 80, 0.38, 8, false);
+      const aqMesh = new THREE.Mesh(
+        aqTube,
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+      );
+      crossSectionGroup.add(aqMesh);
+
+      scene.add(crossSectionGroup);
+    }
+
+    /***************************************************************************
+     * 4. UMNGENI RIVER, MIDMAR/INANDA RESERVOIRS & DURBAN ESTUARY
+     ***************************************************************************/
+    function buildWaterSystem() {
+      if (riverMesh) scene.remove(riverMesh);
+      if (estuaryMesh) scene.remove(estuaryMesh);
+      if (canalMesh) scene.remove(canalMesh);
+
+      const rSegs = 140;
+      const rGeom = new THREE.PlaneGeometry(92, 14, rSegs, 10);
+      rGeom.rotateX(-Math.PI / 2);
+      const pos = rGeom.attributes.position;
+
+      const storageFrac = state.damStorage / 100;
+
+      for (let i = 0; i < pos.count; i++) {
+        const localX = pos.getX(i); // -46 to +46
+        const localZ = pos.getZ(i);
+        const worldX = localX - 5; // -51 to +41
+        const centerZ = getRiverCenterZ(worldX);
+        const halfW = getRiverHalfWidth(worldX);
+
+        // Midmar / Albert Falls Irrigation Reservoir widening around x = -16 to -7
+        let spread = 1.0;
+        if (worldX > -17 && worldX < -6.5) {
+          spread = 1.0 + Math.sin(((worldX + 17) / 10.5) * Math.PI) * 2.1;
+        }
+
+        const normZ = localZ / 7;
+        const worldZ = centerZ + normZ * halfW * spread * 1.3;
+
+        let waterY = getRiverBedY(worldX) + 0.45 + (state.rainfall / 160) * 0.75;
+        if (worldX >= -17 && worldX <= -6.5) {
+          const damWaterY = getRiverBedY(-6.5) + 3.4 * storageFrac;
+          waterY = Math.max(waterY, damWaterY);
+        }
+
+        pos.setXYZ(i, worldX, waterY, worldZ);
+      }
+      rGeom.computeVertexNormals();
+
+      const waterColor = state.scenario === 'flood' ? 0x7c5338 : 0x0284c7;
+      riverMesh = new THREE.Mesh(
+        rGeom,
+        new THREE.MeshStandardMaterial({
+          color: waterColor,
+          roughness: 0.18,
+          metalness: 0.25,
+          transparent: true,
+          opacity: 0.88
+        })
+      );
+      scene.add(riverMesh);
+
+      // Indian Ocean & Blue Lagoon Estuary Block (x = +39 to +62)
+      const oceanW = 23;
+      estuaryMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(oceanW, 5.0, TERRAIN_D, 20, 1, 24),
+        new THREE.MeshStandardMaterial({
+          color: state.scenario === 'flood' ? 0x4b5548 : 0x0369a1,
+          roughness: 0.16,
+          metalness: 0.35,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      estuaryMesh.position.set(39 + oceanW / 2, -2.45, 0);
+      scene.add(estuaryMesh);
+
+      // Irrigation Canal Network from Midmar Dam to Zone 1 & Zone 2 Fields
+      if (state.irrigationActive) {
+        const cPts = [
+          new THREE.Vector3(-11, getRiverBedY(-11) + 2.2, getRiverCenterZ(-11) + 3),
+          new THREE.Vector3(-16, getTerrainHeight(-16, 12) + 0.25, 12),
+          new THREE.Vector3(-28, getTerrainHeight(-28, 12) + 0.25, 12)
+        ];
+        const cGeom = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cPts), 30, 0.25, 6, false);
+        canalMesh = new THREE.Mesh(
+          cGeom,
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+        );
+        scene.add(canalMesh);
+      }
+    }
+
+    /***************************************************************************
+     * 5. THREE AGRO-ECOLOGICAL ZONES (CROPS, PIVOTS, FARMSTEADS, SUGAR MILL)
+     ***************************************************************************/
+    function buildAgroEcologicalZones() {
+      if (zone1Group) scene.remove(zone1Group);
+      if (zone2Group) scene.remove(zone2Group);
+      if (zone3Group) scene.remove(zone3Group);
+
+      zone1Group = new THREE.Group();
+      zone2Group = new THREE.Group();
+      zone3Group = new THREE.Group();
+
+      dynamicCrops = {
+        wheatStalks: [],
+        pasturePatches: [],
+        maizePlants: [],
+        soybeanRows: [],
+        caneStalks: [],
+        orchardCanopies: [],
+        pivotArm: null,
+        harvesterRig: null
+      };
+
+      const concreteMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.65 });
+      const redRoofMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55 });
+      const siloMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.35 });
+
+      // =========================================================================
+      // ZONE 1: DRAKENSBERG HIGHLANDS & FOOTHILLS (x = -42 to -23)
+      // =========================================================================
+      // 1A. Dairy & Grain Farmstead with Grain Silos (x = -38, z = -15)
+      const f1X = -38, f1Z = -15;
+      const f1Y = getTerrainHeight(f1X, f1Z);
+      const barn = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 2.2), concreteMat);
+      barn.position.set(f1X, f1Y + 0.9, f1Z);
+      barn.castShadow = true;
+      zone1Group.add(barn);
+
+      const barnRoof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), redRoofMat);
+      barnRoof.position.set(f1X, f1Y + 2.25, f1Z);
+      barnRoof.rotation.y = Math.PI / 4;
+      zone1Group.add(barnRoof);
+
+      for (const sz of [-1.8, -2.9]) {
+        const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.2, 12), siloMat);
+        silo.position.set(f1X + 1.8, f1Y + 1.6, f1Z + sz);
+        silo.castShadow = true;
+        zone1Group.add(silo);
+      }
+
+      // 1B. Irrigated Winter Wheat / Rotation Circle with Centre-Pivot Rig (x = -30, z = +12)
+      const pivX = -30, pivZ = 12;
+      const pivY = getTerrainHeight(pivX, pivZ);
+      const circleDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(7.2, 32),
+        new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
+      );
+      circleDisc.rotation.x = -Math.PI / 2;
+      circleDisc.position.set(pivX, pivY + 0.12, pivZ);
+      zone1Group.add(circleDisc);
+
+      // Wheat Stalk Clusters inside the Pivot Circle
+      const wheatGeom = new THREE.CylinderGeometry(0.06, 0.12, 1.0, 5);
+      const wheatMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.75 });
+      for (let r = 1.4; r <= 6.5; r += 1.25) {
+        const count = Math.floor(r * 4.5);
+        for (let a = 0; a < count; a++) {
+          const theta = (a / count) * Math.PI * 2;
+          const wx = pivX + Math.cos(theta) * r;
+          const wz = pivZ + Math.sin(theta) * r;
+          const wy = getTerrainHeight(wx, wz);
+          const stalk = new THREE.Mesh(wheatGeom, wheatMat.clone());
+          stalk.position.set(wx, wy + 0.3, wz);
+          zone1Group.add(stalk);
+          dynamicCrops.wheatStalks.push(stalk);
+        }
+      }
+
+      // Centre-Pivot Tower & Rotating Truss Arm
+      if (state.irrigationActive) {
+        const pivotTower = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.8, 8), siloMat);
+        pivotTower.position.set(pivX, pivY + 0.9, pivZ);
+        zone1Group.add(pivotTower);
+
+        const armGroup = new THREE.Group();
+        armGroup.position.set(pivX, pivY + 1.5, pivZ);
+        const truss = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.16, 0.16), siloMat);
+        truss.position.set(3.5, 0, 0);
+        armGroup.add(truss);
+
+        const wheelLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 0.6), siloMat);
+        wheelLeg.position.set(6.4, -0.7, 0);
+        armGroup.add(wheelLeg);
+
+        zone1Group.add(armGroup);
+        dynamicCrops.pivotArm = armGroup;
+      }
+
+      // 1C. Highland Dairy Pasture & Grazing Cattle (x = -33, z = -19)
+      for (let c = 0; c < 6; c++) {
+        const cx = -35 + (c % 3) * 2.4;
+        const cz = -21 - Math.floor(c / 3) * 2.2;
+        const cy = getTerrainHeight(cx, cz);
+        const cow = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 0.45, 0.38),
+          new THREE.MeshStandardMaterial({ color: c % 2 === 0 ? 0xf8fafc : 0x1e293b })
+        );
+        cow.position.set(cx, cy + 0.25, cz);
+        cow.rotation.y = c * 0.8;
+        zone1Group.add(cow);
+      }
+
+      // =========================================================================
+      // ZONE 2: KZN MIDLANDS & MIDMAR CORRIDOR (x = -20 to +16)
+      // =========================================================================
+      // 2A. Midmar / Albert Falls Irrigation Dam Wall (x = -6.5)
+      const damX = -6.5;
+      const damZ = getRiverCenterZ(damX);
+      const damBedY = getRiverBedY(damX);
+      const damWall = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.8, 10.5), concreteMat);
+      damWall.position.set(damX, damBedY + 1.7, damZ);
+      damWall.castShadow = true;
+      zone2Group.add(damWall);
+
+      // 2B. Contoured Maize Rows (x = -16 to +12, Northern & Southern Slopes)
+      const stalkGeom = new THREE.CylinderGeometry(0.07, 0.14, 1.4, 6);
+      const cobGeom = new THREE.SphereGeometry(0.14, 6, 6);
+      cobGeom.scale(0.7, 1.5, 0.7);
+
+      const maizeMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.72 });
+      const cobMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+
+      for (let row = 0; row < 7; row++) {
+        const mz = -18 + row * 1.45;
+        for (let col = 0; col < 14; col++) {
+          const mx = -15 + col * 1.7;
+          const my = getTerrainHeight(mx, mz);
+          const plantGroup = new THREE.Group();
+          plantGroup.position.set(mx, my, mz);
+
+          const stalk = new THREE.Mesh(stalkGeom, maizeMat.clone());
+          stalk.position.y = 0.7;
+          plantGroup.add(stalk);
+
+          // Leaf blades
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.16), maizeMat.clone());
+          leaf.position.y = 0.85;
+          leaf.rotation.y = (row + col) * 0.6;
+          plantGroup.add(leaf);
+
+          // Maize Cob & Tassel (Visible during Flowering & Harvest stages)
+          const cob = new THREE.Mesh(cobGeom, cobMat);
+          cob.position.set(0.14, 0.82, 0);
+          cob.rotation.z = -0.35;
+          cob.name = 'maizeCob';
+          plantGroup.add(cob);
+
+          zone2Group.add(plantGroup);
+          dynamicCrops.maizePlants.push(plantGroup);
+        }
+      }
+
+      // 2C. Soybean & Potato Plots on Southern Midlands Slope (x = -4 to +12, z = +14 to +24)
+      const soyGeom = new THREE.DodecahedronGeometry(0.36, 0);
+      const soyMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.8 });
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 9; c++) {
+          const sx = -3 + c * 1.65;
+          const sz = 14.5 + r * 1.6;
+          const sy = getTerrainHeight(sx, sz);
+          const bush = new THREE.Mesh(soyGeom, soyMat.clone());
+          bush.position.set(sx, sy + 0.25, sz);
+          zone2Group.add(bush);
+          dynamicCrops.soybeanRows.push(bush);
+        }
+      }
+
+      // =========================================================================
+      // ZONE 3: COASTAL BELT & LOWER UMNGENI VALLEY (x = +19 to +41)
+      // =========================================================================
+      // 3A. Dense Contoured Sugarcane Plantations (x = +20 to +36, z = -22 to -6)
+      const caneGeom = new THREE.CylinderGeometry(0.08, 0.11, 2.2, 6);
+      const caneMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.68 });
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 11; c++) {
+          const cx = 20.5 + c * 1.45;
+          const cz = -21 + r * 1.65;
+          const cy = getTerrainHeight(cx, cz);
+          const cane = new THREE.Mesh(caneGeom, caneMat.clone());
+          cane.position.set(cx, cy + 1.0, cz);
+          zone3Group.add(cane);
+          dynamicCrops.caneStalks.push(cane);
+        }
+      }
+
+      // 3B. Macadamia & Subtropical Banana Orchards (x = +21 to +35, z = +11 to +24)
+      const trunkGeom = new THREE.CylinderGeometry(0.14, 0.2, 1.1, 6);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+      const canopyGeom = new THREE.SphereGeometry(0.95, 10, 8);
+      const canopyMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.72 });
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 6; c++) {
+          const ox = 21.5 + c * 2.3;
+          const oz = 12.5 + r * 2.6;
+          const oy = getTerrainHeight(ox, oz);
+          const tree = new THREE.Group();
+          tree.position.set(ox, oy, oz);
+
+          const trunk = new THREE.Mesh(trunkGeom, trunkMat);
+          trunk.position.y = 0.55;
+          tree.add(trunk);
+
+          const canopy = new THREE.Mesh(canopyGeom, canopyMat.clone());
+          canopy.position.y = 1.45;
+          canopy.castShadow = true;
+          tree.add(canopy);
+
+          zone3Group.add(tree);
+          dynamicCrops.orchardCanopies.push(canopy);
+        }
+      }
+
+      // 3C. Coastal Sugar Mill & Packhouse Complex near Lower uMngeni (x = +35.5, z = -3)
+      const millX = 35.5, millZ = -3.0;
+      const millY = getTerrainHeight(millX, millZ);
+      const millHall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 2.8), siloMat);
+      millHall.position.set(millX, millY + 1.1, millZ);
+      millHall.castShadow = true;
+      zone3Group.add(millHall);
+
+      const smokestack = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.42, 4.4, 10),
+        new THREE.MeshStandardMaterial({ color: 0x475569 })
+      );
+      smokestack.position.set(millX + 1.2, millY + 2.2, millZ - 0.8);
+      zone3Group.add(smokestack);
+
+      // Cane Haulage Tractor / Harvester Rig (Active during Harvest stage)
+      const rigGroup = new THREE.Group();
+      const rigBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.75, 0.85),
+        new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4 })
+      );
+      rigBody.position.y = 0.5;
+      rigGroup.add(rigBody);
+      rigGroup.position.set(27, getTerrainHeight(27, -14), -14);
+      zone3Group.add(rigGroup);
+      dynamicCrops.harvesterRig = rigGroup;
+
+      scene.add(zone1Group);
+      scene.add(zone2Group);
+      scene.add(zone3Group);
+      applyZoneVisibility();
+    }
+
+    function applyZoneVisibility() {
+      if (!zone1Group || !zone2Group || !zone3Group) return;
+      zone1Group.visible = state.zoneFocus === 'all' || state.zoneFocus === 'zone1';
+      zone2Group.visible = state.zoneFocus === 'all' || state.zoneFocus === 'zone2';
+      zone3Group.visible = state.zoneFocus === 'all' || state.zoneFocus === 'zone3';
+    }
+
+    /***************************************************************************
+     * 6. CONSERVATION STRUCTURES (CONTOUR BUNDS, SHADE TUNNELS, WETLANDS)
+     ***************************************************************************/
+    function buildConservationStructures() {
+      if (contoursGroup) scene.remove(contoursGroup);
+      if (tunnelsGroup) scene.remove(tunnelsGroup);
+      if (wetlandsGroup) scene.remove(wetlandsGroup);
+
+      contoursGroup = new THREE.Group();
+      tunnelsGroup = new THREE.Group();
+      wetlandsGroup = new THREE.Group();
+
+      // 1. Contour Bunds & Terraces across Midlands & Coastal Slopes
+      if (state.contoursActive) {
+        const bundMat = new THREE.MeshStandardMaterial({ color: 0x78553a, roughness: 0.92 });
+        const contourConfigs = [
+          { xStart: -16, xEnd: 10, zBase: -19, stepZ: 3.0, count: 4 },
+          { xStart: 20, xEnd: 36, zBase: -22, stepZ: 3.4, count: 4 }
+        ];
+        contourConfigs.forEach(cfg => {
+          for (let i = 0; i < cfg.count; i++) {
+            const pts = [];
+            const zLine = cfg.zBase + i * cfg.stepZ;
+            for (let s = 0; s <= 16; s++) {
+              const bx = cfg.xStart + (s / 16) * (cfg.xEnd - cfg.xStart);
+              const bz = zLine + Math.sin(bx * 0.22) * 0.7;
+              const by = getTerrainHeight(bx, bz) + 0.12;
+              pts.push(new THREE.Vector3(bx, by, bz));
+            }
+            const bundGeom = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.22, 6, false);
+            contoursGroup.add(new THREE.Mesh(bundGeom, bundMat));
+          }
+        });
+      }
+
+      // 2. Midlands Protective Agricultural Shade Tunnels (x = -14 to -5, z = +16 to +24)
+      if (state.tunnelsActive) {
+        const tunnelMat = new THREE.MeshStandardMaterial({
+          color: 0xf8fafc,
+          roughness: 0.3,
+          transparent: true,
+          opacity: 0.72,
+          side: THREE.DoubleSide
+        });
+        for (let t = 0; t < 4; t++) {
+          const tx = -13 + t * 2.3;
+          const tz = 19.5;
+          const ty = getTerrainHeight(tx, tz);
+          const archGeom = new THREE.CylinderGeometry(0.85, 0.85, 6.2, 12, 1, true, 0, Math.PI);
+          archGeom.rotateZ(Math.PI / 2);
+          archGeom.rotateY(Math.PI / 2);
+          const tunnel = new THREE.Mesh(archGeom, tunnelMat);
+          tunnel.position.set(tx, ty + 0.1, tz);
+          tunnelsGroup.add(tunnel);
+        }
+      }
+
+      // 3. Riparian Wetland & Mangrove Buffers along Lower uMngeni & Blue Lagoon (x = +24 to +39)
+      if (state.wetlandsActive) {
+        const reedMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.8 });
+        for (let i = 0; i < 32; i++) {
+          const wx = 24 + (i % 8) * 1.9;
+          const side = i % 2 === 0 ? 1 : -1;
+          const wz = getRiverCenterZ(wx) + side * (getRiverHalfWidth(wx) + 1.0 + (i % 3) * 0.65);
+          const wy = getTerrainHeight(wx, wz);
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.15, 6), reedMat);
+          tuft.position.set(wx, wy + 0.5, wz);
+          wetlandsGroup.add(tuft);
+        }
+      }
+
+      scene.add(contoursGroup);
+      scene.add(tunnelsGroup);
+      scene.add(wetlandsGroup);
+    }
+
+    /***************************************************************************
+     * 7. WEATHER PARTICLES & CENTRE-PIVOT IRRIGATION SPRAY
+     ***************************************************************************/
+    function buildAtmosphereAndParticles() {
+      if (cloudsGroup) scene.remove(cloudsGroup);
+      if (rainParticles) scene.remove(rainParticles);
+      if (snowParticles) scene.remove(snowParticles);
+      if (evapParticles) scene.remove(evapParticles);
+      if (runoffParticles) scene.remove(runoffParticles);
+      if (pivotSprayParticles) scene.remove(pivotSprayParticles);
+
+      // Orographic Clouds
+      cloudsGroup = new THREE.Group();
+      const cloudMat = new THREE.MeshStandardMaterial({
+        color: state.scenario === 'flood' ? 0x475569 : 0xf8fafc,
+        roughness: 0.95,
+        transparent: true,
+        opacity: state.rainfall > 8 ? 0.85 : 0.32
+      });
+      [
+        { x: -46, y: 31, z: -10, s: 1.3 },
+        { x: -34, y: 29, z: 8, s: 1.2 },
+        { x: -8, y: 27, z: -4, s: 1.15 },
+        { x: 22, y: 25, z: 6, s: 1.0 }
+      ].forEach(cl => {
+        const g = new THREE.Group();
+        g.position.set(cl.x, cl.y, cl.z);
+        for (let p = 0; p < 5; p++) {
+          const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(3.0 * cl.s, 1), cloudMat);
+          puff.position.set((p - 2) * 2.3, Math.sin(p) * 0.8, (p % 2 - 0.5) * 2.4);
+          g.add(puff);
+        }
+        cloudsGroup.add(g);
+      });
+      scene.add(cloudsGroup);
+
+      // Rainfall Particles
+      const rainCount = 1350;
+      const rGeom = new THREE.BufferGeometry();
+      const rPos = new Float32Array(rainCount * 3);
+      for (let i = 0; i < rainCount; i++) {
+        rPos[i * 3] = -56 + Math.random() * 96;
+        rPos[i * 3 + 1] = 4 + Math.random() * 28;
+        rPos[i * 3 + 2] = -30 + Math.random() * 60;
+      }
+      rGeom.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+      rainParticles = new THREE.Points(
+        rGeom,
+        new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.36, transparent: true, opacity: 0.78 })
+      );
+      scene.add(rainParticles);
+
+      // Drakensberg Winter Snow Particles
+      const snowCount = 300;
+      const sGeom = new THREE.BufferGeometry();
+      const sPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        sPos[i * 3] = -60 + Math.random() * 18;
+        sPos[i * 3 + 1] = 18 + Math.random() * 14;
+        sPos[i * 3 + 2] = -30 + Math.random() * 60;
+      }
+      sGeom.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      snowParticles = new THREE.Points(
+        sGeom,
+        new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.44,
+          transparent: true,
+          opacity: (state.season === 'winter' || state.season === 'spring') ? 0.9 : 0.0
+        })
+      );
+      scene.add(snowParticles);
+
+      // Crop Evapotranspiration (ETc) Rising Moisture Particles
+      const evapCount = 240;
+      const eGeom = new THREE.BufferGeometry();
+      const ePos = new Float32Array(evapCount * 3);
+      for (let i = 0; i < evapCount; i++) {
+        ePos[i * 3] = -36 + Math.random() * 72;
+        ePos[i * 3 + 1] = 3 + Math.random() * 16;
+        ePos[i * 3 + 2] = -24 + Math.random() * 48;
+      }
+      eGeom.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+      evapParticles = new THREE.Points(
+        eGeom,
+        new THREE.PointsMaterial({ color: 0xfde047, size: 0.38, transparent: true, opacity: 0.62 })
+      );
+      scene.add(evapParticles);
+
+      // Topsoil Sheet Erosion / Muddy Runoff Particles (Active during high rain / no contours)
+      const runCount = 200;
+      const runGeom = new THREE.BufferGeometry();
+      const runPos = new Float32Array(runCount * 3);
+      for (let i = 0; i < runCount; i++) {
+        const rx = -20 + Math.random() * 56;
+        runPos[i * 3] = rx;
+        runPos[i * 3 + 1] = getTerrainHeight(rx, -10) + 0.3;
+        runPos[i * 3 + 2] = -18 + Math.random() * 12;
+      }
+      runGeom.setAttribute('position', new THREE.BufferAttribute(runPos, 3));
+      runoffParticles = new THREE.Points(
+        runGeom,
+        new THREE.PointsMaterial({ color: 0xd97706, size: 0.42, transparent: true, opacity: 0.0 })
+      );
+      scene.add(runoffParticles);
+
+      // Centre-Pivot Irrigation Spray Droplets (Zone 1: x = -30, z = +12)
+      const pivCount = 160;
+      const pivGeom = new THREE.BufferGeometry();
+      const pivPos = new Float32Array(pivCount * 3);
+      for (let i = 0; i < pivCount; i++) {
+        const r = 1 + Math.random() * 6.2;
+        pivPos[i * 3] = -30 + r;
+        pivPos[i * 3 + 1] = getTerrainHeight(-30, 12) + 0.5 + Math.random() * 1.1;
+        pivPos[i * 3 + 2] = 12;
+      }
+      pivGeom.setAttribute('position', new THREE.BufferAttribute(pivPos, 3));
+      pivotSprayParticles = new THREE.Points(
+        pivGeom,
+        new THREE.PointsMaterial({
+          color: 0x38bdf8,
+          size: 0.34,
+          transparent: true,
+          opacity: state.irrigationActive ? 0.85 : 0.0
+        })
+      );
+      scene.add(pivotSprayParticles);
+    }
+
+    /***************************************************************************
+     * 8. COLOR-CODED 3D ENVIRONMENTAL & AGRONOMIC FORCE VECTORS
+     ***************************************************************************/
+    function buildForceVectors() {
+      if (vectorsGroup) scene.remove(vectorsGroup);
+      vectorsGroup = new THREE.Group();
+      vectorsGroup.visible = state.showVectors;
+
+      function addArrow(origin, dir, length, hexColor) {
+        const normDir = dir.clone().normalize();
+        const arrow = new THREE.ArrowHelper(
+          normDir,
+          origin,
+          Math.max(1.5, length),
+          hexColor,
+          Math.min(1.5, length * 0.35),
+          Math.min(0.9, length * 0.22)
+        );
+        vectorsGroup.add(arrow);
+      }
+
+      // 1. Rainfall & Wind Angle Vectors (Sky Blue #38bdf8)
+      const rad = (state.rainAngle * Math.PI) / 180;
+      const rainDir = new THREE.Vector3(Math.sin(rad), -Math.cos(rad), 0);
+      const rainLen = 2.8 + (state.rainfall / 160) * 5.5;
+      if (state.rainfall > 2) {
+        addArrow(new THREE.Vector3(-32, 26, 4), rainDir, rainLen, 0x38bdf8);
+        addArrow(new THREE.Vector3(-4, 24, -6), rainDir, rainLen * 0.9, 0x38bdf8);
+        addArrow(new THREE.Vector3(24, 22, -4), rainDir, rainLen * 0.85, 0x38bdf8);
+      }
+
+      // 2. Crop Evapotranspiration (ETc) Upward Plumes (Amber #fde047)
+      const etLen = state.season === 'summer' ? 5.2 : (state.season === 'winter' ? 2.4 : 3.8);
+      addArrow(new THREE.Vector3(-28, getTerrainHeight(-28, 12) + 1.5, 12), new THREE.Vector3(0, 1, 0), etLen, 0xfde047);
+      addArrow(new THREE.Vector3(-4, getTerrainHeight(-4, -12) + 1.8, -12), new THREE.Vector3(0, 1, 0), etLen, 0xfde047);
+      addArrow(new THREE.Vector3(26, getTerrainHeight(26, -14) + 2.2, -14), new THREE.Vector3(0, 1, 0), etLen * 1.1, 0xfde047);
+
+      // 3. Topsoil Surface Runoff & Sheet Erosion Vectors (Rose #f43f5e)
+      const erosionLen = 1.8 + (state.erosionRate / 28) * 5.2;
+      addArrow(new THREE.Vector3(-6, getTerrainHeight(-6, -14) + 0.8, -14), new THREE.Vector3(0.45, -0.35, 0.82), erosionLen, 0xf43f5e);
+      addArrow(new THREE.Vector3(26, getTerrainHeight(26, -14) + 0.8, -14), new THREE.Vector3(0.45, -0.35, 0.82), erosionLen, 0xf43f5e);
+
+      // 4. Root-Zone Infiltration & Aquifer Percolation along Front Cutaway (Purple #c084fc)
+      addArrow(new THREE.Vector3(-26, 4.5, TERRAIN_D / 2 + 0.4), new THREE.Vector3(0.2, -0.95, 0), 3.8, 0xc084fc);
+      addArrow(new THREE.Vector3(0, 1.5, TERRAIN_D / 2 + 0.4), new THREE.Vector3(0.2, -0.95, 0), 3.8, 0xc084fc);
+      addArrow(new THREE.Vector3(26, -1.5, TERRAIN_D / 2 + 0.4), new THREE.Vector3(0.85, -0.3, 0), 4.0, 0xc084fc);
+
+      // 5. Irrigation Canal & Centre-Pivot Supply Vectors (Cyan #22d3ee)
+      if (state.irrigationActive) {
+        addArrow(new THREE.Vector3(-12, getTerrainHeight(-12, 10) + 1.2, 10), new THREE.Vector3(-1, 0.1, 0.1), 4.5, 0x22d3ee);
+      }
+
+      scene.add(vectorsGroup);
+    }
+
+    /***************************************************************************
+     * 9. DYNAMIC PROPORTIONAL 3D CROP GROWTH & STRESS RENDERER
+     ***************************************************************************/
+    function updateDynamicCropVisuals() {
+      const g = state.growthProgress; // 0.0 (Planting) to 1.0 (Harvest)
+      const isDrought = state.scenario === 'drought';
+      const isFlood = state.scenario === 'flood';
+
+      // Growth height multiplier (0.12 seedling -> 1.0 mature)
+      const baseScale = isDrought ? (0.15 + g * 0.52) : (0.15 + g * 0.95);
+      // Lodging (flattening tilt during extreme flood winds)
+      const lodgingTilt = isFlood ? 0.48 : 0.0;
+
+      // Phenological color shift: young bright green -> lush deep green -> golden mature / drought yellow
+      function getCropColor(healthyHex, matureHex) {
+        const c = new THREE.Color(healthyHex);
+        if (isDrought) {
+          c.lerp(new THREE.Color(0xd97706), 0.72);
+        } else if (g > 0.75) {
+          c.lerp(new THREE.Color(matureHex), (g - 0.75) * 3.6);
+        }
+        return c;
+      }
+
+      // 1. Zone 1 Winter Wheat Stalks (Golden at harvest)
+      const wheatCol = getCropColor(0x65a30d, 0xfbbf24);
+      dynamicCrops.wheatStalks.forEach(s => {
+        s.scale.set(1, baseScale, 1);
+        s.rotation.z = lodgingTilt;
+        s.material.color.copy(wheatCol);
+      });
+
+      // 2. Zone 2 Midlands Maize Plants (Stalk height + golden cobs after g > 0.55)
+      const maizeCol = getCropColor(0x16a34a, 0xca8a04);
+      dynamicCrops.maizePlants.forEach(p => {
+        p.scale.set(0.5 + g * 0.5, baseScale, 0.5 + g * 0.5);
+        p.rotation.z = lodgingTilt;
+        p.children.forEach(ch => {
+          if (ch.name === 'maizeCob') {
+            ch.visible = g >= 0.55;
+          } else if (ch.material) {
+            ch.material.color.copy(maizeCol);
+          }
+        });
+      });
+
+      // 3. Zone 2 Soybeans
+      const soyCol = getCropColor(0x4d7c0f, 0xa16207);
+      dynamicCrops.soybeanRows.forEach(b => {
+        const s = 0.35 + baseScale * 0.75;
+        b.scale.set(s, s, s);
+        b.material.color.copy(soyCol);
+      });
+
+      // 4. Zone 3 Coastal Sugarcane (Tall segmented cane stalks)
+      const caneCol = getCropColor(0x15803d, 0x84cc16);
+      dynamicCrops.caneStalks.forEach((c, idx) => {
+        // Simulate partial cut swathes during Harvest stage (g > 0.88)
+        const harvestedCut = g > 0.88 && idx % 3 === 0 ? 0.22 : baseScale;
+        c.scale.set(1, harvestedCut, 1);
+        c.rotation.z = lodgingTilt * 1.15;
+        c.material.color.copy(caneCol);
+      });
+
+      // 5. Zone 3 Macadamia & Subtropical Orchards
+      const orchardCol = getCropColor(0x059669, 0x10b981);
+      dynamicCrops.orchardCanopies.forEach(can => {
+        const s = 0.75 + g * 0.32;
+        can.scale.set(s, s, s);
+        can.material.color.copy(orchardCol);
+      });
+
+      // 6. Harvester Rig visibility in harvest stage
+      if (dynamicCrops.harvesterRig) {
+        dynamicCrops.harvesterRig.visible = g >= 0.82;
+      }
+    }
+
+    /***************************************************************************
+     * 10. PROJECTED 3D FLOATING LABELS
+     ***************************************************************************/
+    function updateProjectedLabels() {
+      const overlay = document.getElementById('labels-overlay');
+      if (!state.showLabels) {
+        overlay.innerHTML = '';
+        return;
+      }
+
+      const stageLabel = state.growthProgress < 0.25
+        ? 'Planting & Germination'
+        : state.growthProgress < 0.55
+          ? 'Vegetative Growth'
+          : state.growthProgress < 0.85
+            ? 'Flowering & Grain/Sucrose Fill'
+            : 'Maturation & Harvest';
+
+      const markers = [
+        {
+          zone: 'zone1',
+          title: 'Zone 1: Drakensberg Highlands',
+          sub: `Centre-Pivot Wheat & Dairy • ${stageLabel}`,
+          pos: new THREE.Vector3(-31, getTerrainHeight(-31, 12) + 5.5, 12),
+          style: 'border-sky-400/60 text-sky-200'
+        },
+        {
+          zone: 'zone2',
+          title: 'Zone 2: KZN Midlands & Midmar',
+          sub: `Contoured Maize, Soy & Shade Tunnels`,
+          pos: new THREE.Vector3(-6, getTerrainHeight(-6, -12) + 5.2, -12),
+          style: 'border-emerald-400/60 text-emerald-200'
+        },
+        {
+          zone: 'zone3',
+          title: 'Zone 3: Coastal Sugarcane & Macadamias',
+          sub: `Sugar Mill & Durban uMngeni Estuary`,
+          pos: new THREE.Vector3(28, getTerrainHeight(28, -12) + 5.2, -12),
+          style: 'border-amber-400/60 text-amber-200'
+        },
+        {
+          zone: 'all',
+          title: 'A/B Soil Horizons & Karoo Aquifer',
+          sub: `Moisture: ${state.soilMoisture}% • Erosion: ${state.erosionRate} t/ha`,
+          pos: new THREE.Vector3(2, -4.8, TERRAIN_D / 2),
+          style: 'border-purple-400/60 text-purple-200'
+        }
+      ];
+
+      let html = '';
+      const tempV = new THREE.Vector3();
+
+      markers.forEach(m => {
+        if (state.zoneFocus !== 'all' && m.zone !== 'all' && state.zoneFocus !== m.zone) return;
+        tempV.copy(m.pos);
+        tempV.project(camera);
+        if (tempV.z < 1) {
+          const sx = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
+          if (sx > 40 && sx < window.innerWidth - 40 && sy > 60 && sy < window.innerHeight - 60) {
+            html += `
+              <div class="marker-3d" style="left:${sx.toFixed(1)}px; top:${sy.toFixed(1)}px;">
+                <div class="glass-pill px-2.5 py-1 rounded-xl border ${m.style} shadow-lg text-center">
+                  <div class="text-[11px] font-bold leading-tight">${m.title}</div>
+                  <div class="text-[9px] font-mono opacity-85">${m.sub}</div>
+                </div>
+                <div class="w-px h-3 bg-slate-300/60 mx-auto"></div>
+              </div>
+            `;
+          }
+        }
+      });
+
+      overlay.innerHTML = html;
+    }
+
+    /***************************************************************************
+     * 11. AGRONOMIC TELEMETRY & PHYSICS CALCULATOR
+     ***************************************************************************/
+    function recalculateAgronomy(rebuildScene = false) {
+      // Soil moisture calculation (%)
+      const rainContrib = Math.min(65, (state.rainfall / 120) * 65);
+      const irrigContrib = state.irrigationActive ? 24 : 0;
+      const evapLoss = state.season === 'summer' ? 14 : (state.season === 'winter' ? 8 : 10);
+      let rawMoisture = 15 + rainContrib + irrigContrib - evapLoss;
+      if (state.scenario === 'drought') rawMoisture = Math.min(rawMoisture, 22);
+      if (state.scenario === 'flood') rawMoisture = 98;
+      state.soilMoisture = Math.max(8, Math.min(100, Math.round(rawMoisture)));
+
+      // Topsoil erosion rate (RUSLE approximation in t/ha)
+      const rainErosivity = Math.pow(state.rainfall / 40, 1.55) * (0.6 + state.intensity / 100);
+      const contourFactor = state.contoursActive ? 0.32 : 1.0;
+      const wetlandFactor = state.wetlandsActive ? 0.82 : 1.0;
+      const canopyCover = 1.0 - state.growthProgress * 0.45;
+      state.erosionRate = +(Math.max(0.4, 3.8 * rainErosivity * contourFactor * wetlandFactor * canopyCover)).toFixed(1);
+
+      // Reservoir storage %
+      let damPct = 42 + (state.rainfall / 150) * 55 - (state.irrigationActive ? 8 : 0);
+      if (state.scenario === 'drought') damPct = 26;
+      if (state.scenario === 'flood') damPct = 100;
+      state.damStorage = Math.max(15, Math.min(100, Math.round(damPct)));
+
+      // Crop Yield Index (%)
+      let yieldScore = 100;
+      if (state.soilMoisture < 35) yieldScore -= (35 - state.soilMoisture) * 1.8;
+      if (state.soilMoisture > 90) yieldScore -= (state.soilMoisture - 90) * 2.6; // Waterlogging / lodging penalty
+      if (!state.tunnelsActive && state.season === 'winter') yieldScore -= 12; // Frost damage to Midlands veg
+      if (state.erosionRate > 12) yieldScore -= (state.erosionRate - 12) * 0.9;
+      state.yieldIndex = Math.max(18, Math.min(100, Math.round(yieldScore)));
+
+      // Frost risk
+      state.frostRisk = state.season === 'winter'
+        ? (state.tunnelsActive ? 'Highland Only' : 'Severe (Z1 & Z2)')
+        : (state.season === 'spring' ? 'Moderate (Z1)' : 'None');
+
+      // Update DOM Readouts
+      document.getElementById('tel-moisture').textContent = `${state.soilMoisture}%`;
+      document.getElementById('tel-yield').textContent = `${state.yieldIndex}%`;
+      document.getElementById('tel-erosion').textContent = `${state.erosionRate} t/ha`;
+      document.getElementById('tel-dam-frost').textContent = `${state.damStorage}% | ${state.frostRisk}`;
+
+      const statusEl = document.getElementById('telemetry-status');
+      if (state.scenario === 'flood' || state.erosionRate > 15) {
+        statusEl.textContent = 'WATERLOGGING & EROSION RISK';
+        statusEl.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 animate-pulse';
+      } else if (state.scenario === 'drought' || state.soilMoisture < 32) {
+        statusEl.textContent = 'MOISTURE DEFICIT / WILTING';
+        statusEl.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300';
+      } else {
+        statusEl.textContent = 'OPTIMAL AGRO-BALANCE';
+        statusEl.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+      }
+
+      const fBox = document.getElementById('tel-formula-box');
+      if (state.academicLevel === 'caps') {
+        fBox.innerHTML = `<b>CAPS Agronomy:</b> Contour bunds, shade tunnels & irrigation protect A-horizon topsoil moisture and crop yields against KZN droughts & storms.`;
+      } else {
+        fBox.innerHTML = `<b>Agronomy Eq:</b> ET<sub>c</sub> = K<sub>c</sub>·ET<sub>0</sub> | RUSLE Soil Loss A = R·K·L·S·C·P (${state.erosionRate} t/ha/yr)`;
+      }
+
+      // Runoff particles opacity scales with erosionRate
+      if (runoffParticles) {
+        runoffParticles.material.opacity = state.erosionRate > 6.5 ? Math.min(0.85, (state.erosionRate - 6) / 18) : 0.0;
+      }
+      if (pivotSprayParticles) {
+        pivotSprayParticles.material.opacity = state.irrigationActive ? 0.85 : 0.0;
+      }
+
+      if (rebuildScene && scene) {
+        buildTerrainAndSoilCrossSection();
+        buildWaterSystem();
+        buildAgroEcologicalZones();
+        buildConservationStructures();
+        buildForceVectors();
+      }
+      updateDynamicCropVisuals();
+    }
+
+    /***************************************************************************
+     * 12. MAIN ANIMATION LOOP
+     ***************************************************************************/
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = state.isPlaying ? 0.016 * state.simSpeed : 0;
+      state.simTime += dt;
+
+      // Smooth Camera Stage Flight
+      if (camAnim.active) {
+        camAnim.progress = Math.min(1, camAnim.progress + 0.032);
+        const ease = 1 - Math.pow(1 - camAnim.progress, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (camAnim.progress >= 1) camAnim.active = false;
+      }
+
+      if (dt > 0) {
+        // 1. Auto-advance crop lifecycle from planting (0) to harvest (1)
+        if (state.autoGrow) {
+          state.growthProgress += dt * 0.035;
+          if (state.growthProgress > 1.0) state.growthProgress = 0.02;
+          document.getElementById('slider-growth').value = Math.round(state.growthProgress * 100);
+          updateGrowthReadout();
+          updateDynamicCropVisuals();
+        }
+
+        // 2. Rotate Centre-Pivot Irrigation Rig & Spray Droplets in Zone 1
+        if (dynamicCrops.pivotArm && state.irrigationActive) {
+          dynamicCrops.pivotArm.rotation.y += dt * 0.65;
+          if (pivotSprayParticles) {
+            const angle = dynamicCrops.pivotArm.rotation.y;
+            const pArr = pivotSprayParticles.geometry.attributes.position.array;
+            for (let i = 0; i < pArr.length; i += 3) {
+              const dist = 1.0 + ((i / 3) % 25) * 0.25;
+              pArr[i] = -30 + Math.cos(-angle) * dist + (Math.random() - 0.5) * 0.3;
+              pArr[i + 2] = 12 + Math.sin(-angle) * dist + (Math.random() - 0.5) * 0.3;
+              pArr[i + 1] -= 2.4 * dt;
+              const groundY = getTerrainHeight(pArr[i], pArr[i + 2]);
+              if (pArr[i + 1] < groundY + 0.1) {
+                pArr[i + 1] = groundY + 1.45;
+              }
+            }
+            pivotSprayParticles.geometry.attributes.position.needsUpdate = true;
+          }
+        }
+
+        // 3. Animate Harvester Rig during Harvest stage
+        if (dynamicCrops.harvesterRig && dynamicCrops.harvesterRig.visible) {
+          const hx = 22 + ((state.simTime * 2.2) % 13);
+          const hz = -14 + Math.sin(state.simTime * 0.8) * 3;
+          dynamicCrops.harvesterRig.position.set(hx, getTerrainHeight(hx, hz) + 0.1, hz);
+        }
+
+        // 4. Animate Rainfall along Wind Angle
+        if (rainParticles) {
+          const rPositions = rainParticles.geometry.attributes.position.array;
+          const rad = (state.rainAngle * Math.PI) / 180;
+          const fallSpeed = (14 + (state.rainfall / 160) * 24) * dt;
+          const vx = Math.sin(rad) * fallSpeed;
+          const vy = -Math.cos(rad) * fallSpeed;
+          rainParticles.material.opacity = state.rainfall > 2 ? Math.min(0.88, 0.25 + state.rainfall / 120) : 0;
+
+          for (let i = 0; i < rPositions.length; i += 3) {
+            rPositions[i] += vx;
+            rPositions[i + 1] += vy;
+            if (rPositions[i + 1] < 2) {
+              rPositions[i] = -56 + Math.random() * 96;
+              rPositions[i + 1] = 28 + Math.random() * 6;
+            }
+          }
+          rainParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 5. Animate Drakensberg Winter Snow
+        if (snowParticles && (state.season === 'winter' || state.season === 'spring')) {
+          const sPos = snowParticles.geometry.attributes.position.array;
+          for (let i = 0; i < sPos.length; i += 3) {
+            sPos[i + 1] -= 3.0 * dt;
+            if (sPos[i + 1] < 16) sPos[i + 1] = 31;
+          }
+          snowParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 6. Animate Evapotranspiration (ETc) Plumes
+        if (evapParticles) {
+          const ePos = evapParticles.geometry.attributes.position.array;
+          const etRate = (state.season === 'summer' ? 4.5 : 2.2) * dt;
+          for (let i = 0; i < ePos.length; i += 3) {
+            ePos[i + 1] += etRate;
+            if (ePos[i + 1] > 21) ePos[i + 1] = 3 + Math.random() * 4;
+          }
+          evapParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 7. Animate Topsoil Sheet Erosion Runoff down Slopes into uMngeni
+        if (runoffParticles && runoffParticles.material.opacity > 0.05) {
+          const runArr = runoffParticles.geometry.attributes.position.array;
+          for (let i = 0; i < runArr.length; i += 3) {
+            runArr[i + 2] += 3.5 * dt;
+            const riverZ = getRiverCenterZ(runArr[i]);
+            if (runArr[i + 2] > riverZ) {
+              runArr[i + 2] = -20 + Math.random() * 6;
+            }
+            runArr[i + 1] = getTerrainHeight(runArr[i], runArr[i + 2]) + 0.28;
+          }
+          runoffParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 8. Gentle Estuary & Cloud Motion
+        if (estuaryMesh) {
+          estuaryMesh.position.y = -2.45 + Math.sin(state.simTime * 2.0) * 0.12;
+        }
+        if (cloudsGroup) {
+          cloudsGroup.position.x = Math.sin(state.simTime * 0.35) * 1.3;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateProjectedLabels();
+    }
+
+    /***************************************************************************
+     * 13. UI CONTROLS & KNOWLEDGE HUB RENDERER
+     ***************************************************************************/
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 2800);
+    }
+
+    function setZoneFocus(zoneKey) {
+      state.zoneFocus = zoneKey;
+      ['all', 'zone1', 'zone2', 'zone3'].forEach(k => {
+        const btn = document.getElementById(`zone-btn-${k === 'all' ? 'all' : k.replace('zone', '')}`);
+        btn.className = k === zoneKey
+          ? 'px-2 py-1 rounded-lg text-[11px] font-semibold transition-all bg-emerald-500 text-slate-950 shadow'
+          : 'px-2 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white';
+      });
+
+      applyZoneVisibility();
+      buildTerrainAndSoilCrossSection();
+      renderKnowledgeHub();
+
+      // Smoothly aim camera toward selected zone
+      const zoneCamMap = {
+        all: CAMERA_STAGES[0],
+        zone1: { pos: [-30, 26, 36], target: [-31, 12, 0] },
+        zone2: { pos: [-3, 22, 34], target: [-3, 7, 0] },
+        zone3: { pos: [28, 19, 32], target: [28, 3, -2] }
+      };
+      const targetCam = zoneCamMap[zoneKey];
+      camAnim.startPos.copy(camera.position);
+      camAnim.endPos.set(...targetCam.pos);
+      camAnim.startTarget.copy(controls.target);
+      camAnim.endTarget.set(...targetCam.target);
+      camAnim.progress = 0;
+      camAnim.active = true;
+
+      showToast(`Focused: ${ZONE_PROFILES[zoneKey].title}`);
+    }
+
+    function setAcademicLevel(level) {
+      state.academicLevel = level;
+      document.getElementById('btn-level-caps').className = level === 'caps'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all bg-sky-500 text-slate-950 shadow'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white';
+      document.getElementById('btn-level-uni').className = level === 'uni'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all bg-sky-500 text-slate-950 shadow'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all text-slate-300 hover:text-white';
+
+      recalculateAgronomy(false);
+      renderKnowledgeHub();
+      showToast(level === 'caps' ? 'Curriculum: Grades 10–12 (CAPS)' : 'Curriculum: University Agronomy & Hydrology');
+    }
+
+    function setSeason(season) {
+      state.season = season;
+      ['spring', 'summer', 'autumn', 'winter'].forEach(s => {
+        const btn = document.getElementById(`season-${s}`);
+        btn.className = s === season
+          ? 'py-1.5 rounded-lg font-semibold text-[11px] bg-emerald-500 text-slate-950'
+          : 'py-1.5 rounded-lg font-medium text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700';
+      });
+
+      const badge = document.getElementById('season-badge');
+      if (season === 'spring') {
+        state.rainfall = 42;
+        state.intensity = 45;
+        state.growthProgress = 0.16;
+        badge.textContent = 'Spring (Planting)';
+      } else if (season === 'summer') {
+        state.rainfall = 68;
+        state.intensity = 65;
+        state.growthProgress = 0.58;
+        badge.textContent = 'Summer (Peak Growth)';
+      } else if (season === 'autumn') {
+        state.rainfall = 26;
+        state.intensity = 35;
+        state.growthProgress = 0.92;
+        badge.textContent = 'Autumn (Harvest)';
+      } else {
+        state.rainfall = 5;
+        state.intensity = 20;
+        state.growthProgress = 0.45;
+        badge.textContent = 'Winter (Dry / Frost)';
+      }
+
+      syncSlidersToState();
+      recalculateAgronomy(true);
+      if (snowParticles) {
+        snowParticles.material.opacity = (season === 'winter' || season === 'spring') ? 0.9 : 0.0;
+      }
+      showToast(`Season set to KZN ${season.charAt(0).toUpperCase() + season.slice(1)}`);
+    }
+
+    function applyScenario(scen) {
+      state.scenario = scen;
+      ['optimal', 'drought', 'flood'].forEach(s => {
+        const btn = document.getElementById(`scen-${s}`);
+        if (s === scen) {
+          const map = {
+            optimal: 'bg-emerald-500/20 border-emerald-400 text-emerald-200',
+            drought: 'bg-amber-500/25 border-amber-400 text-amber-200',
+            flood: 'bg-rose-500/25 border-rose-400 text-rose-200'
+          };
+          btn.className = `py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition ${map[s]}`;
+        } else {
+          btn.className = 'py-1.5 px-2 rounded-xl font-semibold text-[11px] border transition bg-slate-900/70 border-slate-700 text-slate-300';
+        }
+      });
+
+      if (scen === 'optimal') {
+        state.rainfall = 55;
+        state.intensity = 50;
+        state.contoursActive = true;
+        state.irrigationActive = true;
+        showToast('Scenario: Optimal Growing Season Equilibrium');
+      } else if (scen === 'drought') {
+        state.rainfall = 3;
+        state.intensity = 15;
+        showToast('Scenario: Severe El Niño Drought (2015–2019 KZN Analog)');
+      } else if (scen === 'flood') {
+        state.rainfall = 148;
+        state.intensity = 95;
+        state.rainAngle = -30;
+        showToast('Scenario: Extreme Cut-Off Low Deluge (April 2022 KZN Flood Analog)');
+      }
+
+      syncSlidersToState();
+      recalculateAgronomy(true);
+    }
+
+    function syncSlidersToState() {
+      document.getElementById('slider-growth').value = Math.round(state.growthProgress * 100);
+      document.getElementById('slider-rainfall').value = state.rainfall;
+      document.getElementById('slider-intensity').value = state.intensity;
+      document.getElementById('slider-angle').value = state.rainAngle;
+      document.getElementById('toggle-contours').checked = state.contoursActive;
+      document.getElementById('toggle-irrigation').checked = state.irrigationActive;
+      document.getElementById('toggle-tunnels').checked = state.tunnelsActive;
+      document.getElementById('toggle-wetlands').checked = state.wetlandsActive;
+      updateGrowthReadout();
+      updateSliderReadouts();
+    }
+
+    function updateGrowthReadout() {
+      const pct = Math.round(state.growthProgress * 100);
+      const label = pct < 25 ? 'Planting' : pct < 55 ? 'Vegetative' : pct < 85 ? 'Flowering' : 'Harvest';
+      document.getElementById('val-growth').textContent = `${pct}% (${label})`;
+    }
+
+    function onGrowthSliderInput() {
+      state.autoGrow = false;
+      document.getElementById('toggle-auto-grow').checked = false;
+      state.growthProgress = parseInt(document.getElementById('slider-growth').value, 10) / 100;
+      updateGrowthReadout();
+      updateDynamicCropVisuals();
+    }
+
+    function updateSliderReadouts() {
+      document.getElementById('val-rainfall').textContent = `${state.rainfall} mm`;
+      document.getElementById('val-intensity').textContent = `${state.intensity}%`;
+      const dirTxt = state.rainAngle < 0 ? 'SE Onshore' : state.rainAngle > 0 ? 'NW Berg' : 'Vertical';
+      document.getElementById('val-angle').textContent = `${state.rainAngle}° (${dirTxt})`;
+    }
+
+    function updateParams() {
+      state.rainfall = parseInt(document.getElementById('slider-rainfall').value, 10);
+      state.intensity = parseInt(document.getElementById('slider-intensity').value, 10);
+      state.rainAngle = parseInt(document.getElementById('slider-angle').value, 10);
+      state.contoursActive = document.getElementById('toggle-contours').checked;
+      state.irrigationActive = document.getElementById('toggle-irrigation').checked;
+      state.tunnelsActive = document.getElementById('toggle-tunnels').checked;
+      state.wetlandsActive = document.getElementById('toggle-wetlands').checked;
+
+      updateSliderReadouts();
+      recalculateAgronomy(true);
+    }
+
+    function focusStage(idx) {
+      state.activeStage = idx;
+      document.querySelectorAll('.stage-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition'
+          : 'stage-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap text-slate-300 hover:bg-slate-800 transition';
+      });
+
+      if (idx > 0) {
+        state.autoGrow = false;
+        document.getElementById('toggle-auto-grow').checked = false;
+        const stageGrowthMap = [0.55, 0.14, 0.42, 0.72, 0.94];
+        state.growthProgress = stageGrowthMap[idx];
+        document.getElementById('slider-growth').value = Math.round(state.growthProgress * 100);
+        updateGrowthReadout();
+        updateDynamicCropVisuals();
+      }
+
+      const preset = CAMERA_STAGES[idx];
+      camAnim.startPos.copy(camera.position);
+      camAnim.endPos.set(...preset.pos);
+      camAnim.startTarget.copy(controls.target);
+      camAnim.endTarget.set(...preset.target);
+      camAnim.progress = 0;
+      camAnim.active = true;
+
+      setKnowledgeTab('agronomy');
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      const btn = document.getElementById('btn-play-pause');
+      const icon = document.getElementById('play-icon');
+      if (state.isPlaying) {
+        icon.textContent = '❚❚ Pause';
+        btn.className = 'px-3 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition';
+      } else {
+        icon.textContent = '▶ Play';
+        btn.className = 'px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition';
+      }
+    }
+
+    function stepSimulation() {
+      state.isPlaying = false;
+      document.getElementById('play-icon').textContent = '▶ Play';
+      document.getElementById('btn-play-pause').className = 'px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition';
+
+      state.growthProgress = state.growthProgress + 0.08 > 1.0 ? 0.05 : state.growthProgress + 0.08;
+      document.getElementById('slider-growth').value = Math.round(state.growthProgress * 100);
+      updateGrowthReadout();
+      updateDynamicCropVisuals();
+      showToast('Advanced crop growth stage (+8%)');
+    }
+
+    function resetCycle() {
+      state.growthProgress = 0.05;
+      state.autoGrow = true;
+      document.getElementById('toggle-auto-grow').checked = true;
+      document.getElementById('slider-growth').value = 5;
+      updateGrowthReadout();
+      updateDynamicCropVisuals();
+      showToast('Reset agricultural cycle to Spring Planting');
+    }
+
+    function setSimSpeed(spd) {
+      state.simSpeed = spd;
+      [0.5, 1, 2, 5].forEach(s => {
+        const btn = document.getElementById(`spd-${s}`);
+        btn.className = s === spd
+          ? 'spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono bg-emerald-500 text-slate-950 font-bold'
+          : 'spd-btn px-2 py-0.5 rounded-lg text-[11px] font-mono text-slate-300 hover:bg-slate-800';
+      });
+    }
+
+    function toggleVectors() {
+      state.showVectors = !state.showVectors;
+      if (vectorsGroup) vectorsGroup.visible = state.showVectors;
+      const btn = document.getElementById('btn-toggle-vectors');
+      btn.className = state.showVectors
+        ? 'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30 transition flex items-center gap-1.5'
+        : 'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700 hover:bg-slate-700 transition flex items-center gap-1.5';
+    }
+
+    function toggleLabels() {
+      state.showLabels = !state.showLabels;
+      document.getElementById('btn-toggle-labels').textContent = `Labels: ${state.showLabels ? 'ON' : 'OFF'}`;
+    }
+
+    function toggleLeftDrawer() {
+      state.leftDrawerOpen = !state.leftDrawerOpen;
+      document.getElementById('left-drawer').style.transform = state.leftDrawerOpen ? 'translateX(0)' : 'translateX(-110%)';
+    }
+
+    function toggleRightDrawer() {
+      state.rightDrawerOpen = !state.rightDrawerOpen;
+      document.getElementById('right-drawer').style.transform = state.rightDrawerOpen ? 'translateX(0)' : 'translateX(110%)';
+    }
+
+    function setKnowledgeTab(tab) {
+      state.knowledgeTab = tab;
+      ['agronomy', 'history', 'regions'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-emerald-500 text-slate-950 transition'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition';
+      });
+      renderKnowledgeHub();
+    }
+
+    function renderKnowledgeHub() {
+      const container = document.getElementById('knowledge-content');
+      const zProf = ZONE_PROFILES[state.zoneFocus];
+      const lStg = LIFECYCLE_STAGES[state.activeStage];
+
+      if (state.knowledgeTab === 'agronomy') {
+        container.innerHTML = `
+          <!-- Active Elevation Zone Card -->
+          <div class="bg-slate-900/75 p-3.5 rounded-xl border border-emerald-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                ${state.academicLevel === 'caps' ? 'Grades 10–12 CAPS' : 'University Agronomy'}
+              </span>
+              <span class="text-[10px] text-slate-400">Elevation Zone</span>
+            </div>
+            <h2 class="text-sm font-bold text-white">${zProf.title}</h2>
+            <div class="text-[11px] font-mono text-emerald-300">${zProf.elevation}</div>
+            <div class="text-[11px] text-amber-300/95"><strong>Key Crops:</strong> ${zProf.crops}</div>
+            <p class="text-slate-200 leading-relaxed">
+              ${state.academicLevel === 'caps' ? zProf.caps : zProf.uni}
+            </p>
+          </div>
+
+          <!-- Crop Growth Stage Card -->
+          <div class="bg-slate-900/60 p-3.5 rounded-xl border border-sky-500/30 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <h3 class="text-xs font-bold text-sky-300">${lStg.name}</h3>
+              <span class="text-[10px] font-mono text-slate-400">${lStg.window}</span>
+            </div>
+            <p class="text-slate-300">${state.academicLevel === 'caps' ? lStg.caps : lStg.uni}</p>
+          </div>
+
+          <!-- Subterranean Soil Horizons Guide -->
+          <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">3D Cross-Section Soil Profile</h3>
+            <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+              <li><strong class="text-amber-200">A-Horizon (Topsoil):</strong> Dark humic loam rich in organic matter and nutrients. Vulnerable to sheet/rill erosion if ploughed down-slope without contour bunds.</li>
+              <li><strong class="text-orange-300">B-Horizon (Subsoil):</strong> Reddish-brown illuvial clay (Hutton/Avalon soil forms) storing deep root-zone moisture.</li>
+              <li><strong class="text-sky-300">C-Horizon & Karoo Aquifer:</strong> Weathered sandstone/shale saprolite feeding groundwater boreholes and dry-season river baseflow.</li>
+            </ul>
+          </div>
+        `;
+      } else if (state.knowledgeTab === 'history') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="bg-slate-900/75 p-3.5 rounded-xl border border-amber-500/30 space-y-1">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">KZN Agricultural History & Disasters</h3>
+              <p class="text-slate-300">
+                Verified milestones from the <b>South African Sugar Association (SASA)</b>, <b>Agricultural Research Council (ARC)</b>, <b>DALRRD</b>, and <b>Kwanalu</b>.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-emerald-300">1851–Present: Coastal Sugarcane Industry</span>
+                <span class="text-[10px] font-mono text-slate-400">SASA / SASRI</span>
+              </div>
+              <p class="text-slate-300">
+                Commercial sugarcane cultivation began at Compensation on the KZN North Coast in 1851. Supported by research at the SA Sugarcane Research Institute (SASRI, Mount Edgecombe), KZN produces over 80% of South Africa’s sugar across coastal and Midlands estates.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sky-300">1965–1988: uMngeni Irrigation & Dairy Expansion</span>
+                <span class="text-[10px] font-mono text-slate-400">KZN Dept. Agriculture</span>
+              </div>
+              <p class="text-slate-300">
+                Completion of Midmar, Albert Falls, and Inanda dams stabilized water allocation for Midlands dairy pastures, seed potato growers, and peri-urban vegetable farms along the uMngeni corridor.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-amber-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-amber-300">2015–2019: Multi-Year Agricultural Drought</span>
+                <span class="text-[10px] font-mono text-slate-400">Kwanalu / SASA</span>
+              </div>
+              <p class="text-slate-300">
+                Severe El Niño rainfall deficits cut KZN sugarcane crush volumes by over 25%, forced irrigation curtailments below Midmar Dam, and drove widespread adoption of minimum-till conservation agriculture and drip irrigation.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-rose-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-rose-300">April 2022: Coastal Floods & Cane Washouts</span>
+                <span class="text-[10px] font-mono text-slate-400">ARC / DALRRD</span>
+              </div>
+              <p class="text-slate-300">
+                Torrential cut-off low rains (>350 mm in 24 hrs) triggered landslides across steep coastal sugarcane hills, destroyed farm bridges, inundated valley-bottom vegetable plots, and deposited heavy silt loads into the uMngeni estuary.
+              </p>
+            </div>
+
+            <!-- Curated Videos & Trusted Institutional Links -->
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Local Farming Videos & Official Sources</div>
+              <div class="space-y-1.5">
+                <a href="https://www.youtube.com/results?search_query=KwaZulu+Natal+sugarcane+farming+harvest+processing+South+Africa" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-emerald-300 transition">
+                  <span>▶ Video: KZN Sugarcane Cultivation & Mill Harvest</span>
+                  <span class="text-[10px]">YouTube ↗</span>
+                </a>
+                <a href="https://www.youtube.com/results?search_query=KwaZulu+Natal+Midlands+dairy+maize+centre+pivot+farming" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-sky-300 transition">
+                  <span>▶ Video: KZN Midlands Maize, Dairy & Pivot Irrigation</span>
+                  <span class="text-[10px]">YouTube ↗</span>
+                </a>
+                <a href="https://sasa.org.za/" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-amber-300 transition">
+                  <span>🌾 South African Sugar Association (SASA / SASRI)</span>
+                  <span class="text-[10px]">Official ↗</span>
+                </a>
+                <a href="https://www.arc.agric.za/" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center justify-between p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-cyan-300 transition">
+                  <span>🔬 Agricultural Research Council (ARC South Africa)</span>
+                  <span class="text-[10px]">Research ↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.knowledgeTab === 'regions') {
+        const cards = SA_AGRI_REGIONS.map(reg => `
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 hover:border-emerald-500/40 transition space-y-1.5">
+            <div class="font-bold text-white text-xs">${reg.name}</div>
+            <div class="text-[10px] font-mono text-sky-300">${reg.climate}</div>
+            <div class="text-[11px] text-emerald-300/95">
+              <span class="text-slate-400">Primary Crops:</span> ${reg.crops}
+            </div>
+            <p class="text-[11px] text-slate-300 pt-1 border-t border-slate-800/80">${reg.waterSoil}</p>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="bg-slate-900/75 p-3 rounded-xl border border-emerald-500/30">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">South Africa’s Major Agricultural Belts</h3>
+              <p class="text-[11px] text-slate-300 mt-1">
+                Compare KwaZulu-Natal’s elevation-zoned agriculture with South Africa’s other primary crop and livestock regions.
+              </p>
+            </div>
+            ${cards}
+          </div>
+        `;
+      }
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    window.onload = function () {
+      try {
+        initThree();
+        recalculateAgronomy(false);
+        renderKnowledgeHub();
+        animate();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>

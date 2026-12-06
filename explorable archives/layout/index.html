@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natalis 1824–1839 | Port Natal to Pietermaritzburg Interactive Archive</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-show-labels="true">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title font-archival">Natalis: 1824–1839 Interactive Historical Archive</h1>
+      <p class="brand-sub">From the Port Natal Trading Concession to the Founding of Pietermaritzburg — Zulu, British &amp; Voortrekker Perspectives</p>
+    </div>
+    <div class="topbar-controls">
+      <button id="btn-toggle-labels" class="btn-secondary" type="button" title="Toggle Map Labels">Labels: ON</button>
+      <button id="btn-toggle-theme" class="btn-secondary" type="button" title="Switch Theme">Theme: Sepia</button>
+      <button id="btn-open-sources" class="btn-gold" type="button">Trusted Bibliography</button>
+    </div>
+  </header>
+
+  <!-- HUD STATUS STRIP -->
+  <section class="hud-strip" aria-label="Historical Context Telemetry">
+    <div class="stat-pills">
+      <div class="stat-pill"><span>Era:</span><strong id="hud-era">1824 — Port Natal Concession</strong></div>
+      <div class="stat-pill"><span>Zulu Monarch:</span><strong id="hud-monarch">King Shaka kaSenzangakhona</strong></div>
+      <div class="stat-pill"><span>Artifacts Discovered:</span><strong id="hud-artifacts">0 / 8</strong></div>
+      <div class="stat-pill"><span>Source Analysis Score:</span><strong id="hud-score">0 / 6</strong></div>
+    </div>
+    <div>
+      <span class="text-muted-theme" style="font-size: 0.8rem;">Click map markers or advance the timeline to unlock primary sources &amp; artifacts.</span>
+    </div>
+  </section>
+
+  <!-- CHRONOLOGICAL TIMELINE BAR -->
+  <section class="timeline-bar" aria-label="Chronological Timeline">
+    <button id="btn-prev-year" class="btn-secondary" type="button" aria-label="Previous Milestone">&larr; Prev</button>
+    <div class="timeline-track">
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+        <strong id="timeline-year-label" style="color:var(--accent-primary);">1824</strong>
+        <span id="timeline-event-title" class="font-archival" style="font-weight:700;">Farewell &amp; Fynn Establish Port Natal</span>
+        <span class="text-muted-theme" id="timeline-step-count">Milestone 1 of 8</span>
+      </div>
+      <input id="timeline-slider" class="time-slider" type="range" min="0" max="7" value="0" step="1" />
+    </div>
+    <button id="btn-next-year" class="btn-secondary" type="button" aria-label="Next Milestone">Next &rarr;</button>
+  </section>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="main-grid">
+    <!-- LEFT COLUMN: INTERACTIVE REGIONAL MAP -->
+    <div class="panel-card map-wrapper">
+      <div class="compass-overlay" aria-label="Map Pan Controls">
+        <span></span>
+        <button type="button" data-pan="0,45" title="Pan North">N</button>
+        <span></span>
+        <button type="button" data-pan="45,0" title="Pan West">W</button>
+        <button type="button" id="btn-reset-view" title="Reset Map View">&bull;</button>
+        <button type="button" data-pan="-45,0" title="Pan East">E</button>
+        <span></span>
+        <button type="button" data-pan="0,-45" title="Pan South">S</button>
+        <span></span>
+      </div>
+
+      <div class="zoom-overlay" aria-label="Map Zoom Controls">
+        <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+      </div>
+
+      <svg id="natal-map-svg" class="hex-svg" viewBox="0 0 820 680" role="img" aria-label="Interactive Historical Map of KwaZulu-Natal 1824 to 1839">
+        <defs>
+          <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--canvas-grid)" stroke-width="1" />
+          </pattern>
+          <filter id="drop-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#231911" flood-opacity="0.35" />
+          </filter>
+        </defs>
+        <rect width="820" height="680" fill="var(--canvas-ocean)" />
+        <rect width="820" height="680" fill="url(#grid-pattern)" />
+        <g id="map-viewport"></g>
+      </svg>
+
+      <div class="legend-row">
+        <span><i class="legend-swatch" style="background:#8b3a1e;"></i>Zulu Royal &amp; Military Sites</span>
+        <span><i class="legend-swatch" style="background:#2c5e4f;"></i>British Trading &amp; Mission Posts</span>
+        <span><i class="legend-swatch" style="background:#a67c1e;"></i>Voortrekker Passes &amp; Settlements</span>
+        <span><i class="legend-swatch" style="background:#9e2a2b;"></i>Major Conflict / Treaty Sites</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: MULTI-PERSPECTIVE ARCHIVE & SOURCE ANALYSIS -->
+    <aside class="panel-card" style="padding: 1rem;">
+      <div class="sub-tabs" role="tablist">
+        <button class="sub-tab-btn active" data-tab="tab-perspectives" type="button">1. Perspectives</button>
+        <button class="sub-tab-btn" data-tab="tab-artifacts" type="button">2. Artifacts (<span id="tab-art-count">0</span>)</button>
+        <button class="sub-tab-btn" data-tab="tab-visuals" type="button">3. Sketches &amp; Photos</button>
+        <button class="sub-tab-btn" data-tab="tab-inquiry" type="button">4. Source Inquiry</button>
+      </div>
+
+      <!-- TAB 1: TRI-PERSPECTIVE HISTORIOGRAPHY -->
+      <div id="tab-perspectives" class="sub-panel active">
+        <div class="activity-card-box">
+          <span class="card-tag" id="loc-category-tag">Coastal Trading Outpost</span>
+          <h2 id="loc-title" class="font-archival" style="margin:0.2rem 0; font-size:1.15rem;">Port Natal (eThekwini)</h2>
+          <p id="loc-coords" class="text-muted-theme" style="margin:0; font-size:0.78rem;">29&deg;51&prime;S, 31&deg;01&prime;E &bull; Active Era: 1824–1839</p>
+        </div>
+
+        <div class="perspective-pills">
+          <button type="button" class="persp-btn active" data-persp="zulu">Zulu History</button>
+          <button type="button" class="persp-btn" data-persp="british">British History</button>
+          <button type="button" class="persp-btn" data-persp="afrikaans">Voortrekker / Afrikaans</button>
+        </div>
+
+        <article id="perspective-content" class="panel-sub" style="padding:0.85rem; margin-top:0.6rem;">
+          <!-- Populated dynamically -->
+        </article>
+
+        <blockquote id="primary-quote-box" class="archival-quote">
+          <!-- Primary source excerpt -->
+        </blockquote>
+      </div>
+
+      <!-- TAB 2: ARTIFACT DISCOVERY VAULT -->
+      <div id="tab-artifacts" class="sub-panel">
+        <p class="text-muted-theme" style="font-size:0.82rem; margin-top:0;">
+          Inspect physical and documentary artifacts tied to each site. Clicking <strong>Examine Artifact</strong> logs it into your archival dossier.
+        </p>
+        <div id="artifact-list" class="corridor-list"></div>
+      </div>
+
+      <!-- TAB 3: VISUAL ARCHIVE (PERIOD SKETCHES & MONUMENT PHOTOGRAPHY) -->
+      <div id="tab-visuals" class="sub-panel">
+        <div class="panel-sub" style="padding:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong id="visual-caption-title" style="font-size:0.9rem;">Period Illustration</strong>
+            <span id="visual-medium-badge" class="card-tag" style="margin:0;">1824 Sketch</span>
+          </div>
+          <div id="visual-svg-stage" class="visual-stage"></div>
+          <p id="visual-historiography-note" style="font-size:0.8rem; margin:0.6rem 0 0; color:var(--text-muted);"></p>
+        </div>
+      </div>
+
+      <!-- TAB 4: GRADE 10-12 SOURCE-BASED ANALYSIS -->
+      <div id="tab-inquiry" class="sub-panel">
+        <div class="activity-card-box">
+          <span class="card-tag">CAPS Grade 10–12 Source Analysis</span>
+          <p id="inquiry-prompt" style="font-size:0.86rem; font-weight:600; margin:0.35rem 0;"></p>
+          <div id="inquiry-options" class="action-grid"></div>
+          <div id="inquiry-feedback" class="feedback-banner" hidden></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button id="btn-prev-q" class="btn-secondary" type="button">Previous Question</button>
+          <span id="inquiry-counter" class="text-muted-theme" style="font-size:0.8rem;">Question 1 of 6</span>
+          <button id="btn-next-q" class="btn-secondary" type="button">Next Question</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL FOR ARTIFACT INSPECTION & BIBLIOGRAPHY -->
+  <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="panel-card modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:0.5rem; margin-bottom:0.75rem;">
+        <h3 id="modal-title" class="font-archival" style="margin:0; color:var(--accent-primary);">Archival Record</h3>
+        <button id="btn-close-modal" class="btn-secondary" type="button">Close &times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data-history.js"></script>
+  <script src="assets-svg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

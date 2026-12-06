@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natalis &amp; Delagoa Corridor (1824–1920s) — Landing Page, Composite Plates &amp; World Timeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-app: #f3ead8;
+      --bg-panel: #fbf6ec;
+      --bg-panel-alt: #efe3cb;
+      --bg-input: #fffdf8;
+      --text-main: #231911;
+      --text-muted: #665340;
+      --border-subtle: #cbb797;
+      --border-strong: #8d6e4c;
+      --accent-primary: #8b3a1e;
+      --accent-primary-hover: #6e2c15;
+      --accent-secondary: #2c5e4f;
+      --accent-gold: #a67c1e;
+      --accent-indian: #7a284e;
+      --danger: #9e2a2b;
+      --success: #2a6f47;
+      --shadow-card: 0 2px 10px rgba(45, 30, 14, 0.08);
+    }
+
+    html[data-theme="modern"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-alt: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: #273549;
+      --border-strong: #38bdf8;
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --accent-secondary: #0d9488;
+      --accent-gold: #eab308;
+      --accent-indian: #db2777;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .font-archival { font-family: Georgia, "Times New Roman", serif; }
+    .text-muted-theme { color: var(--text-muted); }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 0.65rem;
+    }
+
+    .panel-sub {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #fff;
+      border: 1px solid var(--accent-primary);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover { background-color: var(--accent-primary-hover); }
+
+    .btn-secondary {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.15s ease;
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: #fff;
+      border: 1px solid var(--accent-gold);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .topbar {
+      padding: 0.8rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-strip {
+      padding: 0.55rem 1.25rem;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .nav-pill {
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .nav-pill:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+
+    .container-main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.15rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border-subtle);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .archive-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .plate-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .filter-btn {
+      padding: 0.38rem 0.72rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .plates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .plate-card {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .plate-frame {
+      border: 1px solid var(--border-strong);
+      border-radius: 0.45rem;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+
+    .plate-frame img {
+      display: block;
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+    }
+
+    .plate-frame svg {
+      display: block;
+      width: 100%;
+      height: 195px;
+    }
+
+    .source-link {
+      color: var(--accent-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      font-size: 0.76rem;
+    }
+
+    .timeline-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.55rem;
+      background: var(--bg-panel);
+    }
+
+    table.timeline-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    table.timeline-table th {
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 2px solid var(--border-strong);
+    }
+    table.timeline-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+    table.timeline-table tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <!-- STICKY TOP HEADER -->
+  <header class="topbar">
+    <div>
+      <h1 class="font-archival" style="margin:0; font-size:1.25rem; font-weight:700; color:var(--accent-primary);">
+        Natalis &amp; Delagoa Corridor (1824–1920s): Archival Landing Page &amp; Composite Plates
+      </h1>
+      <p class="text-muted-theme" style="margin:0.15rem 0 0; font-size:0.81rem;">
+        Unified Index to the Four Interactive Historical Archives, Transitional Society &amp; Political-Economic Synthesis, Composite Visual Plates, and World-to-Local Reference Timeline
+      </p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+      <button id="btn-theme" class="btn-secondary" type="button">Theme: Sepia</button>
+      <a href="#four-archives" class="btn-primary">Four Archives</a>
+      <a href="#composite-plates" class="btn-gold">Composite Plates</a>
+    </div>
+  </header>
+
+  <!-- SECTION JUMP & PAGE NAVIGATION BAR -->
+  <nav class="nav-strip" aria-label="Page and Section Navigation">
+    <div class="nav-pills">
+      <a class="nav-pill" href="#four-archives">1. Four Archive Pages</a>
+      <a class="nav-pill" href="#societal-transitions">2. Transitional Societies, Politics &amp; Economy</a>
+      <a class="nav-pill" href="#composite-plates">3. Composite Photos &amp; Reference Plates</a>
+      <a class="nav-pill" href="#world-local-timeline">4. World-to-Local Reference Timeline</a>
+    </div>
+    <span class="text-muted-theme" style="font-size:0.77rem;">
+      Linked Modules: 1824–1839 &bull; 1839–1865 &bull; 1865–1890 &bull; 1890–1920s
+    </span>
+  </nav>
+
+  <main class="container-main">
+    <!-- =====================================================================
+         SECTION 1: LANDING INDEX TO THE FOUR ARCHIVE PAGES & SUMMARIES
+         ===================================================================== -->
+    <section id="four-archives" class="panel-card" style="padding:1.15rem;">
+      <div class="section-header">
+        <div>
+          <span class="card-tag">Landing Page Index</span>
+          <h2 class="font-archival" style="margin:0.25rem 0 0; font-size:1.22rem; font-weight:700;">
+            The Four Linked Interactive Historical Archive Pages
+          </h2>
+        </div>
+        <span class="text-muted-theme" style="font-size:0.8rem;">
+          Each module features an interactive map, chronological timeline slider, multi-perspective sources, artifacts, and CAPS source inquiry.
+        </span>
+      </div>
+
+      <div class="archive-grid">
+        <!-- PAGE 1 -->
+        <article class="panel-sub archive-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.45rem;">
+              <span class="card-tag">Page 1 &bull; 1824–1839</span>
+              <span class="text-muted-theme" style="font-size:0.75rem; font-weight:600;">7 Sites &bull; 9 Artifacts</span>
+            </div>
+            <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:1.05rem; font-weight:700; color:var(--accent-primary);">
+              <a href="natalis_1824_1839_interactive_historical_archive.html" style="text-decoration:underline; color:inherit;">
+                Natalis: 1824–1839 Interactive Historical Archive
+              </a>
+            </h3>
+            <p style="margin:0; font-size:0.83rem;">
+              <strong>Summary:</strong> Traces the shift from Farewell and Fynn's 1824 trading concession at Port Natal under King Shaka, through King Dingane's rule at uMgungundlovu, the 1837 Voortrekker descent of uKhahlamba, the February 1838 Retief crisis and Bloukrans clashes, the 16 December 1838 Battle of Ncome (Blood River), and the founding of Pietermaritzburg.
+            </p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border-subtle);">
+            <span class="text-muted-theme" style="font-size:0.74rem;">File: <code>natalis_1824_1839_interactive_historical_archive.html</code></span>
+            <a class="btn-primary" href="natalis_1824_1839_interactive_historical_archive.html">Open Archive &rarr;</a>
+          </div>
+        </article>
+
+        <!-- PAGE 2 -->
+        <article class="panel-sub archive-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.45rem;">
+              <span class="card-tag" style="background:var(--accent-secondary);">Page 2 &bull; 1839–1865</span>
+              <span class="text-muted-theme" style="font-size:0.75rem; font-weight:600;">8 Sites &bull; 11 Artifacts</span>
+            </div>
+            <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:1.05rem; font-weight:700; color:var(--accent-secondary);">
+              <a href="natalis_1839_1865_interactive_historical_archive.html" style="text-decoration:underline; color:inherit;">
+                Natalis: 1839–1865 — Sugar, Annexation &amp; Indian Settlers
+              </a>
+            </h3>
+            <p style="margin:0; font-size:0.83rem;">
+              <strong>Summary:</strong> Examines the Natalia Republic and King Mpande's 1840 rise at Maqongqo, the 1842 Congella clash and 1843 British annexation, Theophilus Shepstone's Native Locations and Hut Tax, Morewood's 1851 sugar breakthrough, the 1856 Ndondakusuka succession battle, Law 14 of 1859, the November 1860 arrival of the <em>SS Truro</em> and <em>SS Belvedere</em>, and early market gardens at Cato Manor by 1865.
+            </p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border-subtle);">
+            <span class="text-muted-theme" style="font-size:0.74rem;">File: <code>natalis_1839_1865_interactive_historical_archive.html</code></span>
+            <a class="btn-primary" style="background:var(--accent-secondary); border-color:var(--accent-secondary);" href="natalis_1839_1865_interactive_historical_archive.html">Open Archive &rarr;</a>
+          </div>
+        </article>
+
+        <!-- PAGE 3 -->
+        <article class="panel-sub archive-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.45rem;">
+              <span class="card-tag" style="background:var(--danger);">Page 3 &bull; 1865–1890</span>
+              <span class="text-muted-theme" style="font-size:0.75rem; font-weight:600;">8 Sites &bull; 12 Artifacts</span>
+            </div>
+            <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:1.05rem; font-weight:700; color:var(--danger);">
+              <a href="natalis_1865_1890_interactive_historical_archive.html" style="text-decoration:underline; color:inherit;">
+                Natalis: 1865–1890 — The Anglo-Zulu War &amp; Colonial Transformation
+              </a>
+            </h3>
+            <p style="margin:0; font-size:0.83rem;">
+              <strong>Summary:</strong> Covers King Cetshwayo's 1873 coronation, Sir Bartle Frere's December 1878 ultimatum, the 1879 Anglo-Zulu War (Isandlwana, Rorke's Drift, Hlobane, Khambula, Gingindlovu, and Ulundi), Bishop Colenso's Bishopstowe press, Wolseley's 13-chief partition, the 1884 Nieuwe Republiek at Vryheid, 1887 British annexation of Zululand, and the rise of "Passenger" Indian merchants in Durban.
+            </p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border-subtle);">
+            <span class="text-muted-theme" style="font-size:0.74rem;">File: <code>natalis_1865_1890_interactive_historical_archive.html</code></span>
+            <a class="btn-primary" style="background:var(--danger); border-color:var(--danger);" href="natalis_1865_1890_interactive_historical_archive.html">Open Archive &rarr;</a>
+          </div>
+        </article>
+
+        <!-- PAGE 4 -->
+        <article class="panel-sub archive-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.45rem;">
+              <span class="card-tag" style="background:var(--accent-indian);">Page 4 &bull; 1890–1920s</span>
+              <span class="text-muted-theme" style="font-size:0.75rem; font-weight:600;">8 Sites &bull; 12 Artifacts</span>
+            </div>
+            <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:1.05rem; font-weight:700; color:var(--accent-indian);">
+              <a href="natalis_1890_1920_interactive_historical_archive.html" style="text-decoration:underline; color:inherit;">
+                Natalis &amp; Delagoa Corridor: 1890–1920s — Lourenço Marques, Railways &amp; Resistance
+              </a>
+            </h3>
+            <p style="margin:0; font-size:0.83rem;">
+              <strong>Summary:</strong> Explores the 1894–1895 NZASM railway to Lourenço Marques, 1893 Natal Responsible Government and Gandhi's Pietermaritzburg station eviction, the 1895 annexation of Tongaland/Kosi Bay, the 1899–1900 Siege of Ladysmith and Indian Ambulance Corps, Kruger's 1900 exile via Lourenço Marques, the 1901/1909 Mozambique labour-rail accords, Phoenix and <em>Ilanga lase Natal</em>, the 1906 Bhambatha Rebellion, and the 1913 Satyagraha strike.
+            </p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border-subtle);">
+            <span class="text-muted-theme" style="font-size:0.74rem;">File: <code>natalis_1890_1920_interactive_historical_archive.html</code></span>
+            <a class="btn-primary" style="background:var(--accent-indian); border-color:var(--accent-indian);" href="natalis_1890_1920_interactive_historical_archive.html">Open Archive &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: TRANSITIONAL SOCIETIES, POLITICAL & ECONOMIC DEVELOPMENTS
+         ===================================================================== -->
+    <section id="societal-transitions" class="panel-card" style="padding:1.15rem;">
+      <div class="section-header">
+        <div>
+          <span class="card-tag" style="background:var(--accent-secondary);">Structural Synthesis</span>
+          <h2 class="font-archival" style="margin:0.25rem 0 0; font-size:1.22rem; font-weight:700;">
+            Transitional Relationships Between Societies: Political &amp; Economic Developments (1824–1920s)
+          </h2>
+        </div>
+        <span class="text-muted-theme" style="font-size:0.8rem;">
+          How overlapping polities, land tenures, labour markets, and port-railway corridors reshaped Natal, Zululand, and Mozambique.
+        </span>
+      </div>
+
+      <div class="theme-grid">
+        <article class="panel-sub" style="padding:0.9rem;">
+          <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:0.98rem; font-weight:700; color:var(--accent-primary);">
+            1. Sovereignty, Land Tenure &amp; Diplomatic Misalignment
+          </h3>
+          <p style="margin:0; font-size:0.83rem;">
+            From King Shaka's 1824 coastal concession to the 1838 Retief–Dingane dispute and the 1843 British annexation, competing concepts of sovereignty collided. Zulu kings granted conditional settlement and grazing rights under royal authority (<em>usufruct</em>), whereas British merchants and Voortrekkers treated agreements as permanent freehold alienation or sovereign republics—culminating in colonial annexation of Natal (1843/1856), Tongaland (1895), and Zululand (1887).
+          </p>
+        </article>
+
+        <article class="panel-sub" style="padding:0.9rem;">
+          <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:0.98rem; font-weight:700; color:var(--accent-secondary);">
+            2. Reserves, Taxation &amp; Segmented Labour Markets
+          </h3>
+          <p style="margin:0; font-size:0.83rem;">
+            Theophilus Shepstone's Native Locations (from 1846) and the 1849 Hut Tax / 1905 £1 Poll Tax sought colonial revenue and wage labour while leaving many Zulu homesteads with land and cattle—prompting men to favour short-term urban <em>togt</em> work over multi-year cane contracts. Coastal sugar planters therefore secured Law 14 of 1859 to import indentured Indian labourers (beginning in 1860), while the 1901 Modus Vivendi and 1909 Mozambique Convention linked Lourenço Marques rail quotas to WNLA mine recruitment across the interior gold economy.
+          </p>
+        </article>
+
+        <article class="panel-sub" style="padding:0.9rem;">
+          <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:0.98rem; font-weight:700; color:var(--accent-gold);">
+            3. Port Rivalry, Railways &amp; Imperial-Republican Tensions
+          </h3>
+          <p style="margin:0; font-size:0.83rem;">
+            Maritime and rail geography drove fierce political contests between Durban, Pietermaritzburg, the Voortrekker republics, and Lourenço Marques. After Britain seized Port Natal in 1842–1843, the ZAR built the NZASM railway to Lourenço Marques (1894–1895) to bypass British tariffs, while Natal dredged Durban's bar and extended railways toward the interior—shaping alliances, the 1899–1902 war, and Natal's 1909 referendum vote to join the Union of South Africa.
+          </p>
+        </article>
+
+        <article class="panel-sub" style="padding:0.9rem;">
+          <h3 class="font-archival" style="margin:0 0 0.4rem; font-size:0.98rem; font-weight:700; color:var(--accent-indian);">
+            4. Civic Mobilization, Press &amp; Anti-Colonial Resistance
+          </h3>
+          <p style="margin:0; font-size:0.83rem;">
+            As settler parliaments enacted franchise restrictions, poll taxes, and anti-Asiatic statutes after 1893 Responsible Government, new forms of political voice and armed resistance emerged across communities: the Natal Indian Congress (1894), <em>Ilanga lase Natal</em> and Ohlange Institute at Inanda (1901–1903), Gandhi's <em>Indian Opinion</em> at Phoenix (1904) and the 1913 Satyagraha strike, and Chief Bhambatha's 1906 armed rebellion against the £1 Poll Tax.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: COMPOSITE COLLECTION OF ACTUAL PHOTOS & REFERENCE PLATES
+         ===================================================================== -->
+    <section id="composite-plates" class="panel-card" style="padding:1.15rem;">
+      <div class="section-header">
+        <div>
+          <span class="card-tag" style="background:var(--accent-gold);">Visual Reference Composite</span>
+          <h2 class="font-archival" style="margin:0.25rem 0 0; font-size:1.22rem; font-weight:700;">
+            Composite Collection of Reference Photographs, Historical Portraits &amp; Archival Plates
+          </h2>
+        </div>
+        <span class="text-muted-theme" style="font-size:0.8rem;">
+          Actual verified historical photographs/portraits (via Wikimedia Commons) paired with archival reconstruction plates and explicit source citations.
+        </span>
+      </div>
+
+      <div class="plate-filter-bar" role="tablist" aria-label="Filter Composite Plates">
+        <button class="filter-btn active" data-filter="all" type="button">All Reference Plates (8)</button>
+        <button class="filter-btn" data-filter="photo" type="button">Actual Historical Photos &amp; Portraits (4)</button>
+        <button class="filter-btn" data-filter="plate" type="button">Archival Reconstruction Plates (4)</button>
+      </div>
+
+      <div id="composite-plates-grid" class="plates-grid"></div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: WORLD-TO-LOCAL REFERENCE TIMELINE (1824–1920s)
+         ===================================================================== -->
+    <section id="world-local-timeline" class="panel-card" style="padding:1.15rem;">
+      <div class="section-header">
+        <div>
+          <span class="card-tag" style="background:var(--accent-primary);">Global &amp; Local Reference Timeline</span>
+          <h2 class="font-archival" style="margin:0.25rem 0 0; font-size:1.22rem; font-weight:700;">
+            Worldwide Influencing Events &amp; Local Impact on Natal, Zululand &amp; Delagoa Bay
+          </h2>
+        </div>
+        <span class="text-muted-theme" style="font-size:0.8rem;">
+          Tracking global imperial, industrial, and technological shifts alongside local milestones across the four archive periods.
+        </span>
+      </div>
+
+      <div class="timeline-table-wrap">
+        <table class="timeline-table">
+          <thead>
+            <tr>
+              <th style="width:13%;">Period / Year</th>
+              <th style="width:27%;">Worldwide Influencing Event</th>
+              <th style="width:30%;">Local Impact in Natal, Zululand &amp; Delagoa Corridor</th>
+              <th style="width:30%;">Political &amp; Economic Significance</th>
+            </tr>
+          </thead>
+          <tbody id="world-timeline-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const COMPOSITE_PLATES = [
+        {
+          id: "photo-kruger",
+          kind: "photo",
+          badge: "Actual Historical Portrait",
+          eraTag: "1890–1900 • Delagoa Bay & ZAR",
+          title: "President Paul Kruger (1825–1904) — ZAR Statesman & Delagoa Railway Champion",
+          src: "https://commons.wikimedia.org/wiki/Special:FilePath/PaulKr%C3%BCger.jpg",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><circle cx="200" cy="78" r="34" fill="#cbb797" stroke="#231911" stroke-width="2"/><path d="M140,165 Q200,118 260,165 Z" fill="#8b3a1e"/><text x="200" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#231911">Paul Kruger Portrait (Wikimedia Commons)</text></svg>`,
+          caption: "Archival studio portrait of ZAR President Paul Kruger, architect of the Pretoria–Lourenço Marques railway link who departed into European exile from Lourenço Marques in October 1900.",
+          sourceLabel: "Wikimedia Commons — File:PaulKrüger.jpg (Ludwig Angerer, pre-1905, Public Domain)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:PaulKr%C3%BCger.jpg"
+        },
+        {
+          id: "photo-cetshwayo-lantern",
+          kind: "photo",
+          badge: "Actual Historical Slide / Portrait",
+          eraTag: "1870s–1880s • Zulu Royal House",
+          title: "Victorian Magic Lantern Slide Labeled 'Cetewayo' (c. 1875 / Mid-1880s)",
+          src: "https://commons.wikimedia.org/wiki/Special:FilePath/Cetshwayo-c1875.jpg",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><circle cx="200" cy="80" r="34" fill="#cbb797" stroke="#8b3a1e" stroke-width="2"/><text x="200" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#231911">Magic Lantern Slide — Cetshwayo-c1875.jpg</text></svg>`,
+          caption: "Victorian glass magic-lantern slide from the Zulu war/post-war era. Note on source criticism: archival cataloguing notes the image was labelled 'Cetewayo' but may depict Prince Ndabuko kaMpande—illustrating why historians verify slide labels against royal records.",
+          sourceLabel: "Wikimedia Commons — File:Cetshwayo-c1875.jpg (Public Domain)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Cetshwayo-c1875.jpg"
+        },
+        {
+          id: "photo-old-fort-durban",
+          kind: "photo",
+          badge: "Actual Site Photograph",
+          eraTag: "1842 Siege & Port Natal Heritage",
+          title: "Old Fort Memorial, Durban (1842 British Camp & Congella Campaign)",
+          src: "https://commons.wikimedia.org/wiki/Special:FilePath/Old_Fort,_Durban,_IV_9_2_407_0028.jpg",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><rect x="110" y="55" width="180" height="90" fill="#d9cbb0" stroke="#2c5e4f" stroke-width="2"/><text x="200" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#231911">Old Fort, Durban (SAHRA 9/2/407/0028)</text></svg>`,
+          caption: "Photograph of the Old Fort site in Durban (SAHRA Protected Site 9/2/407/0028), marking the 1842 fortified camp besieged by Voortrekkers after the Battle of Congella prior to the 1843 British annexation of Natal.",
+          sourceLabel: "Wikimedia Commons — File:Old Fort, Durban, IV 9 2 407 0028.jpg (CC BY-SA 3.0)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Old_Fort,_Durban,_IV_9_2_407_0028.jpg"
+        },
+        {
+          id: "photo-bhambatha",
+          kind: "photo",
+          badge: "Actual Historical Photograph",
+          eraTag: "1906 • Bhambatha Rebellion Era",
+          title: "Chief Bhambatha and Zulu Warriors (c. 1900–1906 Archival Photograph)",
+          src: "https://commons.wikimedia.org/wiki/Special:FilePath/Bhambatha_and_warriors.png",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><rect x="90" y="50" width="220" height="95" fill="#cbb797" stroke="#8b3a1e" stroke-width="2"/><text x="200" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#231911">Chief Bhambatha &amp; Warriors (Wikimedia Commons)</text></svg>`,
+          caption: "Archival photograph associated with Chief Bhambatha kaMancinza, leader of the 1906 Zondi/Nkandla resistance against Natal's £1 Poll Tax.",
+          sourceLabel: "Wikimedia Commons — File:Bhambatha and warriors.png (Public Domain)",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Bhambatha_and_warriors.png"
+        },
+        {
+          id: "plate-1824-lagoon",
+          kind: "plate",
+          badge: "Archival Plate (Page 1)",
+          eraTag: "1824–1835 • Port Natal Lagoon",
+          title: "Plate A: Bay of Natal Lagoon, Bluff Headland & Farewell Trading Camp",
+          src: "",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><path d="M0,118 Q135,105 255,132 T400,122 L400,195 L0,195 Z" fill="#c7b899"/><path d="M225,122 Q305,78 400,104 L400,124 Z" fill="#7d684c"/><polygon points="52,138 75,118 98,138" fill="#8b3a1e"/><rect x="58" y="138" width="34" height="16" fill="#d9cbb0" stroke="#665340"/><text x="14" y="24" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">Plate A: Port Natal Lagoon &amp; Bluff (1824)</text><text x="14" y="182" font-family="sans-serif" font-size="9.5" fill="#665340">Ref: Gardiner (1835) &amp; Angas (1849) sketches; Bird's Annals of Natal</text></svg>`,
+          caption: "Because photography post-dated 1824, historians reconstruct early Port Natal from trader journals (Fynn, Farewell) and sketches by Allen Gardiner (1835) and George French Angas (1849).",
+          sourceLabel: "Derived from Page 1 Archive (Fynn Diary; Bird, Annals of Natal, Vol. 1)",
+          sourceUrl: "natalis_1824_1839_interactive_historical_archive.html"
+        },
+        {
+          id: "plate-1860-truro",
+          kind: "plate",
+          badge: "Archival Plate (Page 2)",
+          eraTag: "16 Nov 1860 • SS Truro Arrival",
+          title: "Plate B: Paddle-Steamer SS Truro & Point Lighters at Port Natal (1860)",
+          src: "",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#e8dbc3"/><path d="M0,115 Q190,108 400,118 L400,195 L0,195 Z" fill="#c7b698"/><path d="M115,112 L205,112 L196,126 L124,126 Z" fill="#3a2618"/><rect x="156" y="86" width="8" height="26" fill="#231911"/><text x="14" y="24" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">Plate B: SS Truro at Port Natal (16 Nov 1860)</text><text x="14" y="182" font-family="sans-serif" font-size="9.5" fill="#5c4936">Ref: Gandhi-Luthuli Documentation Centre (UKZN); Bhana &amp; Brain (1990)</text></svg>`,
+          caption: "Depicts the arrival of the first 342 indentured pioneers aboard the SS Truro from Madras under Law 14 of 1859, ferried ashore in lighters across the harbour bar.",
+          sourceLabel: "Derived from Page 2 Archive (Bhana & Brain, Setting Down Roots)",
+          sourceUrl: "natalis_1839_1865_interactive_historical_archive.html"
+        },
+        {
+          id: "plate-1879-isandlwana",
+          kind: "plate",
+          badge: "Archival Plate (Page 3)",
+          eraTag: "22 Jan 1879 • Isandlwana",
+          title: "Plate C: Isandlwana Crag & 'Impondo Zankomo' Encirclement (1879)",
+          src: "",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><polygon points="150,105 185,56 228,62 246,105" fill="#7d684c" stroke="#231911"/><path d="M72,78 C54,132 112,162 188,166" fill="none" stroke="#8b3a1e" stroke-width="5"/><path d="M328,78 C346,132 288,162 212,166" fill="none" stroke="#8b3a1e" stroke-width="5"/><text x="14" y="24" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">Plate C: Isandlwana Tactical Encirclement (22 Jan 1879)</text><text x="14" y="182" font-family="sans-serif" font-size="9.5" fill="#665340">Ref: James Stuart Archive; Laband, Kingdom in Crisis; Clarke (1984)</text></svg>`,
+          caption: "Illustrates Zulu commander Ntshingwayo kaMahole Khoza's encircling 'Horns of the Buffalo' around Lord Chelmsford's unlaagered Centre Column camp on 22 January 1879.",
+          sourceLabel: "Derived from Page 3 Archive (Laband, Kingdom in Crisis)",
+          sourceUrl: "natalis_1865_1890_interactive_historical_archive.html"
+        },
+        {
+          id: "plate-1895-lm-rail",
+          kind: "plate",
+          badge: "Archival Plate (Page 4)",
+          eraTag: "1894–1909 • Delagoa Rail Corridor",
+          title: "Plate D: Lourenço Marques Harbour, NZASM Rail Link & 1909 Convention",
+          src: "",
+          fallbackSvg: `<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="195" fill="#efe3cb"/><path d="M0,122 Q200,112 400,126 L400,195 L0,195 Z" fill="#c7b899"/><line x1="25" y1="92" x2="375" y2="92" stroke="#8b3a1e" stroke-width="4" stroke-dasharray="10,5"/><text x="14" y="24" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">Plate D: Lourenço Marques &amp; NZASM Corridor (1895–1909)</text><text x="14" y="182" font-family="sans-serif" font-size="9.5" fill="#665340">Ref: Harries (1994); Arquivo Histórico de Moçambique; Bird's Annals</text></svg>`,
+          caption: "Highlights the strategic rail and migrant-labour corridor linking Lourenço Marques (Maputo) and Ressano Garcia with the Witwatersrand, rivaling Durban's port trade.",
+          sourceLabel: "Derived from Page 4 Archive (Harries, Work, Culture, and Identity)",
+          sourceUrl: "natalis_1890_1920_interactive_historical_archive.html"
+        }
+      ];
+
+      const WORLD_TIMELINE = [
+        {
+          period: "1824–1834 (Page 1)",
+          worldEvent: "British abolition of slave trade (1807/1833–34); expansion of Cape merchant capitalism and ivory/hide trade in the Indian Ocean.",
+          localImpact: "Farewell and Fynn establish Port Natal (1824) under King Shaka's concession; ivory trade links coastal posts with the Zulu royal court at KwaBulawayo.",
+          significance: "Introduced European commercial traders and firearms into Zulu diplomacy while shifting Eastern Cape frontier pressures."
+        },
+        {
+          period: "1837–1839 (Page 1)",
+          worldEvent: "Invention/public announcement of photography (daguerreotype, 1839); global wave of settler migrations and frontier land conflicts.",
+          localImpact: "Voortrekkers cross uKhahlamba (1837), clash with Dingane's forces at uMgungundlovu and Bloukrans (Feb 1838), win at Ncome (16 Dec 1838), and found Pietermaritzburg.",
+          significance: "Established the Natalia Republic and reshaped political control between the Drakensberg, Thukela, and coastal lagoons."
+        },
+        {
+          period: "1839–1856 (Page 2)",
+          worldEvent: "Global expansion of plantation sugar and industrial steam-milling; mid-century British imperial consolidation.",
+          localImpact: "Britain annexes Natal (1843) and grants a separate Royal Charter (1856); Shepstone demarcates Native Locations and Hut Tax (1846–1849); Morewood mills sugar at Compensation (1851).",
+          significance: "Created dual pressures of indirect rule/taxation on African homesteads and high labour demand on coastal sugar estates."
+        },
+        {
+          period: "1859–1865 (Page 2)",
+          worldEvent: "British Raj / Madras & Calcutta indentured labour system moves tens of thousands of contract workers across Empire sugar colonies; wet-plate photography spreads.",
+          localImpact: "Law 14 of 1859 brings the SS Truro and SS Belvedere (Nov 1860); first indentures expire in Nov 1865, spurring Cato Manor and Springfield market gardens.",
+          significance: "Transformed Natal's coastal agriculture, demographics, and urban food supply."
+        },
+        {
+          period: "1867–1886 (Page 3)",
+          worldEvent: "Kimberley diamond rush (1867) and Witwatersrand gold discovery (1886) trigger rapid industrialization, rail expansion, and 'New Imperialism' in Africa.",
+          localImpact: "High Commissioner Frere pushes confederation and invades Zululand (1879: Isandlwana, Rorke's Drift, Khambula, Ulundi); Wolseley partitions Zululand; Boer Nieuwe Republiek forms at Vryheid (1884); Britain annexes Zululand (1887).",
+          significance: "Dismantled independent Zulu statehood, fragmented Zululand, and tied Natal's ports/railways to interior mineral wealth."
+        },
+        {
+          period: "1890–1902 (Page 4)",
+          worldEvent: "European 'Scramble for Africa' & Anglo-Portuguese African treaties; Second Anglo-Boer War (1899–1902) and global imperial mobilization.",
+          localImpact: "NZASM railway opens to Lourenço Marques (1894–1895); Gandhi evicted at Pietermaritzburg station (1893); Tongaland annexed (1895); Siege of Ladysmith & Indian Ambulance Corps (1899–1900); Kruger sails from Lourenço Marques (Oct 1900).",
+          significance: "Turned port tariffs, railway routing, and neutral Delagoa Bay diplomacy into decisive geopolitical levers."
+        },
+        {
+          period: "1903–1920s (Page 4)",
+          worldEvent: "Rise of global anti-colonial and labour movements; World War I (1914–1918) and post-war imperial/economic realignments.",
+          localImpact: "Phoenix Settlement, Indian Opinion & Ilanga lase Natal emerge (1903–1904); 1906 Bhambatha Rebellion against £1 Poll Tax; 1909 Mozambique Convention & 1910 Union; 1913 Satyagraha strike; WWI port traffic & 1928 Mozambique Convention.",
+          significance: "Cemented the migrant-labour/railway nexus between Mozambique, the Rand, and Natal while forging modern African and Indian political movements."
+        }
+      ];
+
+      let activeFilter = "all";
+
+      function renderCompositePlates() {
+        const grid = document.getElementById("composite-plates-grid");
+        const filtered = COMPOSITE_PLATES.filter((p) => activeFilter === "all" || p.kind === activeFilter);
+
+        grid.innerHTML = filtered.map((plate, idx) => {
+          const mediaHtml = plate.src
+            ? `<img src="${plate.src}" alt="${plate.title}" loading="lazy" data-fallback-id="fb-${idx}" />
+               <div id="fb-${idx}" hidden>${plate.fallbackSvg}</div>`
+            : plate.fallbackSvg;
+
+          return `
+            <article class="panel-sub plate-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                <span class="card-tag">${plate.badge}</span>
+                <span class="text-muted-theme" style="font-size:0.74rem; font-weight:600;">${plate.eraTag}</span>
+              </div>
+              <h3 class="font-archival" style="margin:0; font-size:0.95rem; font-weight:700;">${plate.title}</h3>
+              <div class="plate-frame">${mediaHtml}</div>
+              <p style="margin:0; font-size:0.8rem;">${plate.caption}</p>
+              <div style="padding-top:0.35rem; border-top:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:0.2rem;">
+                <span class="text-muted-theme" style="font-size:0.74rem;"><strong>Reference Source:</strong> ${plate.sourceLabel}</span>
+                <a class="source-link" href="${plate.sourceUrl}" target="${plate.sourceUrl.startsWith("http") ? "_blank" : "_self"}" rel="noopener">
+                  View Source / Linked Archive &rarr;
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("img[data-fallback-id]").forEach((img) => {
+          img.addEventListener("error", () => {
+            const fbId = img.getAttribute("data-fallback-id");
+            img.hidden = true;
+            const fbEl = document.getElementById(fbId);
+            if (fbEl) fbEl.hidden = false;
+          });
+        });
+      }
+
+      function renderWorldTimeline() {
+        const tbody = document.getElementById("world-timeline-body");
+        tbody.innerHTML = WORLD_TIMELINE.map((row) => `
+          <tr>
+            <td><strong>${row.period}</strong></td>
+            <td>${row.worldEvent}</td>
+            <td>${row.localImpact}</td>
+            <td>${row.significance}</td>
+          </tr>
+        `).join("");
+      }
+
+      function init() {
+        renderCompositePlates();
+        renderWorldTimeline();
+
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeFilter = btn.getAttribute("data-filter");
+            renderCompositePlates();
+          });
+        });
+
+        document.getElementById("btn-theme").addEventListener("click", (e) => {
+          const html = document.documentElement;
+          const next = html.getAttribute("data-theme") === "modern" ? "sepia" : "modern";
+          html.setAttribute("data-theme", next);
+          e.target.textContent = `Theme: ${next === "modern" ? "Modern" : "Sepia"}`;
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

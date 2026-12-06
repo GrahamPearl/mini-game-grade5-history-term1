@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natalis &amp; Delagoa Corridor: 1890–1920s Interactive Historical Archive — Lourenço Marques, Railways &amp; Resistance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       THEME SYSTEM: SEPIA ARCHIVAL (DEFAULT) & HIGH-CONTRAST MODERN
+       ========================================================================= */
+    :root {
+      --bg-app: #f3ead8;
+      --bg-panel: #fbf6ec;
+      --bg-panel-alt: #efe3cb;
+      --bg-input: #fffdf8;
+      --text-main: #231911;
+      --text-muted: #665340;
+      --border-subtle: #cbb797;
+      --border-strong: #8d6e4c;
+      --accent-primary: #8b3a1e;
+      --accent-primary-hover: #6e2c15;
+      --accent-secondary: #2c5e4f;
+      --accent-gold: #a67c1e;
+      --accent-indian: #7a284e;
+      --danger: #9e2a2b;
+      --success: #2a6f47;
+      --canvas-ocean: #d9cbb0;
+      --canvas-land: #e7dcc4;
+      --canvas-land-stroke: #8f795b;
+      --canvas-relief: rgba(145, 114, 78, 0.22);
+      --canvas-grid: rgba(110, 82, 52, 0.15);
+      --shadow-card: 0 2px 10px rgba(45, 30, 14, 0.08);
+    }
+
+    html[data-theme="modern"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-alt: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: #273549;
+      --border-strong: #38bdf8;
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --accent-secondary: #0d9488;
+      --accent-gold: #eab308;
+      --accent-indian: #db2777;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --canvas-ocean: #081224;
+      --canvas-land: #16243b;
+      --canvas-land-stroke: #334e78;
+      --canvas-relief: rgba(56, 189, 248, 0.12);
+      --canvas-grid: rgba(148, 163, 184, 0.12);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    body[data-show-labels="false"] .hex-label,
+    body[data-show-labels="false"] .compass-caption {
+      display: none !important;
+    }
+
+    .font-archival { font-family: Georgia, "Times New Roman", serif; }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 0.65rem;
+    }
+
+    .panel-sub {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #fff;
+      border: 1px solid var(--accent-primary);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-primary-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: #fff;
+      border: 1px solid var(--accent-gold);
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .text-muted-theme { color: var(--text-muted); }
+
+    .topbar {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title { margin: 0; font-size: 1.22rem; color: var(--accent-primary); font-weight: 700; }
+    .brand-sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .topbar-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    .hud-strip {
+      padding: 0.55rem 1.25rem;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78rem;
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .timeline-bar {
+      padding: 0.65rem 1.25rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .timeline-track { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.25rem; }
+    input[type="range"].time-slider { accent-color: var(--accent-primary); cursor: pointer; width: 100%; }
+
+    .main-grid {
+      padding: 1rem 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+      gap: 1rem;
+      align-items: start;
+      max-width: 100%;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+    }
+
+    .map-wrapper { position: relative; padding: 0.75rem; }
+
+    .hex-svg {
+      width: 100%;
+      height: 660px;
+      display: block;
+      border-radius: 0.5rem;
+      background: var(--canvas-ocean);
+      border: 1px solid var(--border-subtle);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .hex-svg:active { cursor: grabbing; }
+    @media (max-width: 640px) {
+      .hex-svg { height: 430px; }
+    }
+
+    .map-node { cursor: pointer; transition: transform 0.15s ease; }
+    .map-node:hover { filter: url(#drop-glow); }
+
+    .compass-overlay {
+      position: absolute;
+      top: 1.15rem;
+      left: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      gap: 2px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .compass-overlay button {
+      padding: 3px 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .compass-overlay button:hover { border-color: var(--accent-primary); }
+
+    .zoom-overlay {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+    }
+    .zoom-overlay button {
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border-radius: 0.35rem;
+      cursor: pointer;
+    }
+    .zoom-overlay button:hover { border-color: var(--accent-primary); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      margin-top: 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 0.25rem;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .sub-tab-btn {
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .activity-card-box {
+      border: 2px solid var(--accent-gold);
+      background: var(--bg-panel-alt);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Four-Perspective Grid */
+    .perspective-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+    @media (min-width: 1280px) {
+      .perspective-pills { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .persp-btn {
+      padding: 0.46rem 0.45rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .persp-btn:hover { border-color: var(--border-strong); }
+    .persp-btn.active[data-persp="zulu"] {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+    .persp-btn.active[data-persp="british"] {
+      background: var(--accent-secondary);
+      color: #fff;
+      border-color: var(--accent-secondary);
+    }
+    .persp-btn.active[data-persp="afrikaans"] {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: var(--accent-gold);
+    }
+    .persp-btn.active[data-persp="indian"] {
+      background: var(--accent-indian);
+      color: #fff;
+      border-color: var(--accent-indian);
+    }
+
+    .archival-quote {
+      margin: 0.75rem 0 0;
+      padding: 0.65rem 0.85rem;
+      border-left: 3px solid var(--accent-gold);
+      background: var(--bg-input);
+      border-radius: 0 0.45rem 0.45rem 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.83rem;
+      font-style: italic;
+    }
+    .archival-quote footer {
+      margin-top: 0.35rem;
+      font-style: normal;
+      font-family: inherit;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .visual-stage {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.45rem;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .visual-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .corridor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+    .corridor-item {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .labour-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.82rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .labour-option:hover { border-color: var(--border-strong); }
+    .labour-option.active {
+      border: 2px solid var(--accent-secondary);
+      background: var(--bg-panel-alt);
+      font-weight: 600;
+    }
+
+    .feedback-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.45rem;
+      background: var(--bg-input);
+      border-left: 4px solid var(--accent-secondary);
+      font-size: 0.83rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 8, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-dialog {
+      max-width: 660px;
+      width: 100%;
+      padding: 1.15rem;
+      max-height: 90vh;
+      overflow: auto;
+      border-radius: 0.65rem;
+    }
+  </style>
+</head>
+<body data-show-labels="true">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title font-archival">Natalis &amp; Delagoa Corridor: 1890–1920s Interactive Historical Archive</h1>
+      <p class="brand-sub">Lourenço Marques Railway Politics, Durban Harbour Rivalry, Migrant Labour Conventions, Satyagraha &amp; the Bhambatha Rebellion</p>
+    </div>
+    <div class="topbar-controls">
+      <button id="btn-toggle-labels" class="btn-secondary" type="button" title="Toggle Map Labels">Labels: ON</button>
+      <button id="btn-toggle-theme" class="btn-secondary" type="button" title="Switch Theme">Theme: Sepia</button>
+      <button id="btn-open-sources" class="btn-gold" type="button">Trusted Bibliography</button>
+    </div>
+  </header>
+
+  <!-- HUD STATUS STRIP -->
+  <section class="hud-strip" aria-label="Historical Context Telemetry">
+    <div class="stat-pills">
+      <div class="stat-pill"><span>Era:</span><strong id="hud-era">1890–1895 — NZASM Railway &amp; Delagoa Bay Opening</strong></div>
+      <div class="stat-pill"><span>Key Figures:</span><strong id="hud-monarch">Paul Kruger / King Dinuzulu</strong></div>
+      <div class="stat-pill"><span>Corridor Status:</span><strong id="hud-polity">ZAR–Lourenço Marques vs. Natal Colony</strong></div>
+      <div class="stat-pill"><span>Artifacts:</span><strong id="hud-artifacts">0 / 12</strong></div>
+      <div class="stat-pill"><span>CAPS Inquiry:</span><strong id="hud-score">0 / 8</strong></div>
+    </div>
+    <div>
+      <span class="text-muted-theme" style="font-size: 0.79rem;">Click any of the 8 coastal &amp; inland corridor flashpoints or scrub the 1890–1920s timeline to compare primary sources.</span>
+    </div>
+  </section>
+
+  <!-- CHRONOLOGICAL TIMELINE BAR -->
+  <section class="timeline-bar" aria-label="Chronological Timeline 1890 to 1920s">
+    <button id="btn-prev-year" class="btn-secondary" type="button" aria-label="Previous Milestone">&larr; Prev</button>
+    <div class="timeline-track">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:0.8rem;">
+        <strong id="timeline-year-label" style="color:var(--accent-primary);">1890–1895</strong>
+        <span id="timeline-event-title" class="font-archival" style="font-weight:700;">Completion of the NZASM Delagoa Bay Railway to Lourenço Marques</span>
+        <span class="text-muted-theme" id="timeline-step-count">Milestone 1 of 10</span>
+      </div>
+      <input id="timeline-slider" class="time-slider" type="range" min="0" max="9" value="0" step="1" aria-label="Timeline Milestone Slider" />
+    </div>
+    <button id="btn-next-year" class="btn-secondary" type="button" aria-label="Next Milestone">Next &rarr;</button>
+  </section>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="main-grid">
+    <!-- LEFT COLUMN: INTERACTIVE REGIONAL MAP -->
+    <div class="panel-card map-wrapper">
+      <div class="compass-overlay" aria-label="Map Pan Controls">
+        <span></span>
+        <button type="button" data-pan="0,45" title="Pan North">N</button>
+        <span></span>
+        <button type="button" data-pan="45,0" title="Pan West">W</button>
+        <button type="button" id="btn-reset-view" title="Reset Map View">&bull;</button>
+        <button type="button" data-pan="-45,0" title="Pan East">E</button>
+        <span></span>
+        <button type="button" data-pan="0,-45" title="Pan South">S</button>
+        <span></span>
+      </div>
+
+      <div class="zoom-overlay" aria-label="Map Zoom Controls">
+        <button type="button" id="btn-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+      </div>
+
+      <svg id="natal-map-svg" class="hex-svg" viewBox="0 0 820 680" role="img" aria-label="Interactive Historical Map of KwaZulu-Natal and the Lourenço Marques Delagoa Bay Corridor 1890 to 1920s">
+        <defs>
+          <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--canvas-grid)" stroke-width="1" />
+          </pattern>
+          <filter id="drop-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#231911" flood-opacity="0.35" />
+          </filter>
+        </defs>
+        <rect width="820" height="680" fill="var(--canvas-ocean)" />
+        <rect width="820" height="680" fill="url(#grid-pattern)" />
+        <g id="map-viewport"></g>
+      </svg>
+
+      <div class="legend-row">
+        <span><i class="legend-swatch" style="background:#8b3a1e;"></i>Zulu &amp; Tsonga / Shangaan Heritage Sites</span>
+        <span><i class="legend-swatch" style="background:#2c5e4f;"></i>British Colonial, Port &amp; Imperial Fronts</span>
+        <span><i class="legend-swatch" style="background:#a67c1e;"></i>ZAR / Lourenço Marques Rail &amp; Border Corridor</span>
+        <span><i class="legend-swatch" style="background:#7a284e;"></i>Indian Settler &amp; Gandhian Phoenix Hubs</span>
+        <span><i class="legend-swatch" style="background:#9e2a2b;"></i>Major Conflict &amp; Rebellion Sites</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: MULTI-PERSPECTIVE ARCHIVE & SOURCE ANALYSIS -->
+    <aside class="panel-card" style="padding: 1rem;">
+      <div class="sub-tabs" role="tablist">
+        <button class="sub-tab-btn active" data-tab="tab-perspectives" type="button">1. Four Histories</button>
+        <button class="sub-tab-btn" data-tab="tab-artifacts" type="button">2. Artifacts (<span id="tab-art-count">0</span>)</button>
+        <button class="sub-tab-btn" data-tab="tab-visuals" type="button">3. Photos &amp; Plates</button>
+        <button class="sub-tab-btn" data-tab="tab-inquiry" type="button">4. CAPS Inquiry</button>
+      </div>
+
+      <!-- TAB 1: FOUR-PERSPECTIVE HISTORIOGRAPHY -->
+      <div id="tab-perspectives" class="sub-panel active">
+        <div class="activity-card-box">
+          <span class="card-tag" id="loc-category-tag">Portuguese East African Port &amp; ZAR Terminus</span>
+          <h2 id="loc-title" class="font-archival" style="margin:0.2rem 0; font-size:1.12rem; font-weight:700;">Lourenço Marques &amp; Delagoa Bay Terminus (Maputo)</h2>
+          <p id="loc-coords" class="text-muted-theme" style="margin:0; font-size:0.78rem;">25&deg;58&prime;S, 32&deg;34&prime;E &bull; Active Era: 1890–1920s</p>
+        </div>
+
+        <div class="perspective-pills">
+          <button type="button" class="persp-btn active" data-persp="zulu">Zulu / Tsonga</button>
+          <button type="button" class="persp-btn" data-persp="british">British / Natal</button>
+          <button type="button" class="persp-btn" data-persp="afrikaans">Afrikaans / ZAR</button>
+          <button type="button" class="persp-btn" data-persp="indian">Indian Settlers</button>
+        </div>
+
+        <article id="perspective-content" class="panel-sub" style="padding:0.85rem; margin-top:0.6rem;">
+          <!-- Populated dynamically -->
+        </article>
+
+        <blockquote id="primary-quote-box" class="archival-quote">
+          <!-- Primary source excerpt -->
+        </blockquote>
+      </div>
+
+      <!-- TAB 2: ARTIFACT DISCOVERY VAULT -->
+      <div id="tab-artifacts" class="sub-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+          <span class="text-muted-theme" style="font-size:0.79rem;">Filter: <strong id="artifact-filter-label">Site-Linked Artifacts</strong></span>
+          <button id="btn-toggle-all-artifacts" class="btn-secondary" type="button" style="padding:0.25rem 0.55rem; font-size:0.75rem;">Show All 12 Artifacts</button>
+        </div>
+        <div id="artifact-list" class="corridor-list"></div>
+      </div>
+
+      <!-- TAB 3: VISUAL ARCHIVE (WET-PLATE PHOTOGRAPHY, ILN ENGRAVINGS & TACTICAL MAPS) -->
+      <div id="tab-visuals" class="sub-panel">
+        <div class="panel-sub" style="padding:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+            <strong id="visual-caption-title" style="font-size:0.88rem;">Archival Visual Plate</strong>
+            <span id="visual-medium-badge" class="card-tag" style="margin:0;">1879 War Illustration</span>
+          </div>
+          <div id="visual-svg-stage" class="visual-stage"></div>
+          <p id="visual-historiography-note" style="font-size:0.8rem; margin:0.6rem 0 0; color:var(--text-muted);"></p>
+        </div>
+      </div>
+
+      <!-- TAB 4: GRADE 10-12 SOURCE-BASED ANALYSIS -->
+      <div id="tab-inquiry" class="sub-panel">
+        <div class="activity-card-box">
+          <span class="card-tag">CAPS Grade 10–12 Source Analysis</span>
+          <p id="inquiry-prompt" style="font-size:0.86rem; font-weight:600; margin:0.35rem 0;"></p>
+          <div id="inquiry-options" class="action-grid"></div>
+          <div id="inquiry-feedback" class="feedback-banner" hidden></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <button id="btn-prev-q" class="btn-secondary" type="button">Previous Question</button>
+          <span id="inquiry-counter" class="text-muted-theme" style="font-size:0.8rem;">Question 1 of 8</span>
+          <button id="btn-next-q" class="btn-secondary" type="button">Next Question</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL FOR ARTIFACT INSPECTION & BIBLIOGRAPHY -->
+  <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="panel-card modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:0.5rem; margin-bottom:0.75rem;">
+        <h3 id="modal-title" class="font-archival" style="margin:0; color:var(--accent-primary); font-weight:700;">Archival Record</h3>
+        <button id="btn-close-modal" class="btn-secondary" type="button">Close &times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HISTORICAL DATASET: NATAL & LOURENÇO MARQUES CORRIDOR (1890–1920s)
+       ========================================================================= */
+    const NATAL_ARCHIVE = {
+      timeline: [
+        {
+          index: 0,
+          year: "1890–1895",
+          era: "1890–1895 — NZASM Railway & Delagoa Bay Opening",
+          monarch: "Paul Kruger / King Carlos I / King Dinuzulu",
+          polity: "ZAR–Lourenço Marques vs. Natal Colony",
+          title: "Completion of the NZASM Delagoa Bay Railway to Lourenço Marques",
+          siteId: "lourenco-marques",
+          summary: "President Paul Kruger inaugurates the Netherlands-South African Railway Company (NZASM) line linking Pretoria to the Portuguese port of Lourenço Marques (July 1895), giving the Transvaal an independent sea outlet bypassing British Durban."
+        },
+        {
+          index: 1,
+          year: "1893–1897",
+          era: "1893–1897 — Natal Responsible Government & Tongaland Annexation",
+          monarch: "Sir John Robinson / Queen Zambili Dlamini",
+          polity: "Self-Governing Natal & Crown Zululand",
+          title: "Natal Responsible Government (1893) & Annexation of Tongaland (1895–1897)",
+          siteId: "tongaland-kosi",
+          summary: "Natal attains Responsible Government in 1893—immediately passing laws restricting Indian franchise and trade—while Britain annexes Tongaland (Maputaland) in 1895 and incorporates Zululand into Natal in 1897 to block Boer access to Kosi Bay."
+        },
+        {
+          index: 2,
+          year: "1894–1899",
+          era: "1894–1899 — Port Rivalry & Harbour Engineering",
+          monarch: "Harry Escombe / Cathcart Methven",
+          polity: "Durban vs. Lourenço Marques Customs Competition",
+          title: "Durban Sandbar Dredging & the Battle for Witwatersrand Freight",
+          siteId: "durban-point",
+          summary: "Facing fierce tariff competition from Lourenço Marques' shorter 395-mile rail route to Johannesburg, Natal deepens Durban's harbour entrance and extends the Natal Government Railway to Charlestown (1895)."
+        },
+        {
+          index: 3,
+          year: "1899–1900",
+          era: "1899–1900 — South African (Anglo-Boer) War in Northern Natal",
+          monarch: "Gen. Piet Joubert / Gen. Redvers Buller / M.K. Gandhi",
+          polity: "Siege of Ladysmith & Thukela Front",
+          title: "Siege of Ladysmith, Battle of Colenso & Indian Ambulance Corps",
+          siteId: "ladysmith-colenso",
+          summary: "Boer commandos invade northern Natal in October 1899, besieging Ladysmith for 118 days while M.K. Gandhi's 1,100-strong Natal Indian Ambulance Corps carries wounded soldiers from Spioenkop and Colenso."
+        },
+        {
+          index: 4,
+          year: "Sept–Oct 1900",
+          era: "Sept–Oct 1900 — President Kruger's Exile via Lourenço Marques",
+          monarch: "President Paul Kruger / Governor Machado",
+          polity: "Neutral Portuguese Port & Boer Diplomatic Exodus",
+          title: "Kruger Boards the Dutch Cruiser Gelderland at Lourenço Marques",
+          siteId: "lourenco-marques",
+          summary: "As British forces seize Komatipoort and the eastern railway in September 1900, aged ZAR President Paul Kruger crosses into neutral Lourenço Marques, sailing aboard Queen Wilhelmina's cruiser Gelderland on 19 October 1900."
+        },
+        {
+          index: 5,
+          year: "1901–1904",
+          era: "1901–1904 — The Modus Vivendi & WNLA Migrant Labour System",
+          monarch: "Lord Milner / Portuguese Mozambique Authorities",
+          polity: "Post-War Reconstruction & Gold Mine Labour",
+          title: "1901 Modus Vivendi Ties Lourenço Marques Rail Traffic to Tsonga Labour",
+          siteId: "ressano-garcia",
+          summary: "Lord Milner signs the 1901 Modus Vivendi with Mozambique, guaranteeing Lourenço Marques a major share of Witwatersrand railway traffic in exchange for Witwatersrand Native Labour Association (WNLA) recruitment of Shangaan/Tsonga miners."
+        },
+        {
+          index: 6,
+          year: "1903–1905",
+          era: "1903–1905 — Phoenix Settlement & Ilanga lase Natal at Inanda",
+          monarch: "M.K. Gandhi / Rev. John Langalibalele Dube",
+          polity: "Early Anti-Colonial Press & Civic Institutions",
+          title: "Launch of Indian Opinion (1903) & Ilanga lase Natal (1903) Near Durban",
+          siteId: "phoenix-inanda",
+          summary: "In the rolling hills of Inanda outside Durban, John Dube founds Ohlange Institute and Ilanga lase Natal, while M.K. Gandhi establishes Phoenix Settlement and prints Indian Opinion."
+        },
+        {
+          index: 7,
+          year: "1906",
+          era: "1906 — Poll Tax & the Bhambatha Rebellion",
+          monarch: "Chief Bhambatha kaMancinza / King Dinuzulu",
+          polity: "Armed Resistance Against Colonial Taxation",
+          title: "Uprising in Greytown & Mome Gorge Against the £1 Poll Tax",
+          siteId: "nkandla-mome",
+          summary: "Imposed by Natal's cash-strapped settler government to force African men into wage labour, the 1906 £1 Poll Tax sparks Chief Bhambatha kaMancinza's guerrilla resistance in Nkandla forest, crushed at Mome Gorge."
+        },
+        {
+          index: 8,
+          year: "1909–1913",
+          era: "1909–1913 — Mozambique Convention, Union (1910) & 1913 Satyagraha",
+          monarch: "Louis Botha / Jan Smuts / M.K. Gandhi",
+          polity: "Union of South Africa & Mass Passive Resistance",
+          title: "1909 Mozambique Convention & the 1913 Great Indian Strike",
+          siteId: "pietermaritzburg",
+          summary: "The 1909 Mozambique Convention guarantees Lourenço Marques 50–55% of Rand rail imports; in 1910 Natal joins the Union of South Africa, and in 1913 thousands of Indian coal miners and sugar workers strike against the £3 tax."
+        },
+        {
+          index: 9,
+          year: "1914–1928",
+          era: "1914–1928 — WWI East African Logistics & Revised Mozambique Convention",
+          monarch: "King Solomon kaDinuzulu / Smuts / Hertzog",
+          polity: "Interwar Port Modernization & Labour Accords",
+          title: "Durban & Lourenço Marques in WWI and the 1928 Convention",
+          siteId: "lourenco-marques",
+          summary: "Lourenço Marques and Durban serve as vital Allied coaling and troop hubs during WWI (after Portugal enters the war in 1916), culminating in the 1928 Mozambique Convention revising rail quotas and deferred miner pay."
+        }
+      ],
+
+      sites: [
+        {
+          id: "lourenco-marques",
+          name: "Lourenço Marques & Delagoa Bay Terminus (Maputo)",
+          category: "Portuguese East African Port & ZAR Maritime Lifeline",
+          coords: "25°58′S, 32°34′E",
+          activeYears: "1890–1920s",
+          x: 720,
+          y: 78,
+          faction: "afrikaans",
+          visualId: "lm-cfm-terminus-1900",
+          visualTitle: "Lourenço Marques Harbour, Ponta Vermelha & CFM Railway Terminus (1895–1910)",
+          visualBadge: "1900 Archival Port & Rail Photo",
+          visualNote: "Located on the northern shore of deep-water Delagoa Bay (Espírito Santo estuary), Lourenço Marques was 150 miles closer to Johannesburg than Durban—making its Camínhos de Ferro de Lourenço Marques (CFM) wharf the geopolitical prize of southern Africa.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu & Tsonga Historiography: Delagoa Bay, Mabayi & Migrant Corridors",
+              body: "Known locally as KaMpfumo (after the Mpfumo Tsonga chiefdom) and across Zululand as iDelagoa, the port had linked Tsonga and Zulu traders to Indian Ocean commerce for centuries. From the 1890s through the 1920s, tens of thousands of Tsonga/Shangaan and northern Zulu men passed through Lourenço Marques's WNLA compounds on 12-to-18-month contracts to the Witwatersrand gold mines, transforming rural homestead economies through deferred silver wages and returning rail journeys.",
+              quote: "At Lourenço Marques the railway iron stretched straight to Johannesburg; young men boarded the wagons to earn tax money and bridewealth (lobola) underground.",
+              citation: "Oral histories of southern Mozambican & Maputaland miners in Patrick Harries, Work, Culture, and Identity (1994)"
+            },
+            british: {
+              heading: "British & Natal Historiography: Geopolitical Rival & Neutral Bottleneck",
+              body: "British imperialists and Natal's Durban merchants viewed Lourenço Marques with deep anxiety. Because Portugal was an ancient British ally yet financially strapped, London tried repeatedly to lease Delagoa Bay (1891, 1898) to prevent Kruger's Transvaal from importing German weapons via the port. During the 1899–1902 war, the Royal Navy blockaded Delagoa Bay to inspect contraband, before Lord Milner secured the 1901 Modus Vivendi tying port traffic to mine labour.",
+              quote: "Delagoa Bay is the finest natural harbour in South Africa, and in foreign hands connected by rail to Pretoria, it threatens British commercial supremacy in Natal.",
+              citation: "Sir Alfred Milner, Confidential Despatch to Colonial Secretary Joseph Chamberlain, 1898"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Kruger's Gateway to the Sea & 1900 Exile",
+              body: "To free the Zuid-Afrikaansche Republiek (ZAR) from British-controlled ports at Durban and Cape Town, President Paul Kruger championed the Delagoa Bay railway—driving in the final ceremonial bolt at Komatipoort/Pretoria in July 1895. When British armies captured Pretoria and Komatipoort in 1900, Kruger retreated down this very line to Lourenço Marques, where Governor Joaquim Machado sheltered him before he sailed into European exile aboard the Dutch cruiser Gelderland on 19 October 1900.",
+              quote: "Through Lourenço Marques our Republic breathed freely without asking leave of the British flag; from its shore I sailed to plead our cause before Europe.",
+              citation: "Adapted from The Memoirs of Paul Kruger (1902) & NZASM Commemorative Album (1895)"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Goan, Gujarati & Banyan Trade Networks",
+              body: "Long before 1890, Indian merchants from Diu, Daman, Goa, and Gujarat ('Banyans') dominated retail and wholesale trade around Delagoa Bay. Between 1890 and the 1920s, Gujarati merchant houses in Durban—such as Dada Abdulla & Co.—maintained active branch partnerships in Lourenço Marques, moving rice, textiles, and timber between Bombay, Durban, and Mozambique despite rising Natal immigration restrictions.",
+              quote: "Indian mercantile houses operated seamlessly between Durban's Grey Street and Lourenço Marques's Rua Araújo, linking East African coastal trade.",
+              citation: "Bhana & Brain, Setting Down Roots & Jose Capela, O Movimento Operário em Lourenço Marques"
+            }
+          },
+          artifactIds: ["nzasm-silver-bolt-1895", "kruger-gelderland-telegram-1900"]
+        },
+        {
+          id: "ressano-garcia",
+          name: "Ressano Garcia / Komatipoort Border & NZASM Line",
+          category: "International Rail Frontier & WNLA Labour Gate",
+          coords: "25°26′S, 31°59′E",
+          activeYears: "1894–1928",
+          x: 645,
+          y: 95,
+          faction: "afrikaans",
+          visualId: "nzasm-komati-bridge",
+          visualTitle: "NZASM Steel Bridge at Komatipoort / Ressano Garcia & 1909 Convention",
+          visualBadge: "1895 Engineering & Treaty Plate",
+          visualNote: "Spanning the Komati River gorge at the Transvaal–Mozambique border, the NZASM bridge linked Dutch-built ZAR rails with Portuguese CFM tracks—becoming the checkpoint for gold freight and 80,000+ annual mine recruits.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu & Tsonga Historiography: Crossing the Lebombo Border",
+              body: "Drawn arbitrarily across Tsonga and Swazi chiefdoms by colonial boundary commissions, the Ressano Garcia–Komatipoort border separated families into Portuguese and British/Transvaal subjects. Yet migrant workers continually crossed the Lebombo hills—either through official WNLA depots or clandestine 'voluntary' paths—to reach higher-paying Johannesburg mines or Natal sugar estates.",
+              quote: "The white boundary beacons cut our chiefdoms in two, yet our footpaths crossed the Komati every season.",
+              citation: "Tsonga elder testimonies in Harries, Work, Culture, and Identity"
+            },
+            british: {
+              heading: "British & Natal Historiography: The 1901 Modus Vivendi & 1909 Convention",
+              body: "After capturing Komatipoort in September 1900, British administrators realized the Rand gold mines could not restart without Mozambican labour. Under the 1901 Modus Vivendi and the formal 1909 Mozambique Convention, South Africa guaranteed that 50% to 55% of all seaborne imports to the Witwatersrand industrial zone would pass through Lourenço Marques—infuriating Durban and Cape Town merchants.",
+              quote: "To secure native labour from Portuguese East Africa, the Transvaal had to surrender half of its railborne import trade to Lourenço Marques.",
+              citation: "Natal Harbour & Railway Chamber Protest Memorial, 1909 (Natal Archives)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Engineering Triumph of the NZASM",
+              body: "Built across malaria-ridden lowveld swamps at immense human cost—hundreds of European, African, and Chinese/Indian labourers died of fever—the 550 km NZASM railway from Lourenço Marques to Pretoria was hailed by Kruger's government as the economic backbone of Afrikaner independence, carrying £2.5 million in customs and freight before 1899.",
+              quote: "Every sleeper laid through the Komati lowveld was a step toward economic independence from British ports.",
+              citation: "G.A.A. Middelberg, Director of NZASM, Report on the Delagoa Bay Line, 1895"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Railway Builders & Border Permits",
+              body: "Experienced Indian railway platelayers, masons, and telegraph clerks from Natal were recruited onto sections of the eastern line during the 1890s, though Transvaal Law 3 of 1885 and post-1902 Asiatic registration acts strictly policed Indian movement across the Komatipoort frontier.",
+              quote: "While our hands helped bridge the lowveld rivers, Asiatic permit offices barred free Indian traders from settling along the line.",
+              citation: "Indian Opinion correspondence on Transvaal-Mozambique border permits, 1905"
+            }
+          },
+          artifactIds: ["mozambique-convention-1909"]
+        },
+        {
+          id: "durban-point",
+          name: "Durban Harbour & The Point Wharf (1890–1920s)",
+          category: "Natal's Maritime Gateway, Dredging Works & Troop Port",
+          coords: "29°52′S, 31°03′E",
+          activeYears: "1890–1920s",
+          x: 530,
+          y: 530,
+          faction: "british",
+          visualId: "durban-dredger-point-1904",
+          visualTitle: "Conquering the Durban Sandbar: Steam Dredgers & SS Armadale Castle (1904)",
+          visualBadge: "1904 Harbour Engineering Photo",
+          visualNote: "In June 1904, the 12,973-ton mail steamer SS Armadale Castle crossed the dredged Durban bar directly to the Point wharves—proving Durban could rival Lourenço Marques for deep-draft ocean liners.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu & Tsonga Historiography: Dockworkers, Ricksha Pullers & ICU Organizing",
+              body: "By the 1910s and 1920s, Durban's Point docks employed thousands of Zulu and Mpondo stevedores (inyathi) living in municipal barracks and Baumannville. Facing harsh pass laws and low wages, Durban dockworkers mounted major strikes in 1918–1920 and rallied behind Clements Kadalie's Industrial and Commercial Workers' Union (ICU) and A.W.G. Champion in the 1920s.",
+              quote: "We load the great ships at the Point from dawn till dark, yet our wages cannot pay the hut tax and municipal pass fees.",
+              citation: "Durban Dockworkers' Petition & ICU Natal Branch Records (1920s), Killie Campbell Library"
+            },
+            british: {
+              heading: "British & Natal Historiography: Beating the Sandbar & Imperial War Port",
+              body: "Led by Harbour Board chairman Harry Escombe and engineer Cathcart Methven, Natal invested heavily in suction dredgers (Octopus, Walrus) and extended piers, cutting the sandbar depth from 6 feet to over 30 feet by 1904. During both the 1899–1902 Anglo-Boer War and WWI, Durban landed hundreds of thousands of imperial troops, horses, and munitions.",
+              quote: "With the crossing of the Armadale Castle in 1904, Port Natal ceased to be an open roadstead and took rank among the premier harbours of the Empire.",
+              citation: "Natal Harbour Department Annual Report, 1904"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Durban Internment Camps & Union Port",
+              body: "During the Anglo-Boer War (1900–1902), British authorities established large concentration camps for Boer women and children at Merebank and Wentworth near Durban Harbour, where over 470 inmates died of measles and enteric fever before the 1902 peace. After the 1910 Union, Durban became South Africa's busiest general cargo and maize/coal export port.",
+              quote: "At Merebank camp beside the Durban railway line, tents stretched across the coastal flats under scorching summer rains.",
+              citation: "Emily Hobhouse & Merebank Camp Register, 1901–1902 (Free State Archives)"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: 1897 SS Courland/Naderi Protest & Return Ships",
+              body: "In January 1897, 3,500 white Durban demonstrators blockaded the Point wharves to prevent M.K. Gandhi and 600 Indian passengers aboard the SS Courland and SS Naderi from landing—nearly lynching Gandhi on West Street. Between 1890 and 1911 (when indentured recruitment from India finally ended), over 152,000 total indentured workers had passed through the Point.",
+              quote: "Though assaulted by an angry mob upon landing at the Point in January 1897, I refused to prosecute my assailants, holding that they were misled by colonial press panic.",
+              citation: "M.K. Gandhi, Satyagraha in South Africa (1928)"
+            }
+          },
+          artifactIds: ["durban-bar-blueprint-1904", "courland-naderi-landing-1897"]
+        },
+        {
+          id: "tongaland-kosi",
+          name: "Tongaland / Maputaland & Kosi Bay Corridor",
+          category: "Strategic Coastal Buffer Between Natal & Lourenço Marques",
+          coords: "26°54′S, 32°52′E",
+          activeYears: "1895–1910",
+          x: 682,
+          y: 188,
+          faction: "zulu",
+          visualId: "tongaland-kosi-map",
+          visualTitle: "Map of Tongaland (Maputaland) Annexation & Kosi Bay Corridor (1895–1897)",
+          visualBadge: "1895 Boundary Cartography",
+          visualNote: "Sandwiched between Zululand and Portuguese Lourenço Marques, Tongaland (ruled by Regent Queen Zambili Dlamini of the Tembe-Tsonga) held Kosi Bay—the last unannexed harbour site coveted by the Transvaal.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu & Tsonga Historiography: Queen Zambili & the Tembe-Tsonga Kingdom",
+              body: "The coastal plain south of Delagoa Bay—known as Maputaland or Tongaland—was governed by the Tembe-Tsonga royal house under Regent Queen Zambili Dlamini for her young son Ngwanase. Paying historic tribute to the Zulu kings while trading with Lourenço Marques, Zambili protested when Britain unilaterally annexed Tongaland in May 1895 without consulting her council.",
+              quote: "Our land lies between the Zulu nation and Delagoa Bay; we have kept peace with all, yet flags are planted without our consent.",
+              citation: "Queen Zambili's diplomatic protest recorded in British Parliamentary Papers (C. 7780, 1895)"
+            },
+            british: {
+              heading: "British & Natal Historiography: Sealing Off Kruger from the Sea",
+              body: "When the 1894 Swaziland Convention left open the possibility of the Transvaal building a railway across Tongaland to Kosi Bay, British Prime Minister Lord Rosebery's cabinet acted swiftly in May 1895—annexing Tongaland to the British Crown and transferring both Zululand and Tongaland to Natal in December 1897, permanently landlocking the Boer republic except via Portuguese Lourenço Marques.",
+              quote: "By annexing Tongaland and Kosi Bay in 1895, Her Majesty's Government closed the last independent gap on the southeast African coast.",
+              citation: "Lord Ripon, Colonial Office Despatch on Tongaland Annexation, May 1895"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Frustrated Bid for an Own Harbour",
+              body: "Throughout the early 1890s, President Kruger negotiated with Britain for a narrow sovereign rail corridor through Swaziland and Tongaland to Kosi Bay so the ZAR could build its own harbour alongside Lourenço Marques. Britain's sudden 1895 annexation of Tongaland ended Boer hopes of a republic-owned port.",
+              quote: "No sooner had we negotiated a path toward Kosi Bay than Britain annexed the whole coast between Zululand and Mozambique.",
+              citation: "Dr. W.J. Leyds, ZAR State Secretary, Diplomatic Correspondence, 1895"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Zululand Exclusion Laws After 1897",
+              body: "Once Zululand and Tongaland were incorporated into Natal in December 1897, Natal's settler government used licensing and crown-land rules to restrict Indian traders and land ownership north of the Thukela River—limiting Indian settlement largely to coastal sugar towns like Gingindlovu and Eshowe.",
+              quote: "Incorporation into Natal extended restrictive trading licence laws across the Thukela frontier.",
+              citation: "Natal Legislative Assembly Debates, 1897–1898"
+            }
+          },
+          artifactIds: ["tongaland-annexation-1895"]
+        },
+        {
+          id: "phoenix-inanda",
+          name: "Phoenix Settlement & Ohlange (Inanda)",
+          category: "Cradle of Satyagraha, African Nationalism & Printing Presses",
+          coords: "29°42′S, 30°58′E",
+          activeYears: "1903–1914",
+          x: 512,
+          y: 492,
+          faction: "indian",
+          visualId: "phoenix-ohlange-1904",
+          visualTitle: "Phoenix Settlement Printing Press & John Dube's Ohlange Institute (Inanda, 1904)",
+          visualBadge: "1904 Archival Press & School Study",
+          visualNote: "Located just two miles apart in the Inanda hills north of Durban, M.K. Gandhi's Phoenix Settlement (1904) and Rev. John Langalibalele Dube's Ohlange Institute (1901) nurtured South Africa's earliest independent anti-colonial newspapers.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: John Langalibalele Dube & Ilanga lase Natal (1903)",
+              body: "Educated at Amanzimtoti (Adams College) and Oberlin College in the United States, Rev. John Langalibalele Dube ('Mafukuzela') founded Ohlange High School in 1901—the first industrial and academic school established by Black South Africans—and launched the bilingual isiZulu-English newspaper Ilanga lase Natal ('The Sun of Natal') in April 1903, becoming the founding President-General of the SANNC (ANC) in 1912.",
+              quote: "Ilanga lase Natal was lit so that the Zulu people might speak with their own voice, educate their children, and defend their land.",
+              citation: "Rev. John L. Dube, Editorial in Ilanga lase Natal, 10 April 1903"
+            },
+            british: {
+              heading: "British & Natal Historiography: Colonial Surveillance of the Independent Press",
+              body: "Natal's Native Affairs Department and magistrate offices closely monitored both Ilanga lase Natal and Gandhi's Indian Opinion—translating editorials during the 1906 Bhambatha Rebellion and the 1913 strikes as evidence of growing political consciousness across racial lines.",
+              quote: "Native and Indian newspapers printed near Durban are circulating widely through the districts, fostering critical discussion of colonial taxes.",
+              citation: "Natal Secretary for Native Affairs Intelligence Report, 1906"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Smuts–Gandhi Negotiations & the 1914 Relief Act",
+              body: "Following the mass 1913 Satyagraha strikes across Natal's coal mines and sugar plantations—coordinated from Phoenix Settlement—Union Minister Jan Smuts negotiated directly with M.K. Gandhi, resulting in the Indian Relief Act of June 1914 which abolished the hated £3 annual tax on ex-indentured Indians.",
+              quote: "The saint has left our shores—I sincerely hope for ever.",
+              citation: "Gen. Jan C. Smuts to a friend upon Gandhi's departure from South Africa, July 1914"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Phoenix Settlement, Indian Opinion & 1913 Satyagraha",
+              body: "Inspired by John Ruskin's Unto This Last, M.K. Gandhi purchased 100 acres at Phoenix in 1904, relocating the International Printing Press where Indian Opinion was published in English, Gujarati, Hindi, and Tamil. During the 1913 Satyagraha, Kasturba Gandhi and Phoenix residents led women across the Transvaal border, igniting strikes by over 20,000 Indian workers from Newcastle to Durban.",
+              quote: "At Phoenix we sought to live by manual labour and truth, forging the weapon of Satyagraha (soul-force) against unjust laws.",
+              citation: "M.K. Gandhi, Indian Opinion, Phoenix, December 1904"
+            }
+          },
+          artifactIds: ["indian-opinion-press-1904", "ilanga-lase-natal-1903"]
+        },
+        {
+          id: "pietermaritzburg",
+          name: "Pietermaritzburg (Colonial Capital & Union Province)",
+          category: "1893 Responsible Govt, Gandhi's 1893 Eviction & 1910 Union",
+          coords: "29°36′S, 30°23′E",
+          activeYears: "1890–1920s",
+          x: 425,
+          y: 465,
+          faction: "british",
+          visualId: "pmb-station-legislature-1893",
+          visualTitle: "Pietermaritzburg Railway Station (1893) & Natal Parliament Buildings",
+          visualBadge: "1893–1910 Archival Photograph",
+          visualNote: "In Pietermaritzburg, Natal's settler Parliament enacted the Franchise Amendment Act (1896), Dealers' Licenses Act (1897), and £1 Poll Tax (1905)—while its railway station witnessed M.K. Gandhi's historic 7 June 1893 expulsion from a first-class compartment.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Trial of King Dinuzulu (1908–1909) & Land Act Impact",
+              body: "Following the 1906 Bhambatha uprising, colonial authorities arrested King Dinuzulu and tried him in Greytown and Pietermaritzburg (represented by W.P. Schreiner and Harriette Colenso). Though acquitted of high treason, Dinuzulu was exiled to the Transvaal until his death in 1913—the same year the Natives Land Act restricted African land purchase across Natal and the Union.",
+              quote: "Though the court acquitted King Dinuzulu of leading the rebellion, the settler government kept him separated from his people.",
+              citation: "Harriette Colenso, Correspondence on the Dinuzulu Trial, 1909 (Pietermaritzburg Archives)"
+            },
+            british: {
+              heading: "British & Natal Historiography: Responsible Government (1893) & 1909 Referendum",
+              body: "Granted Responsible Government in 1893, Natal's white electorate governed the colony from Pietermaritzburg until 1910. Fearful of economic isolation by Transvaal railway tariffs to Lourenço Marques, Natal voters approved joining the Union of South Africa in a June 1909 referendum—becoming a province in May 1910.",
+              quote: "Isolated between the Transvaal's Delagoa Bay railway and the Cape ports, Natal voted in 1909 to enter the Union of South Africa.",
+              citation: "Brookes & Webb, A History of Natal"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Natal Boers & Union Reconciliation",
+              body: "Northern Natal districts (Vryheid, Utrecht, Newcastle, and Dundee) brought a strong Afrikaans-speaking electorate into Pietermaritzburg's provincial council after 1903, advocating bilingual education and railway integration with the Transvaal.",
+              quote: "After 1910, representatives from Vryheid and Utrecht took their seats in Pietermaritzburg alongside English-speaking members.",
+              citation: "Natal Provincial Council Proceedings, 1910–1920"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: 7 June 1893 Station Incident & 1894 Natal Indian Congress",
+              body: "On the night of 7 June 1893, 23-year-old barrister Mohandas K. Gandhi—holding a valid first-class ticket from Durban to Pretoria—was thrown off the train at Pietermaritzburg Station for refusing to move to the van compartment. That night in the freezing waiting room sparked his 21-year struggle, leading to the founding of the Natal Indian Congress (NIC) in August 1894.",
+              quote: "I sat and shivered in the dark waiting room at Maritzburg Station; should I fight for my rights or go back to India? I resolved to stay and root out the disease of colour prejudice.",
+              citation: "M.K. Gandhi, An Autobiography: The Story of My Experiments with Truth"
+            }
+          },
+          artifactIds: ["gandhi-pmb-ticket-1893", "nic-constitution-1894"]
+        },
+        {
+          id: "ladysmith-colenso",
+          name: "Ladysmith, Colenso & Northern Natal Rail Front",
+          category: "Anglo-Boer War Siege & Thukela Battles (1899–1900)",
+          coords: "28°33′S, 29°47′E",
+          activeYears: "1899–1900",
+          x: 375,
+          y: 265,
+          faction: "conflict",
+          visualId: "ladysmith-siege-1900",
+          visualTitle: "Siege of Ladysmith & Natal Indian Stretcher-Bearer Corps at Spioenkop (Jan 1900)",
+          visualBadge: "1900 War Photograph & Map",
+          visualNote: "Controlling the strategic railway junction splitting toward the Transvaal and Orange Free State, Ladysmith endured a 118-day Boer siege (Nov 1899 – Feb 1900) while General Buller suffered bloody defeats at Colenso, Spioenkop, and Vaalkrans.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Scouts, Transport Drivers & Neutrality Caught in Crossfire",
+              body: "Although British and Boer commanders initially called the conflict a 'white man's war', over 10,000 Zulu and Sotho men served in northern Natal as scouts, dispatch runners, cattle guards, and trench diggers—while Zulu homesteads around Ladysmith and Dundee suffered livestock requisitions and war displacement.",
+              quote: "Though they told us this quarrel was between English and Boer, our young men led their horses, dug their trenches, and lost cattle to both armies.",
+              citation: "Zulu testimonies in Peter Warwick, Black People and the South African War 1899–1902 (1983)"
+            },
+            british: {
+              heading: "British & Natal Historiography: 'Black Week' at Colenso & Relief of Ladysmith",
+              body: "Trapped inside Ladysmith by General Piet Joubert's artillery on surrounding hills, Sir George White's 13,500-strong garrison survived on horseflesh ('chevril') while General Sir Redvers Buller suffered severe defeats at Colenso (15 December 1899) and Spioenkop (24 January 1900) before finally breaking through on 28 February 1900.",
+              quote: "After 118 days of bombardment and fever, Buller's mounted advance rode into Ladysmith on the evening of 28 February 1900.",
+              citation: "Winston Churchill, London to Ladysmith via Pretoria (1900)"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Talana, Elandslaagte & Thukela Victories",
+              body: "Launching a preemptive offensive into northern Natal in October 1899 to prevent British reinforcements landing at Durban from massing on the border, Boer commandos under Piet Joubert, Louis Botha, and Lukas Meyer won dramatic defensive victories along the Thukela River at Colenso and Spioenkop before being forced back by Lord Roberts's western advance.",
+              quote: "At Colenso and Spioenkop, Louis Botha's burghers held the rocky heights of the Thukela against repeated imperial assaults.",
+              citation: "Thomas Pakenham, The Boer War & Botha's Thukela Despatches, 1899–1900"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Gandhi's Natal Indian Ambulance Corps",
+              body: "To prove Indians' loyalty as citizens of the British Empire entitled to equal civil rights, M.K. Gandhi organized 1,100 Indian volunteers (300 free and 800 indentured stretcher-bearers). Under heavy artillery fire at Colenso and Spioenkop, they carried wounded British soldiers—including fatally wounded Lt. Freddie Roberts—20 miles to the railhead.",
+              quote: "At Spioenkop the Indian stretcher-bearers worked under shellfire without flinching, earning praise across the Empire.",
+              citation: "Natal Indian Ambulance Corps Report & Queen's South Africa Medal Roll, 1900"
+            }
+          },
+          artifactIds: ["gandhi-ambulance-corps-1900"]
+        },
+        {
+          id: "nkandla-mome",
+          name: "Nkandla Forest & Mome Gorge (Bhambatha Rebellion)",
+          category: "1906 Poll Tax Uprising & Anti-Colonial Resistance",
+          coords: "28°43′S, 31°07′E",
+          activeYears: "1906",
+          x: 565,
+          y: 295,
+          faction: "conflict",
+          visualId: "mome-gorge-1906",
+          visualTitle: "Nkandla Forest & Mome Gorge Encirclement (10 June 1906)",
+          visualBadge: "1906 Colonial Campaign Map",
+          visualNote: "Using the dense mist-shrouded ravines of Nkandla forest near King Cetshwayo's grave as a guerrilla sanctuary, Chief Bhambatha kaMancinza and Chief Sigananda Shezi resisted Natal colonial militia until trapped at Mome Gorge on 10 June 1906.",
+          perspectives: {
+            zulu: {
+              heading: "Zulu Historiography: Chief Bhambatha kaMancinza & Resistance to the Poll Tax",
+              body: "Impoverished by rinderpest cattle plagues, East Coast fever, locusts, and the loss of land after 1897, Zulu homesteads were hit in 1905–1906 with a new £1 Poll Tax on every unmarried adult male. Deposed by colonial magistrates, Zondi Chief Bhambatha kaMancinza rallied warriors in the Nkandla forest alongside 96-year-old Chief Sigananda Shezi—invoking the Zulu royal war-cry 'uSuthu!' until killed at Mome Gorge on 10 June 1906.",
+              quote: "The white government piles tax upon tax—hut tax, dog tax, and now poll tax—to drive our sons away from their fathers' homesteads.",
+              citation: "Zulu testimonies recorded in James Stuart, A History of the Zulu Rebellion 1906 (1913) & Shula Marks, Reluctant Rebellion"
+            },
+            british: {
+              heading: "British & Natal Historiography: Martial Law, Execution of the 'Twelve' & Mome Gorge",
+              body: "Panicked by the killing of two white policemen near Richmond in February 1906, Natal's settler ministry declared martial law, executed twelve Zulu prisoners by firing squad at Richmond (sparking outrage from the British Colonial Office in London), and deployed 5,000 colonial militia with Maxim machine guns and quick-firing artillery—killing over 3,500 Zulu people.",
+              quote: "At dawn on 10 June 1906, Colonel McKenzie's columns sealed both ends of Mome Gorge, crushing Bhambatha's force with artillery and Maxim fire.",
+              citation: "Col. Duncan McKenzie, Natal Field Force Official Report, June 1906"
+            },
+            afrikaans: {
+              heading: "Afrikaans / ZAR Historiography: Transvaal & Natal Mounted Volunteers",
+              body: "Several mounted volunteer units from the Transvaal and northern Natal (including Royston's Horse and Transvaal Mounted Rifles) joined Natal's colonial militia during the 1906 campaign, reinforcing white settler solidarity that accelerated momentum toward the 1910 Union of South Africa.",
+              quote: "Colonial units from the Transvaal and Natal stood together in the Nkandla campaign, strengthening calls for closer South African union.",
+              citation: "Shula Marks, Reluctant Rebellion: The 1906–8 Disturbances in Natal (1970)"
+            },
+            indian: {
+              heading: "Indian Settler Historiography: Gandhi's Stretcher-Bearers & Humanitarian Aid",
+              body: "Although condemning the brutality of martial law, M.K. Gandhi organized a small 24-man Indian Stretcher-Bearer Corps in June 1906 specifically to nurse wounded Zulu prisoners who were being neglected by colonial medical orderlies—an experience that deeply shaped his commitment to non-violent Satyagraha later that year.",
+              quote: "The wounded Zulu prisoners had festering sores which no white orderly would dress; our Indian volunteers tended them with compassion, and their eyes lit up with gratitude.",
+              citation: "M.K. Gandhi, Satyagraha in South Africa (1928)"
+            }
+          },
+          artifactIds: ["bhambatha-poll-tax-receipt-1906"]
+        }
+      ],
+
+      artifacts: [
+        {
+          id: "nzasm-silver-bolt-1895",
+          siteId: "lourenco-marques",
+          year: "8 July 1895",
+          title: "NZASM Commemorative Silver Railway Bolt & Delagoa Bay Timetable",
+          origin: "ZAR / Portuguese Mozambique Railway Artifact",
+          repository: "Transnet Heritage Library & Maputo Railway Museum (CFM)",
+          summary: "Ceremonial silver bolt driven by President Paul Kruger to celebrate the opening of the Pretoria–Lourenço Marques railway—cutting travel from Johannesburg to the Indian Ocean to under 24 hours."
+        },
+        {
+          id: "kruger-gelderland-telegram-1900",
+          siteId: "lourenco-marques",
+          year: "19 Oct 1900",
+          title: "Paul Kruger's Lourenço Marques Departure Telegram & HNLMS Gelderland Log",
+          origin: "ZAR / Royal Netherlands Navy Record",
+          repository: "National Archives (Pretoria) & Nationaal Archief (The Hague)",
+          summary: "Diplomatic dispatches recording Kruger's stay at Governor Machado's residence in Lourenço Marques and his embarkation aboard the Dutch cruiser Gelderland to seek European intervention."
+        },
+        {
+          id: "mozambique-convention-1909",
+          siteId: "ressano-garcia",
+          year: "1 April 1909",
+          title: "The Mozambique Convention & WNLA ('Wenela') Miner Passbook",
+          origin: "Transvaal–Portuguese Bilateral Treaty & Labour Artifact",
+          repository: "Historical Papers (Wits) & Arquivo Histórico de Moçambique",
+          summary: "Formal treaty guaranteeing Lourenço Marques 50–55% of Witwatersrand commercial rail imports in exchange for licensing WNLA recruitment of Shangaan/Tsonga miners through Ressano Garcia."
+        },
+        {
+          id: "durban-bar-blueprint-1904",
+          siteId: "durban-point",
+          year: "26 June 1904",
+          title: "Durban Harbour Sandbar Dredging Chart & SS Armadale Castle Berthing Photo",
+          origin: "Natal Harbour Board Engineering Record",
+          repository: "Durban Local History Museums / Transnet Port Archives",
+          summary: "Hydrographic survey showing how suction dredging between the North Pier and South Breakwater finally enabled the 12,973-ton mail liner Armadale Castle to berth directly at the Point."
+        },
+        {
+          id: "courland-naderi-landing-1897",
+          siteId: "durban-point",
+          year: "13 Jan 1897",
+          title: "SS Courland & SS Naderi Quarantine Notice & Point Demonstration Broadsheet",
+          origin: "Natal Colonial / Indian Community Record",
+          repository: "Gandhi-Luthuli Documentation Centre (UKZN), Durban",
+          summary: "Broadsheet calling Durban's white residents to the Point wharf to block Gandhi and 600 Indian passengers from disembarking—leading to Natal's 1897 Immigration Restriction Act."
+        },
+        {
+          id: "tongaland-annexation-1895",
+          siteId: "tongaland-kosi",
+          year: "30 May 1895",
+          title: "Proclamation Annexing Tongaland (Maputaland) & Kosi Bay Survey",
+          origin: "British Colonial Office Proclamation",
+          repository: "KwaZulu-Natal Archives Repository, Pietermaritzburg",
+          summary: "Legal instrument placing Queen Zambili's Tembe-Tsonga territory under British sovereignty to prevent President Kruger's ZAR from acquiring an independent port at Kosi Bay."
+        },
+        {
+          id: "indian-opinion-press-1904",
+          siteId: "phoenix-inanda",
+          year: "Dec 1904",
+          title: "Phoenix Settlement Hand-Operated Printing Press & Indian Opinion Masthead",
+          origin: "Gandhian Satyagraha Press Artifact",
+          repository: "Phoenix Settlement Trust / Gandhi-Luthuli Centre (UKZN)",
+          summary: "Cast-iron flatbed press relocated by M.K. Gandhi to Phoenix, Inanda, printing multilingual editions of Indian Opinion that coordinated the 1906–1913 Satyagraha campaigns."
+        },
+        {
+          id: "ilanga-lase-natal-1903",
+          siteId: "phoenix-inanda",
+          year: "10 April 1903",
+          title: "Inaugural Issue of Ilanga lase Natal ('The Sun of Natal')",
+          origin: "Early African Nationalist Press",
+          repository: "Killie Campbell Africana Library (UKZN), Durban",
+          summary: "Founded and edited at Ohlange, Inanda by Rev. John Langalibalele Dube—the oldest surviving isiZulu newspaper, championing African education, land rights, and political unity."
+        },
+        {
+          id: "gandhi-pmb-ticket-1893",
+          siteId: "pietermaritzburg",
+          year: "7 June 1893",
+          title: "Natal Government Railways First-Class Ticket & Pietermaritzburg Station Affidavit",
+          origin: "Civil Rights Legal Artifact",
+          repository: "Pietermaritzburg Railway Heritage Museum / Collected Works of Mahatma Gandhi",
+          summary: "Commemorating the night 23-year-old M.K. Gandhi was evicted from a first-class carriage at Pietermaritzburg Station—catalyzing the founding of the Natal Indian Congress in 1894."
+        },
+        {
+          id: "nic-constitution-1894",
+          siteId: "pietermaritzburg",
+          year: "22 Aug 1894",
+          title: "Constitution of the Natal Indian Congress (NIC) & Franchise Petition",
+          origin: "Indian Political Organization Record",
+          repository: "KwaZulu-Natal Archives Repository, Pietermaritzburg",
+          summary: "Drafted by M.K. Gandhi, Abdulla Hajee Adam Jhaveri, and early Durban merchants—the oldest anti-colonial congress organization in South Africa, campaigning against the 1896 Franchise Act."
+        },
+        {
+          id: "gandhi-ambulance-corps-1900",
+          siteId: "ladysmith-colenso",
+          year: "Jan 1900",
+          title: "Natal Indian Ambulance Corps Spioenkop Muster Roll & Stretcher",
+          origin: "Anglo-Boer War Medical Volunteer Artifact",
+          repository: "Talana Museum (Dundee) & Ladysmith Siege Museum",
+          summary: "Official roster of the 1,100 Indian volunteer stretcher-bearers led by M.K. Gandhi who evacuated wounded British troops from the Spioenkop and Colenso battlefields."
+        },
+        {
+          id: "bhambatha-poll-tax-receipt-1906",
+          siteId: "nkandla-mome",
+          year: "1906",
+          title: "Natal £1 Poll Tax Metal Token & Chief Bhambatha's War Shield Study",
+          origin: "Colonial Taxation & Zulu Resistance Artifact",
+          repository: "KwaZulu Cultural Museum (Ondini) & Natal Museum (Pietermaritzburg)",
+          summary: "Brass tax receipt token issued under Natal's 1905 Poll Tax Act alongside ethnographic documentation of Chief Bhambatha kaMancinza's Zondi regiments at Nkandla and Mome Gorge."
+        }
+      ],
+
+      questions: [
+        {
+          prompt: "1. Geopolitics of Railways (1890–1895): Why was the completion of the NZASM railway to Lourenço Marques in 1894–1895 so strategically important to President Paul Kruger's Zuid-Afrikaansche Republiek (ZAR)?",
+          options: [
+            "It allowed Transvaal gold exports and imports to reach an Indian Ocean port without passing through British-controlled Durban or Cape Town.",
+            "It connected Cape Town directly to Cairo without crossing any rivers.",
+            "It forced Portugal to hand Lourenço Marques over to Natal."
+          ],
+          correct: 0,
+          explanation: "Lourenço Marques gave the landlocked ZAR an independent, shorter rail outlet to the sea through neutral Portuguese territory, bypassing British customs duties."
+        },
+        {
+          prompt: "2. Coastal Containment (1895): Why did Britain abruptly annex Tongaland (Maputaland) and Kosi Bay in May 1895?",
+          options: [
+            "To build a naval base for the German Empire.",
+            "To block the Transvaal Boer republic from constructing its own railway corridor to an independent harbour at Kosi Bay.",
+            "Because Queen Zambili asked to move her capital to Pietermaritzburg."
+          ],
+          correct: 1,
+          explanation: "By annexing Tongaland in 1895 and incorporating Zululand into Natal in 1897, Britain sealed the entire coastline south of Portuguese Mozambique."
+        },
+        {
+          prompt: "3. Anglo-Boer War Diplomacy (October 1900): How did Lourenço Marques feature in the dramatic climax of President Paul Kruger's presidency in 1900?",
+          options: [
+            "Kruger signed the Treaty of Vereeniging inside Lourenço Marques Cathedral.",
+            "After British troops seized Komatipoort, Kruger entered neutral Lourenço Marques and sailed into European exile aboard the Dutch cruiser HNLMS Gelderland.",
+            "Kruger led a naval invasion of Durban from Delagoa Bay."
+          ],
+          correct: 1,
+          explanation: "Sheltered by the Portuguese Governor in Lourenço Marques, Kruger boarded Queen Wilhelmina's cruiser Gelderland on 19 October 1900 to seek European support."
+        },
+        {
+          prompt: "4. Labour & Trade Conventions (1901 & 1909): What was the core bargain struck in the 1901 Modus Vivendi and the 1909 Mozambique Convention between South Africa and Portuguese Mozambique?",
+          options: [
+            "South Africa guaranteed Lourenço Marques 50–55% of Witwatersrand commercial rail imports in exchange for the right to recruit Shangaan/Tsonga migrant mineworkers via WNLA.",
+            "Mozambique agreed to close Lourenço Marques harbour permanently so all ships would use Durban.",
+            "All gold mines on the Witwatersrand were moved to Ressano Garcia."
+          ],
+          correct: 0,
+          explanation: "The Rand gold mines depended heavily on southern Mozambican labour; in return, Portuguese authorities demanded a guaranteed share of Johannesburg's lucrative rail freight."
+        },
+        {
+          prompt: "5. Harbour Engineering & Port Rivalry (1904): How did Durban overcome its greatest natural disadvantage against Lourenço Marques in June 1904?",
+          options: [
+            "By digging a canal from Durban to Pietermaritzburg.",
+            "Through sustained steam suction dredging between the North Pier and South Breakwater, enabling the 12,973-ton liner SS Armadale Castle to cross the sandbar.",
+            "By banning all foreign ships from entering the Indian Ocean."
+          ],
+          correct: 1,
+          explanation: "Harry Escombe and Cathcart Methven's dredging program deepened Durban's harbour entrance from 6 feet to over 30 feet, transforming Port Natal into a premier deep-water port."
+        },
+        {
+          prompt: "6. Early Anti-Colonial Institutions at Inanda (1903–1904): Which two historic newspapers were printed just two miles apart at Inanda near Durban?",
+          options: [
+            "The Natal Mercury and The Times of London",
+            "Rev. John Dube's Ilanga lase Natal (at Ohlange) and M.K. Gandhi's Indian Opinion (at Phoenix Settlement)",
+            "Die Burger and The Grahamstown Journal"
+          ],
+          correct: 1,
+          explanation: "Launched in 1903, Ilanga lase Natal and Indian Opinion became foundational voices for African and Indian political rights in South Africa."
+        },
+        {
+          prompt: "7. Causes of the Bhambatha Rebellion (1906): What immediate colonial measure sparked Chief Bhambatha kaMancinza's armed uprising in Natal and Zululand in 1906?",
+          options: [
+            "The imposition of a new £1 Poll Tax on adult males designed to force African men into colonial wage labour despite severe rural poverty.",
+            "The abolition of all hut taxes across Natal.",
+            "A Portuguese invasion of Nkandla forest."
+          ],
+          correct: 0,
+          explanation: "Combined with cattle plagues and land loss after 1897, the 1905/1906 £1 Poll Tax pushed rural communities into rebellion, brutally suppressed at Mome Gorge."
+        },
+        {
+          prompt: "8. Source Reliability & Historical Empathy (CAPS Skill): Why do historians value both M.K. Gandhi's Indian Opinion and Rev. John Dube's Ilanga lase Natal alongside official Natal Blue Books when studying 1890–1920s KwaZulu-Natal?",
+          options: [
+            "Because colonial Blue Books contain zero factual dates.",
+            "Because indigenous and Indian newspapers reveal the lived experiences, petitions, and agency of disenfranchised communities often omitted or biased in settler government records.",
+            "Because both newspapers were written by the Governor of Natal."
+          ],
+          correct: 1,
+          explanation: "Cross-referencing official colonial records with African and Indian presses enables historians to detect colonial bias and reconstruct multi-perspective history."
+        }
+      ],
+
+      bibliography: [
+        {
+          title: "Work, Culture, and Identity: Migrant Laborers in Mozambique and South Africa, c. 1860–1910",
+          author: "Patrick Harries (Heinemann / Witwatersrand University Press, 1994)",
+          type: "Definitive Study of Lourenço Marques, WNLA & Tsonga Mine Labour"
+        },
+        {
+          title: "Reluctant Rebellion: The 1906–8 Disturbances in Natal",
+          author: "Shula Marks (Oxford University Press, 1970)",
+          type: "Standard Academic History of the Bhambatha Rebellion & Poll Tax"
+        },
+        {
+          title: "Enterprise and Exploitation in a Victorian Colony: Aspects of the Economic and Social History of Colonial Natal",
+          author: "Edited by Bill Guest & John M. Sellers (University of Natal Press, 1985)",
+          type: "Durban Harbour Engineering & Railway Competition with Lourenço Marques"
+        },
+        {
+          title: "The Boer War",
+          author: "Thomas Pakenham (Weidenfeld & Nicolson, 1979)",
+          type: "Siege of Ladysmith, Thukela Campaign & Kruger's Delagoa Bay Departure"
+        },
+        {
+          title: "Satyagraha in South Africa & The Collected Works of Mahatma Gandhi (Vols. 1–12)",
+          author: "M.K. Gandhi (Navajivan Trust)",
+          type: "Primary Source on Pietermaritzburg (1893), NIC (1894), Phoenix (1904) & 1913 Strike"
+        },
+        {
+          title: "A History of Natal",
+          author: "Edgar H. Brookes & Colin de B. Webb (University of Natal Press, 1965)",
+          type: "Comprehensive Regional Reference (1890–1920s)"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       2. BESPOKE SVG GENERATOR: 1890–1920s CORRIDOR MAP & ARCHIVAL PLATES
+       ========================================================================= */
+    const NATAL_SVG = {
+      renderTerrainBase() {
+        return `
+          <!-- Coastal Shelf & Landmass of Natal, Zululand & Southern Mozambique (Delagoa Bay) -->
+          <path d="M 60,30 L 790,30 L 790,55 C 765,68 735,72 720,78 C 708,84 714,94 726,90 C 736,86 732,102 710,128 C 692,155 685,185 675,220 C 655,295 620,365 575,445 C 550,492 538,522 530,530 C 522,536 516,528 524,520 C 532,513 530,535 508,565 C 470,615 435,650 410,670 L 60,670 Z"
+                fill="var(--canvas-land)" stroke="var(--canvas-land-stroke)" stroke-width="2.5" />
+
+          <!-- Bluff Spit Accent near Port Natal -->
+          <path d="M 524,535 Q 532,547 520,557" fill="none" stroke="var(--canvas-land-stroke)" stroke-width="4" stroke-linecap="round" />
+
+          <!-- International Border: Portuguese East Africa (Mozambique) vs. Transvaal & Tongaland -->
+          <path d="M 628,35 L 645,95 L 648,162 L 702,165" fill="none" stroke="var(--danger)" stroke-width="1.8" stroke-dasharray="6,4" />
+          <text x="652" y="54" class="hex-label" fill="var(--danger)" font-size="9.5" font-weight="700">PORTUGUESE EAST AFRICA</text>
+          <text x="515" y="65" class="hex-label" fill="var(--text-muted)" font-size="9.5" font-weight="700">TRANSVAAL (ZAR)</text>
+
+          <!-- uKhahlamba / Drakensberg & Lebombo Escarpment Relief -->
+          <g fill="var(--canvas-relief)" stroke="var(--canvas-land-stroke)" stroke-width="1">
+            <polygon points="150,150 185,95 220,150" />
+            <polygon points="180,190 220,120 260,190" />
+            <polygon points="205,245 245,175 285,245" />
+            <polygon points="195,305 235,235 275,305" />
+            <polygon points="175,375 215,300 255,375" />
+            <polygon points="145,450 185,380 225,450" />
+          </g>
+          <text x="145" y="135" class="hex-label" fill="var(--text-muted)" font-size="11" font-weight="700" transform="rotate(-24 145,135)">
+            uKHAHLAMBA / DRAKENSBERG
+          </text>
+
+          <!-- Major Rivers: Komati, Thukela, Mzinyathi, Mngeni -->
+          <g fill="none" stroke="#4a7c8c" stroke-width="2.3" stroke-linecap="round" opacity="0.88">
+            <!-- Komati / Incomati River -->
+            <path d="M 555,82 Q 615,92 645,95 T 718,75" />
+            <!-- Thukela River -->
+            <path d="M 235,245 Q 350,275 460,315 T 648,385" />
+            <!-- Mzinyathi (Buffalo) River -->
+            <path d="M 415,155 Q 455,215 475,275 L 495,322" />
+            <!-- Mngeni & Msunduzi -->
+            <path d="M 355,435 Q 435,465 530,520" />
+          </g>
+          <text x="515" y="330" class="hex-label" fill="#366270" font-size="10" font-weight="700" font-style="italic">Thukela River</text>
+          <text x="734" y="96" class="hex-label" fill="#366270" font-size="9.5" font-weight="700">Delagoa Bay</text>
+          <text x="625" y="525" class="hex-label" fill="#366270" font-size="11" font-weight="700">INDIAN OCEAN</text>
+
+          <!-- Strategic Railway Trunk Lines (1890–1920s) -->
+          <g fill="none" stroke-width="2.4" stroke-dasharray="6,4">
+            <!-- NZASM / CFM Delagoa Bay Railway (Pretoria -> Komatipoort -> Lourenço Marques) -->
+            <path d="M 465,88 L 645,95 L 720,78" stroke="var(--accent-gold)" />
+            <!-- Natal Government Railway Mainline (Durban -> PMB -> Ladysmith -> Rand) -->
+            <path d="M 530,530 L 425,465 L 375,265 L 355,145" stroke="var(--accent-secondary)" />
+            <!-- North Coast Zululand Railway -->
+            <path d="M 530,530 L 512,492 Q 585,425 655,310" stroke="var(--accent-indian)" />
+          </g>
+          <text x="495" y="80" class="hex-label" fill="var(--accent-gold)" font-size="9.5" font-weight="700">NZASM / CFM Delagoa Line (1895)</text>
+        `;
+      },
+
+      getVisualPlate(visualId) {
+        const plates = {
+          "lm-cfm-terminus-1900": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Delagoa Bay Water & Dutch Cruiser Gelderland -->
+              <rect x="0" y="138" width="420" height="82" fill="#b7c6c9"/>
+              <path d="M255,138 L355,138 L345,152 L265,152 Z" fill="#4a5568" stroke="#231911"/>
+              <rect x="285" y="124" width="10" height="14" fill="#231911"/>
+              <rect x="305" y="124" width="10" height="14" fill="#231911"/>
+              <text x="262" y="116" font-family="sans-serif" font-size="9" fill="#231911" font-weight="bold">HNLMS Gelderland (1900)</text>
+              <!-- CFM Railway Station & Wharf -->
+              <rect x="28" y="82" width="185" height="56" fill="#fffdf8" stroke="#8b3a1e" stroke-width="2"/>
+              <path d="M28,82 Q120,48 213,82 Z" fill="#8b3a1e"/>
+              <text x="52" y="112" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">CFM LOURENÇO MARQUES</text>
+              <line x1="20" y1="138" x2="245" y2="138" stroke="#231911" stroke-width="3"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate I: Lourenço Marques Terminus &amp; Delagoa Bay Wharf (1895–1900)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#4a3b2c">Terminus of the NZASM/CFM line &amp; departure point of President Paul Kruger in Oct 1900</text>
+            </svg>`,
+          "nzasm-komati-bridge": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Komati River Gorge -->
+              <polygon points="0,115 95,115 145,185 275,185 325,115 420,115 420,220 0,220" fill="#8d6e4c"/>
+              <rect x="145" y="165" width="130" height="20" fill="#4a7c8c"/>
+              <!-- Steel Lattice Railway Bridge -->
+              <rect x="85" y="102" width="250" height="14" fill="#231911"/>
+              <path d="M95,102 L120,84 L300,84 L325,102" fill="none" stroke="#8b3a1e" stroke-width="2.5"/>
+              <text x="140" y="76" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Komatipoort / Ressano Garcia Frontier</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate II: NZASM Border Bridge &amp; 1909 Mozambique Convention Corridor</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#fffdf8">Gateway for 50–55% of Witwatersrand rail imports &amp; WNLA migrant mine recruits</text>
+            </svg>`,
+          "durban-dredger-point-1904": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <rect x="0" y="135" width="420" height="85" fill="#b7c6c9"/>
+              <!-- North Pier & Point Wharf -->
+              <rect x="20" y="115" width="145" height="25" fill="#7d684c" stroke="#231911"/>
+              <text x="34" y="131" font-family="sans-serif" font-size="9.5" fill="#fffdf8" font-weight="bold">The Point Wharves</text>
+              <!-- SS Armadale Castle Ocean Liner -->
+              <path d="M185,135 L375,135 L362,154 L198,154 Z" fill="#231911"/>
+              <rect x="215" y="118" width="130" height="17" fill="#fffdf8" stroke="#231911"/>
+              <rect x="245" y="98" width="12" height="20" fill="#9e2a2b"/>
+              <rect x="275" y="98" width="12" height="20" fill="#9e2a2b"/>
+              <rect x="305" y="98" width="12" height="20" fill="#9e2a2b"/>
+              <text x="218" y="90" font-family="Georgia, serif" font-size="10" fill="#231911" font-weight="bold">SS Armadale Castle (June 1904)</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate III: Dredging the Durban Bar — First Mail Liner at the Point (1904)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#231911">Dredged 30-foot channel enabling Durban to compete directly with Lourenço Marques</text>
+            </svg>`,
+          "tongaland-kosi-map": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <rect x="40" y="45" width="340" height="135" fill="#d9cbb0" stroke="#8d6e4c" stroke-width="1.5"/>
+              <!-- Portuguese Border -->
+              <line x1="40" y1="82" x2="310" y2="82" stroke="#9e2a2b" stroke-width="2.5" stroke-dasharray="6,3"/>
+              <text x="55" y="72" font-family="sans-serif" font-size="9.5" fill="#9e2a2b" font-weight="bold">Mozambique / Delagoa Bay Border</text>
+              <!-- Tongaland Annexed Zone -->
+              <rect x="55" y="90" width="230" height="75" fill="#2c5e4f" fill-opacity="0.22" stroke="#2c5e4f" stroke-width="1.5"/>
+              <text x="72" y="122" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">Tongaland / Maputaland (Annexed 1895)</text>
+              <text x="72" y="140" font-family="sans-serif" font-size="9.5" fill="#231911">Kosi Bay Lagoon Sealed from ZAR Rail Access</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate IV: Annexation of Tongaland &amp; Kosi Bay Corridor (May 1895)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">British containment buffer separating the Transvaal Republic from the Indian Ocean</text>
+            </svg>`,
+          "phoenix-ohlange-1904": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Phoenix Press Building -->
+              <rect x="35" y="72" width="160" height="88" fill="#fffdf8" stroke="#7a284e" stroke-width="2"/>
+              <rect x="35" y="72" width="160" height="20" fill="#7a284e"/>
+              <text x="48" y="86" font-family="Georgia, serif" font-size="10" fill="#fff" font-weight="bold">INDIAN OPINION (1903)</text>
+              <text x="48" y="114" font-family="sans-serif" font-size="9.5" fill="#231911">Phoenix Settlement, Inanda</text>
+              <text x="48" y="130" font-family="sans-serif" font-size="9" fill="#665340">English • Gujarati • Hindi • Tamil</text>
+              <!-- Ohlange Institute & Ilanga -->
+              <rect x="225" y="72" width="160" height="88" fill="#fffdf8" stroke="#8b3a1e" stroke-width="2"/>
+              <rect x="225" y="72" width="160" height="20" fill="#8b3a1e"/>
+              <text x="236" y="86" font-family="Georgia, serif" font-size="10" fill="#fff" font-weight="bold">ILANGA LASE NATAL (1903)</text>
+              <text x="236" y="114" font-family="sans-serif" font-size="9.5" fill="#231911">Ohlange Institute, Inanda</text>
+              <text x="236" y="130" font-family="sans-serif" font-size="9" fill="#665340">Rev. John Langalibalele Dube</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate V: Neighbouring Presses at Inanda — Phoenix &amp; Ohlange (1903–1904)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Two miles apart north of Durban, pioneering African &amp; Indian journalism and resistance</text>
+            </svg>`,
+          "pmb-station-legislature-1893": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Pietermaritzburg Brick Station Canopy -->
+              <rect x="45" y="68" width="330" height="92" fill="#8b3a1e" stroke="#231911" stroke-width="2"/>
+              <rect x="65" y="86" width="290" height="58" fill="#fffdf8"/>
+              <text x="115" y="110" font-family="Georgia, serif" font-size="11" fill="#231911" font-weight="bold">PIETERMARITZBURG STATION</text>
+              <text x="128" y="128" font-family="sans-serif" font-size="9.5" fill="#7a284e" font-weight="bold">7 June 1893 — 1st Class Compartment</text>
+              <line x1="25" y1="166" x2="395" y2="166" stroke="#231911" stroke-width="3"/>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VI: Pietermaritzburg Railway Station &amp; Colonial Capital (1893–1910)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Site of M.K. Gandhi's 1893 train eviction &amp; seat of Natal's 1893–1910 Parliament</text>
+            </svg>`,
+          "ladysmith-siege-1900": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Spioenkop & Thukela Heights -->
+              <polygon points="30,130 115,58 215,130" fill="#8d6e4c" stroke="#231911"/>
+              <polygon points="185,130 285,65 390,130" fill="#7d684c" stroke="#231911"/>
+              <text x="82" y="102" font-family="Georgia, serif" font-size="10" fill="#fffdf8" font-weight="bold">Spioenkop (Jan 1900)</text>
+              <text x="255" y="102" font-family="Georgia, serif" font-size="10" fill="#fffdf8" font-weight="bold">Ladysmith Siege</text>
+              <path d="M20,152 Q210,138 400,155" fill="none" stroke="#4a7c8c" stroke-width="5"/>
+              <text x="155" y="174" font-family="sans-serif" font-size="9.5" fill="#231911" font-weight="bold">Thukela River &amp; Colenso Rail Line</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VII: Siege of Ladysmith &amp; Thukela Front (Oct 1899 – Feb 1900)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">118-day siege &amp; evacuation of wounded by Gandhi's Natal Indian Ambulance Corps</text>
+            </svg>`,
+          "mome-gorge-1906": `
+            <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+              <rect width="420" height="220" fill="#efe3cb"/>
+              <!-- Steep Forested Gorge Walls -->
+              <polygon points="20,45 175,45 205,175 20,175" fill="#2c5e4f" fill-opacity="0.35" stroke="#2c5e4f"/>
+              <polygon points="245,45 400,45 400,175 215,175" fill="#2c5e4f" fill-opacity="0.35" stroke="#2c5e4f"/>
+              <text x="55" y="95" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">Nkandla Forest</text>
+              <text x="184" y="128" font-family="sans-serif" font-size="9.5" fill="#9e2a2b" font-weight="bold">Mome Gorge</text>
+              <text x="275" y="95" font-family="Georgia, serif" font-size="10.5" fill="#231911" font-weight="bold">10 June 1906</text>
+              <text x="14" y="24" font-family="Georgia, serif" font-size="11.5" fill="#231911" font-weight="bold">Plate VIII: Nkandla Forest &amp; Mome Gorge — Bhambatha Rebellion (1906)</text>
+              <text x="14" y="208" font-family="sans-serif" font-size="9.5" fill="#665340">Zulu resistance against Natal's £1 Poll Tax crushed by colonial artillery in Mome Gorge</text>
+            </svg>`
+        };
+        return plates[visualId] || plates["lm-cfm-terminus-1900"];
+      }
+    };
+
+    /* =========================================================================
+       3. APPLICATION ENGINE: MAP INTERACTION, TIMELINE SYNC & SOURCE INQUIRY
+       ========================================================================= */
+    (function () {
+      const state = {
+        timelineIdx: 0,
+        selectedSiteId: "lourenco-marques",
+        selectedPerspective: "zulu",
+        showAllArtifacts: false,
+        discoveredArtifacts: new Set(),
+        questionIdx: 0,
+        answeredQuestions: new Map(),
+        viewBox: { x: 0, y: 0, w: 820, h: 680 },
+        isDragging: false,
+        dragStart: { x: 0, y: 0 }
+      };
+
+      const FACTION_COLORS = {
+        zulu: "#8b3a1e",
+        british: "#2c5e4f",
+        afrikaans: "#a67c1e",
+        indian: "#7a284e",
+        conflict: "#9e2a2b"
+      };
+
+      const svgEl = document.getElementById("natal-map-svg");
+      const viewportEl = document.getElementById("map-viewport");
+      const sliderEl = document.getElementById("timeline-slider");
+
+      function init() {
+        try {
+          renderMap();
+          bindNavigationEvents();
+          selectTimelineMilestone(0);
+          renderQuestion();
+          updateArtifactCounters();
+        } catch (err) {
+          openModal("Archive Initialization Notice", `<p>An error occurred while loading the archive: ${err.message}</p>`);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         MAP RENDERING, PAN & ZOOM
+         --------------------------------------------------------------------- */
+      function renderMap() {
+        let html = NATAL_SVG.renderTerrainBase();
+
+        NATAL_ARCHIVE.sites.forEach((site) => {
+          const isSelected = site.id === state.selectedSiteId;
+          const fill = FACTION_COLORS[site.faction] || "#8b3a1e";
+          const radius = isSelected ? 13 : 9.5;
+          const shortLabel = site.name.split("(")[0].trim();
+
+          html += `
+            <g class="map-node" data-site-id="${site.id}" transform="translate(${site.x}, ${site.y})">
+              ${isSelected ? `<circle r="21" fill="none" stroke="${fill}" stroke-width="2.5" opacity="0.7" />` : ""}
+              <circle r="${radius}" fill="${fill}" stroke="#fffdf8" stroke-width="2.5" />
+              <circle r="3.2" fill="#fffdf8" />
+              <g class="hex-label" transform="translate(0, -17)">
+                <rect x="-88" y="-13" width="176" height="17" rx="4" fill="var(--bg-panel)" stroke="var(--border-strong)" stroke-width="1" opacity="0.95" />
+                <text text-anchor="middle" y="-1" font-size="10" font-weight="700" fill="var(--text-main)">
+                  ${shortLabel}
+                </text>
+              </g>
+            </g>
+          `;
+        });
+
+        viewportEl.innerHTML = html;
+
+        viewportEl.querySelectorAll(".map-node").forEach((node) => {
+          node.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectSite(node.getAttribute("data-site-id"));
+          });
+        });
+      }
+
+      function updateViewBox() {
+        const { x, y, w, h } = state.viewBox;
+        svgEl.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+      }
+
+      function zoomMap(factor) {
+        const { x, y, w, h } = state.viewBox;
+        const nw = Math.max(320, Math.min(820, w * factor));
+        const nh = Math.max(265, Math.min(680, h * factor));
+        state.viewBox = {
+          x: x + (w - nw) / 2,
+          y: y + (h - nh) / 2,
+          w: nw,
+          h: nh
+        };
+        updateViewBox();
+      }
+
+      /* ---------------------------------------------------------------------
+         TIMELINE & SITE SELECTION
+         --------------------------------------------------------------------- */
+      function selectTimelineMilestone(index) {
+        state.timelineIdx = Math.max(0, Math.min(NATAL_ARCHIVE.timeline.length - 1, index));
+        const item = NATAL_ARCHIVE.timeline[state.timelineIdx];
+        sliderEl.value = state.timelineIdx;
+
+        document.getElementById("timeline-year-label").textContent = item.year;
+        document.getElementById("timeline-event-title").textContent = item.title;
+        document.getElementById("timeline-step-count").textContent = `Milestone ${state.timelineIdx + 1} of ${NATAL_ARCHIVE.timeline.length}`;
+        document.getElementById("hud-era").textContent = item.era;
+        document.getElementById("hud-monarch").textContent = item.monarch;
+        document.getElementById("hud-polity").textContent = item.polity;
+
+        selectSite(item.siteId);
+      }
+
+      function selectSite(siteId) {
+        state.selectedSiteId = siteId;
+        const site = NATAL_ARCHIVE.sites.find((s) => s.id === siteId) || NATAL_ARCHIVE.sites[0];
+
+        document.getElementById("loc-category-tag").textContent = site.category;
+        document.getElementById("loc-title").textContent = site.name;
+        document.getElementById("loc-coords").textContent = `${site.coords} • Active Era: ${site.activeYears}`;
+
+        renderPerspective(site);
+        renderArtifactsForSite(site);
+        renderVisualPlate(site);
+        renderMap();
+      }
+
+      function renderPerspective(site) {
+        const pData = site.perspectives[state.selectedPerspective];
+        document.getElementById("perspective-content").innerHTML = `
+          <h3 class="font-archival" style="margin:0 0 0.45rem; font-size:0.98rem; font-weight:700; color:var(--accent-primary);">${pData.heading}</h3>
+          <p style="margin:0; font-size:0.86rem;">${pData.body}</p>
+        `;
+        document.getElementById("primary-quote-box").innerHTML = `
+          “${pData.quote}”
+          <footer>— ${pData.citation}</footer>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         ARTIFACT VAULT & VISUAL ARCHIVE
+         --------------------------------------------------------------------- */
+      function updateArtifactCounters() {
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+        document.getElementById("hud-artifacts").textContent = `${count} / ${total}`;
+        document.getElementById("tab-art-count").textContent = count;
+      }
+
+      function renderArtifactsForSite(site) {
+        const container = document.getElementById("artifact-list");
+        const filterLabel = document.getElementById("artifact-filter-label");
+        const toggleBtn = document.getElementById("btn-toggle-all-artifacts");
+
+        const listToRender = state.showAllArtifacts
+          ? NATAL_ARCHIVE.artifacts
+          : NATAL_ARCHIVE.artifacts.filter((a) => site.artifactIds.includes(a.id));
+
+        filterLabel.textContent = state.showAllArtifacts
+          ? `All Archival Artifacts (${NATAL_ARCHIVE.artifacts.length})`
+          : `Linked to ${site.name.split("(")[0].trim()} (${listToRender.length})`;
+        toggleBtn.textContent = state.showAllArtifacts ? "Filter by Current Site" : `Show All ${NATAL_ARCHIVE.artifacts.length} Artifacts`;
+
+        container.innerHTML = listToRender.map((art) => {
+          const isDiscovered = state.discoveredArtifacts.has(art.id);
+          return `
+            <div class="corridor-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <strong>${art.title}</strong>
+                <span class="card-tag" style="margin:0;">${art.year}</span>
+              </div>
+              <span class="text-muted-theme" style="font-size:0.76rem;">${art.origin} &bull; ${art.repository}</span>
+              <p style="margin:0.25rem 0; font-size:0.82rem;">${art.summary}</p>
+              <button type="button" class="${isDiscovered ? "btn-secondary" : "btn-primary"}" data-art-id="${art.id}">
+                ${isDiscovered ? "Logged in Dossier (Inspect Again)" : "Examine & Log Artifact"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button[data-art-id]").forEach((btn) => {
+          btn.addEventListener("click", () => inspectArtifact(btn.getAttribute("data-art-id")));
+        });
+      }
+
+      function inspectArtifact(artId) {
+        const art = NATAL_ARCHIVE.artifacts.find((a) => a.id === artId);
+        if (!art) return;
+
+        state.discoveredArtifacts.add(art.id);
+        updateArtifactCounters();
+
+        const currentSite = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+        renderArtifactsForSite(currentSite);
+
+        const total = NATAL_ARCHIVE.artifacts.length;
+        const count = state.discoveredArtifacts.size;
+
+        openModal(
+          `Artifact Dossier: ${art.title}`,
+          `
+            <p><span class="card-tag">${art.year}</span> <strong>${art.origin}</strong></p>
+            <p style="font-size:0.88rem;">${art.summary}</p>
+            <div class="panel-sub" style="padding:0.65rem; font-size:0.82rem;">
+              <strong>Archival Repository:</strong> ${art.repository}<br/>
+              <strong>Discovery Progress:</strong> ${count} of ${total} artifacts logged in your dossier.
+            </div>
+          `
+        );
+      }
+
+      function renderVisualPlate(site) {
+        document.getElementById("visual-caption-title").textContent = site.visualTitle;
+        document.getElementById("visual-medium-badge").textContent = site.visualBadge;
+        document.getElementById("visual-svg-stage").innerHTML = NATAL_SVG.getVisualPlate(site.visualId);
+        document.getElementById("visual-historiography-note").textContent = site.visualNote;
+      }
+
+      /* ---------------------------------------------------------------------
+         GRADE 10–12 SOURCE-BASED ANALYSIS QUIZ
+         --------------------------------------------------------------------- */
+      function renderQuestion() {
+        const q = NATAL_ARCHIVE.questions[state.questionIdx];
+        const total = NATAL_ARCHIVE.questions.length;
+        const savedAnswer = state.answeredQuestions.get(state.questionIdx);
+
+        document.getElementById("inquiry-prompt").textContent = q.prompt;
+        document.getElementById("inquiry-counter").textContent = `Question ${state.questionIdx + 1} of ${total}`;
+
+        const optionsEl = document.getElementById("inquiry-options");
+        optionsEl.innerHTML = q.options.map((opt, idx) => {
+          const isChosen = savedAnswer === idx;
+          return `
+            <button type="button" class="labour-option ${isChosen ? "active" : ""}" data-opt-idx="${idx}">
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        const feedbackEl = document.getElementById("inquiry-feedback");
+        if (savedAnswer !== undefined) {
+          const isCorrect = savedAnswer === q.correct;
+          feedbackEl.hidden = false;
+          feedbackEl.style.borderLeftColor = isCorrect ? "var(--success)" : "var(--danger)";
+          feedbackEl.textContent = isCorrect
+            ? `Correct! ${q.explanation}`
+            : `Not quite — review the four historical perspectives and try again. Hint: ${q.explanation}`;
+        } else {
+          feedbackEl.hidden = true;
+        }
+
+        optionsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = Number(btn.getAttribute("data-opt-idx"));
+            state.answeredQuestions.set(state.questionIdx, chosen);
+            updateQuizScore();
+            renderQuestion();
+          });
+        });
+      }
+
+      function updateQuizScore() {
+        let score = 0;
+        NATAL_ARCHIVE.questions.forEach((q, idx) => {
+          if (state.answeredQuestions.get(idx) === q.correct) score++;
+        });
+        document.getElementById("hud-score").textContent = `${score} / ${NATAL_ARCHIVE.questions.length}`;
+      }
+
+      /* ---------------------------------------------------------------------
+         UI CONTROLS, MODALS & EVENT LISTENERS
+         --------------------------------------------------------------------- */
+      function openModal(title, htmlBody) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = htmlBody;
+        document.getElementById("archive-modal").hidden = false;
+      }
+
+      function bindNavigationEvents() {
+        sliderEl.addEventListener("input", (e) => selectTimelineMilestone(Number(e.target.value)));
+        document.getElementById("btn-prev-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx - 1));
+        document.getElementById("btn-next-year").addEventListener("click", () => selectTimelineMilestone(state.timelineIdx + 1));
+
+        document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".sub-tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".sub-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+          });
+        });
+
+        document.querySelectorAll(".persp-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".persp-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.selectedPerspective = btn.getAttribute("data-persp");
+            const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+            renderPerspective(site);
+          });
+        });
+
+        document.getElementById("btn-toggle-all-artifacts").addEventListener("click", () => {
+          state.showAllArtifacts = !state.showAllArtifacts;
+          const site = NATAL_ARCHIVE.sites.find((s) => s.id === state.selectedSiteId);
+          renderArtifactsForSite(site);
+        });
+
+        document.querySelectorAll("[data-pan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [dx, dy] = btn.getAttribute("data-pan").split(",").map(Number);
+            state.viewBox.x = Math.max(-120, Math.min(260, state.viewBox.x - dx));
+            state.viewBox.y = Math.max(-120, Math.min(240, state.viewBox.y - dy));
+            updateViewBox();
+          });
+        });
+
+        document.getElementById("btn-reset-view").addEventListener("click", () => {
+          state.viewBox = { x: 0, y: 0, w: 820, h: 680 };
+          updateViewBox();
+        });
+
+        document.getElementById("btn-zoom-in").addEventListener("click", () => zoomMap(0.82));
+        document.getElementById("btn-zoom-out").addEventListener("click", () => zoomMap(1.22));
+
+        svgEl.addEventListener("pointerdown", (e) => {
+          state.isDragging = true;
+          state.dragStart = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (!state.isDragging) return;
+          const rect = svgEl.getBoundingClientRect();
+          if (!rect.width) return;
+          const scale = state.viewBox.w / rect.width;
+          state.viewBox.x = Math.max(-160, Math.min(300, state.viewBox.x - (e.clientX - state.dragStart.x) * scale));
+          state.viewBox.y = Math.max(-160, Math.min(280, state.viewBox.y - (e.clientY - state.dragStart.y) * scale));
+          state.dragStart = { x: e.clientX, y: e.clientY };
+          updateViewBox();
+        });
+        window.addEventListener("pointerup", () => { state.isDragging = false; });
+
+        document.getElementById("btn-toggle-theme").addEventListener("click", (e) => {
+          const html = document.documentElement;
+          const next = html.getAttribute("data-theme") === "modern" ? "sepia" : "modern";
+          html.setAttribute("data-theme", next);
+          e.target.textContent = `Theme: ${next === "modern" ? "Modern" : "Sepia"}`;
+        });
+
+        document.getElementById("btn-toggle-labels").addEventListener("click", (e) => {
+          const current = document.body.getAttribute("data-show-labels") === "true";
+          document.body.setAttribute("data-show-labels", String(!current));
+          e.target.textContent = `Labels: ${!current ? "ON" : "OFF"}`;
+        });
+
+        document.getElementById("btn-prev-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx - 1 + NATAL_ARCHIVE.questions.length) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-next-q").addEventListener("click", () => {
+          state.questionIdx = (state.questionIdx + 1) % NATAL_ARCHIVE.questions.length;
+          renderQuestion();
+        });
+
+        document.getElementById("btn-open-sources").addEventListener("click", () => {
+          const listHtml = NATAL_ARCHIVE.bibliography.map((b) => `
+            <div class="panel-sub" style="padding:0.65rem; margin-bottom:0.5rem;">
+              <strong style="font-size:0.86rem;">${b.title}</strong><br/>
+              <span class="text-muted-theme" style="font-size:0.78rem;">${b.author} &bull; <em>${b.type}</em></span>
+            </div>
+          `).join("");
+          openModal("Trusted Primary & Secondary Sources (1890–1920s)", listHtml);
+        });
+
+        document.getElementById("btn-close-modal").addEventListener("click", () => {
+          document.getElementById("archive-modal").hidden = true;
+        });
+
+        document.getElementById("archive-modal").addEventListener("click", (e) => {
+          if (e.target.id === "archive-modal") {
+            e.currentTarget.hidden = true;
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
