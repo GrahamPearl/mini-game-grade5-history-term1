@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ancient Egypt: Social Structure &amp; Way of Life (7-Day Role-Play)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #140f0a;
+    }
+    .font-egypt {
+      font-family: 'Cinzel', serif;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(28, 20, 12, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(224, 178, 96, 0.55);
+      border-radius: 9999px;
+    }
+    .sandstone-panel {
+      background: rgba(29, 21, 13, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 181, 102, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+    .lapis-pill {
+      background: linear-gradient(135deg, #164e78 0%, #0d324f 100%);
+      border: 1px solid rgba(104, 182, 238, 0.48);
+    }
+    .gold-cta {
+      background: linear-gradient(135deg, #e0a33c 0%, #b57618 100%);
+      border: 1px solid #f7d184;
+      color: #1b1207;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .gold-cta:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .gold-cta:active {
+      transform: translateY(0);
+    }
+    .station-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: transform 0.16s ease, opacity 0.18s ease;
+    }
+    .station-pin:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      z-index: 30;
+    }
+    @keyframes beaconPulse {
+      0% { box-shadow: 0 0 0 0 rgba(247, 209, 132, 0.7); }
+      70% { box-shadow: 0 0 0 11px rgba(247, 209, 132, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(247, 209, 132, 0); }
+    }
+    .beacon-active {
+      animation: beaconPulse 2s infinite;
+    }
+  </style>
+
+  <!-- ES Module Import Map for Three.js & OrbitControls -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="text-amber-50">
+
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Station Action Pins -->
+  <div id="pins-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- TOP HUD BAR -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Curriculum Header -->
+    <div class="sandstone-panel rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+      <div class="w-9 h-9 rounded-xl lapis-pill flex items-center justify-center text-amber-300 shrink-0 shadow-inner">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 3 21 19 3 19" />
+          <line x1="7.5" y1="11" x2="16.5" y2="11" />
+          <line x1="5.2" y1="15" x2="18.8" y2="15" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-egypt text-sm sm:text-base font-bold tracking-wide text-amber-200 leading-tight">
+            Ancient Egypt: Social Structure &amp; Way of Life
+          </h1>
+          <span class="hidden xl:inline-block text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full lapis-pill text-sky-200">
+            Grade 5 • Term 3 (Weeks 3–4)
+          </span>
+        </div>
+        <p class="text-[11px] text-amber-200/75 leading-tight">
+          7-Day Role-Play • Nile Valley Crops, Cattle, Artisans, Scribes &amp; Pharaoh’s Court
+        </p>
+      </div>
+    </div>
+
+    <!-- Interlocking Economy & Ma'at Bar -->
+    <div class="sandstone-panel rounded-2xl px-3 py-1.5 flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-950/60 border border-amber-500/20" title="Emmer Wheat & Barley harvested from silt fields">
+        <span class="text-sm">🌾</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Grain</div>
+          <div id="res-grain" class="text-xs font-bold text-amber-100 leading-tight">45</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-950/60 border border-amber-500/20" title="Flax fibers & woven Linen bolts">
+        <span class="text-sm">🧵</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Flax/Linen</div>
+          <div id="res-linen" class="text-xs font-bold text-sky-200 leading-tight">12 / 6</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-950/60 border border-amber-500/20" title="Long-horned cattle herd count & health">
+        <span class="text-sm">🐂</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Cattle</div>
+          <div id="res-cattle" class="text-xs font-bold text-emerald-300 leading-tight">8 (95%)</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-950/60 border border-amber-500/20" title="Clay Amphorae & Wooden Plows/Skiffs">
+        <span class="text-sm">🏺</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Craft Goods</div>
+          <div id="res-craft" class="text-xs font-bold text-amber-200 leading-tight">5</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-950/60 border border-amber-500/20" title="State Treasury & Social Harmony (Ma'at)">
+        <span class="text-sm">⚖️</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Ma’at / Treasury</div>
+          <div id="res-maat" class="text-xs font-bold text-yellow-300 leading-tight">70% • 30</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Action Buttons -->
+    <div class="sandstone-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-perspectives" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold lapis-pill text-sky-100 hover:brightness-110 transition flex items-center gap-1.5" title="Compare Points of View across Social Tiers">
+        <span>🗣️</span>
+        <span class="hidden sm:inline">Viewpoints</span>
+      </button>
+
+      <button id="btn-quality" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-900/65 hover:bg-amber-800/75 border border-amber-400/30 text-amber-100 transition" title="Toggle Rendering Quality">
+        ✨ <span id="label-quality">High</span>
+      </button>
+
+      <button id="btn-caps-log" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold gold-cta flex items-center gap-1.5" title="Open Social Pyramid & CAPS Paragraph Builder">
+        <span>📜</span>
+        <span>Pyramid &amp; Log (<span id="badge-count">1</span>/6)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT PANEL: 7-DAY CYCLE & ROLE SELECTOR -->
+  <aside class="fixed top-20 left-3 z-20 w-72 sm:w-80 space-y-2.5 pointer-events-none">
+    <!-- 7-Day & Day/Night Clock Card -->
+    <div class="sandstone-panel rounded-2xl p-3 pointer-events-auto">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2">
+          <span id="phase-icon" class="text-xl">🌅</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">
+              Day <span id="hud-day">1</span> of 7 • <span id="hud-day-subtitle">Workweek Begins</span>
+            </div>
+            <h2 id="hud-phase-name" class="text-sm font-bold text-amber-100 leading-tight">
+              Dawn — Morning Offerings &amp; Plowing
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day/Night Progress Bar -->
+      <div class="w-full h-2 bg-amber-950/90 rounded-full overflow-hidden border border-amber-500/25 mb-2">
+        <div id="day-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-sky-300 to-indigo-400 transition-all duration-150" style="width: 10%"></div>
+      </div>
+
+      <!-- Time Controls -->
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1">
+          <button id="btn-play-pause" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-950/75 border border-amber-400/30 text-amber-100 hover:bg-amber-800/70 transition">
+            ⏸ Pause
+          </button>
+          <button id="btn-speed" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-950/75 border border-amber-400/30 text-amber-200 hover:bg-amber-800/70 transition">
+            1x
+          </button>
+        </div>
+        <button id="btn-advance-phase" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 transition">
+          Next Phase ⏭
+        </button>
+      </div>
+
+      <!-- Dusk/Night Cattle Alert Banner -->
+      <div id="night-warning" class="hidden mt-2 rounded-xl bg-rose-950/80 border border-rose-400/50 px-2.5 py-1.5 text-[11px] text-rose-100 flex items-center justify-between gap-2">
+        <span>⚠️ Cattle still grazing outside at Dusk/Night!</span>
+        <button id="btn-quick-pen" class="px-2 py-0.5 rounded-lg bg-rose-500 text-white font-bold text-[10px] shrink-0">
+          Pen Cattle
+        </button>
+      </div>
+    </div>
+
+    <!-- Social Pyramid Role Switcher & Quest Card -->
+    <div class="sandstone-panel rounded-2xl p-3 pointer-events-auto">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300">
+          Choose Your Social Role
+        </span>
+        <span id="role-tier-badge" class="text-[10px] px-2 py-0.5 rounded-full lapis-pill text-sky-200 font-semibold">
+          Foundation Tier
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+        <button data-role="farmer" class="role-btn p-2 rounded-xl border border-amber-400/65 bg-amber-500/25 text-left transition">
+          <div class="text-xs font-bold text-amber-100">🌾 Farmer &amp; Herder</div>
+          <div class="text-[10px] text-amber-200/75">Crops, Shaduf &amp; Cattle</div>
+        </button>
+        <button data-role="artisan" class="role-btn p-2 rounded-xl border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-left transition">
+          <div class="text-xs font-bold text-amber-100">🏺 Artisan &amp; Weaver</div>
+          <div class="text-[10px] text-amber-200/75">Linen, Pots &amp; Skiffs</div>
+        </button>
+        <button data-role="scribe" class="role-btn p-2 rounded-xl border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-left transition">
+          <div class="text-xs font-bold text-amber-100">📜 Royal Scribe</div>
+          <div class="text-[10px] text-amber-200/75">Nilometer &amp; Tax Tallies</div>
+        </button>
+        <button data-role="court" class="role-btn p-2 rounded-xl border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-left transition">
+          <div class="text-xs font-bold text-amber-100">👑 Vizier &amp; Court</div>
+          <div class="text-[10px] text-amber-200/75">Decrees &amp; Day 7 Tally</div>
+        </button>
+      </div>
+
+      <!-- Active Role Daily Duty & Quick Actions -->
+      <div class="rounded-xl bg-amber-950/65 border border-amber-400/25 p-2.5">
+        <div id="role-duty-title" class="text-xs font-bold text-amber-200 mb-1">
+          Daily Duty: Tend Silt Crops &amp; Herd Cattle
+        </div>
+        <p id="role-duty-desc" class="text-[11px] text-amber-100/85 leading-snug mb-2">
+          Work the shaduf to irrigate Emmer, Barley, Flax, and Gardens. Graze cattle by day and return them to the byre before Nightfall!
+        </p>
+        <div id="role-actions-container" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT-TOP TOAST NOTIFICATION -->
+  <div id="toast-banner" class="fixed top-20 right-3 z-30 max-w-xs pointer-events-none transition-all duration-300 opacity-0 translate-y-1">
+    <div class="sandstone-panel rounded-2xl px-3.5 py-2.5 border-l-4 border-l-amber-400">
+      <div id="toast-title" class="text-xs font-bold text-amber-200">Action Complete</div>
+      <div id="toast-msg" class="text-[11px] text-amber-100/90 mt-0.5 leading-snug"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CAMERA PRESETS BAR -->
+  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-4xl sandstone-panel rounded-2xl px-2.5 py-2 pointer-events-auto">
+    <div class="flex items-center justify-between gap-1.5 overflow-x-auto">
+      <span class="hidden md:inline-block text-[10px] uppercase tracking-wider font-bold text-amber-300/80 px-2 shrink-0">
+        Camera Focus:
+      </span>
+      <button data-cam="overview" class="cam-btn flex-1 min-w-[84px] py-1.5 px-2 rounded-xl text-[11px] font-bold border border-amber-400/60 bg-amber-500/25 text-amber-100 transition">
+        🗺️ Valley
+      </button>
+      <button data-cam="fields" class="cam-btn flex-1 min-w-[96px] py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-amber-100 transition">
+        🌾 Crops &amp; Shaduf
+      </button>
+      <button data-cam="cattle" class="cam-btn flex-1 min-w-[96px] py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-amber-100 transition">
+        🐂 Cattle &amp; Village
+      </button>
+      <button data-cam="artisans" class="cam-btn flex-1 min-w-[98px] py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-amber-100 transition">
+        🏺 Artisans &amp; Scribe
+      </button>
+      <button data-cam="court" class="cam-btn flex-1 min-w-[98px] py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-amber-100 transition">
+        👑 Pharaoh’s Court
+      </button>
+      <button data-cam="eye" class="cam-btn flex-1 min-w-[88px] py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-amber-100 transition">
+        👁️ Eye-Level
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: DUAL PERSPECTIVES (Comparing Points of View across Social Structure) -->
+  <div id="perspectives-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 p-4">
+    <div class="sandstone-panel rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 relative border-amber-400/50">
+      <button id="close-perspectives" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-amber-950/85 hover:bg-amber-800 text-amber-200 flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full lapis-pill text-[11px] font-semibold text-sky-200 mb-2">
+        <span>🗣️</span>
+        <span>CAPS Historical Skill: Comparing Points of View</span>
+      </div>
+      <h3 class="font-egypt text-lg sm:text-xl font-bold text-amber-200 mb-1">
+        Same Nile Week — Different Points of View
+      </h3>
+      <p class="text-xs text-amber-100/80 mb-3">
+        Select a weekly event below to compare how people at different levels of ancient Egyptian society experienced it:
+      </p>
+
+      <!-- Event Selector Tabs -->
+      <div class="flex flex-wrap gap-1.5 mb-4">
+        <button data-pev="harvest_tax" class="pev-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/30 border border-amber-400/60 text-amber-100">
+          1. Grain &amp; Linen Tax Tally
+        </button>
+        <button data-pev="cattle_count" class="pev-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-950/60 border border-amber-400/25 text-amber-200">
+          2. Cattle Herd Inspection
+        </button>
+        <button data-pev="canal_work" class="pev-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-950/60 border border-amber-400/25 text-amber-200">
+          3. Royal Canal &amp; Palace Decree
+        </button>
+      </div>
+
+      <!-- Side-by-Side Viewpoints -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+        <div class="rounded-2xl bg-amber-950/65 border border-amber-400/30 p-3.5">
+          <div id="pev-left-role" class="text-xs font-bold text-emerald-300 mb-1">🌾 Farmer &amp; Cattle Herder</div>
+          <p id="pev-left-quote" class="text-xs text-amber-50/90 leading-relaxed italic"></p>
+        </div>
+        <div class="rounded-2xl bg-sky-950/45 border border-sky-400/30 p-3.5">
+          <div id="pev-right-role" class="text-xs font-bold text-sky-300 mb-1">📜 Royal Scribe &amp; Vizier</div>
+          <p id="pev-right-quote" class="text-xs text-amber-50/90 leading-relaxed italic"></p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-black/35 border border-amber-500/25 p-3 text-xs text-amber-100/90">
+        <strong class="text-amber-300">Why historians compare viewpoints:</strong>
+        <span id="pev-takeaway"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SOCIAL PYRAMID, EVIDENCE LOG & PARAGRAPH BUILDER -->
+  <div id="caps-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 p-4">
+    <div class="sandstone-panel rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 relative border-amber-400/50">
+      <button id="close-caps-modal" class="sticky top-0 float-right w-8 h-8 rounded-full bg-amber-950/90 hover:bg-amber-800 text-amber-200 flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full lapis-pill text-[11px] font-semibold text-sky-200 mb-2">
+        <span>🔺</span>
+        <span>Social Structure &amp; Term 3 Paragraph Assessment</span>
+      </div>
+      <h3 class="font-egypt text-lg sm:text-xl font-bold text-amber-200 mb-1">
+        Ancient Egyptian Social Pyramid &amp; Evidence Log
+      </h3>
+      <p class="text-xs text-amber-100/80 mb-4">
+        Explore how society was ranked from Pharaoh to Farmers &amp; Enslaved Workers, then arrange the paragraph cards below in logical order.
+      </p>
+
+      <!-- Visual Social Pyramid + Unlocked Evidence Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <!-- Interactive Social Pyramid -->
+        <div class="rounded-2xl bg-amber-950/55 border border-amber-400/25 p-3 flex flex-col items-center justify-center space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-300 mb-1">
+            Social Hierarchy (Top to Base)
+          </div>
+          <div class="w-[46%] py-1.5 px-2 rounded-lg bg-yellow-500/30 border border-yellow-300/60 text-center text-[11px] font-bold text-yellow-200">
+            👑 Pharaoh (God-King)
+          </div>
+          <div class="w-[62%] py-1.5 px-2 rounded-lg bg-amber-500/25 border border-amber-300/45 text-center text-[11px] font-semibold text-amber-100">
+            🏛️ Vizier, Nobles &amp; Priests
+          </div>
+          <div class="w-[76%] py-1.5 px-2 rounded-lg bg-sky-600/25 border border-sky-300/45 text-center text-[11px] font-semibold text-sky-100">
+            📜 Scribes &amp; Soldiers
+          </div>
+          <div class="w-[88%] py-1.5 px-2 rounded-lg bg-emerald-600/25 border border-emerald-300/45 text-center text-[11px] font-semibold text-emerald-100">
+            🏺 Artisans, Weavers &amp; Potters
+          </div>
+          <div class="w-full py-1.5 px-2 rounded-lg bg-stone-600/35 border border-stone-300/40 text-center text-[11px] font-semibold text-stone-100">
+            🌾 Farmers, Cattle Herders &amp; Enslaved Workers
+          </div>
+        </div>
+
+        <!-- Role-Play Discovery Badges -->
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-300 mb-1.5">
+            Role-Play Evidence Unlocked (<span id="caps-unlocked-count">1</span>/6)
+          </div>
+          <div id="caps-evidence-grid" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- CAPS Paragraph Ordering Activity -->
+      <div class="rounded-2xl bg-amber-950/65 border border-amber-400/30 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-200">
+            Paragraph Builder: "How did people in different roles depend on each other in ancient Egypt?"
+          </h4>
+          <span class="text-[11px] text-sky-300 font-semibold">Click cards in order (Intro → Evidence → Conclusion)</span>
+        </div>
+
+        <div id="caps-para-pool" class="space-y-1.5 mb-3"></div>
+
+        <div class="rounded-xl bg-black/40 border border-amber-500/25 p-3 mb-3">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-semibold mb-1">
+            Your Paragraph Draft:
+          </div>
+          <div id="caps-para-draft" class="text-xs text-amber-50/90 leading-relaxed min-h-[46px] italic">
+            Tap the sentence cards above to build your structured historical paragraph...
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-caps-reset" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-400/30">
+            ↺ Reset Order
+          </button>
+          <div id="caps-para-feedback" class="text-xs font-semibold"></div>
+          <button id="btn-caps-check" class="gold-cta px-4 py-1.5 rounded-xl text-xs font-bold">
+            Check Paragraph ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DAY 7 ROYAL TALLY AUDIENCE SUMMARY -->
+  <div id="tally-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4">
+    <div class="sandstone-panel rounded-3xl max-w-lg w-full p-5 relative border-yellow-400/60 text-center">
+      <div class="w-12 h-12 rounded-2xl gold-cta mx-auto flex items-center justify-center text-2xl mb-2 shadow-lg">
+        👑
+      </div>
+      <div class="text-[11px] uppercase tracking-wider font-bold text-yellow-300">
+        Day 7 • Royal Court &amp; Temple Tally
+      </div>
+      <h3 class="font-egypt text-xl font-bold text-amber-100 mt-0.5 mb-2">
+        Weekly Tribute &amp; Ma’at Inspection
+      </h3>
+      <p id="tally-summary-text" class="text-xs sm:text-sm text-amber-50/90 leading-relaxed mb-4"></p>
+      <div id="tally-stats-box" class="grid grid-cols-2 gap-2 text-left mb-4"></div>
+      <button id="btn-start-new-week" class="gold-cta px-5 py-2.5 rounded-xl text-xs font-bold w-full">
+        Begin Next 7-Day Nile Cycle 🌅
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    /***************************************************************************
+     * ANCIENT EGYPT: SOCIAL STRUCTURE & WAY OF LIFE (7-DAY ROLE-PLAY)
+     * High-craft 3D procedural valley, Day/Night lighting + lamps/braziers,
+     * Emmer/Barley/Flax/Garden crops, animated cattle herding & penning,
+     * Artisans, Scribes, and Pharaoh's Royal Court.
+     ***************************************************************************/
+
+    // =========================================================================
+    // 1. CURRICULUM DATA: DAY PHASES, ROLES, PERSPECTIVES & PARAGRAPH CARDS
+    // =========================================================================
+    const DAY_PHASES = [
+      {
+        id: 'dawn',
+        name: 'Dawn — River Mist & Morning Offerings',
+        icon: '🌅',
+        sunPos: new THREE.Vector3(26, 8, 14),
+        sunColor: 0xffb36b,
+        sunIntensity: 1.05,
+        hemiSky: 0xffcfa3,
+        hemiGround: 0x5c4228,
+        hemiIntensity: 0.55,
+        fogColor: 0xd9a773,
+        skyTop: '#244b7a',
+        skyMid: '#e89c66',
+        skyLow: '#f2c58a',
+        lampsOn: false
+      },
+      {
+        id: 'midday',
+        name: 'Midday — Full Sun Over Kemet',
+        icon: '☀️',
+        sunPos: new THREE.Vector3(10, 32, 8),
+        sunColor: 0xfff5de,
+        sunIntensity: 1.65,
+        hemiSky: 0xfff7e6,
+        hemiGround: 0x8f6b43,
+        hemiIntensity: 0.72,
+        fogColor: 0xe8ca96,
+        skyTop: '#1a5a96',
+        skyMid: '#68aed6',
+        skyLow: '#edd09c',
+        lampsOn: false
+      },
+      {
+        id: 'dusk',
+        name: 'Dusk — Cattle Return & Lamp Lighting',
+        icon: '🌇',
+        sunPos: new THREE.Vector3(-26, 7, -10),
+        sunColor: 0xff8347,
+        sunIntensity: 0.95,
+        hemiSky: 0xd97d54,
+        hemiGround: 0x452d1a,
+        hemiIntensity: 0.48,
+        fogColor: 0x9e6347,
+        skyTop: '#192a56',
+        skyMid: '#b85d43',
+        skyLow: '#e3965b',
+        lampsOn: true
+      },
+      {
+        id: 'night',
+        name: 'Night — Starlight, Oil Lamps & Watchmen',
+        icon: '🌙',
+        sunPos: new THREE.Vector3(-14, 22, -18),
+        sunColor: 0x7aa6e8,
+        sunIntensity: 0.34,
+        hemiSky: 0x263c66,
+        hemiGround: 0x17110a,
+        hemiIntensity: 0.32,
+        fogColor: 0x141d30,
+        skyTop: '#080e1c',
+        skyMid: '#132240',
+        skyLow: '#1e2f52',
+        lampsOn: true
+      }
+    ];
+
+    const ROLES = {
+      farmer: {
+        tier: 'Foundation Tier (Farmers & Herders)',
+        title: 'Daily Duty: Irrigate Crops & Tend Long-Horned Cattle',
+        desc: 'Raise water with the shaduf to grow Emmer Wheat, Barley, Flax, and Gardens. Keep cattle grazing on levee pasture by day and penned safely in the mudbrick byre at Dusk/Night.',
+        actions: [
+          { id: 'irrigate', label: '💧 Work Shaduf', hint: 'Water Emmer, Barley & Flax fields' },
+          { id: 'harvest_crops', label: '🌾 Harvest Crops', hint: 'Gather ripe grain & flax bundles' },
+          { id: 'toggle_cattle', label: '🐂 Herd / Pen Cattle', hint: 'Move cattle between pasture & night byre' }
+        ]
+      },
+      artisan: {
+        tier: 'Skilled Middle Tier (Artisans & Craftspeople)',
+        title: 'Daily Duty: Weave Linen, Throw Amphorae & Build Skiffs',
+        desc: 'Turn harvested Flax into fine bleached linen for citizens and the royal court, and shape Nile river clay into storage amphorae for grain and oil.',
+        actions: [
+          { id: 'weave_linen', label: '🧵 Weave Linen', hint: 'Convert 4 Flax into 2 Fine Linen bolts' },
+          { id: 'throw_pots', label: '🏺 Shape Amphorae', hint: 'Craft Nile clay storage jars' },
+          { id: 'repair_plow', label: '🪚 Craft Plow / Skiff', hint: 'Boost farm & river transport efficiency' }
+        ]
+      },
+      scribe: {
+        tier: 'Educated Administrative Tier (Scribes)',
+        title: 'Daily Duty: Read Nilometer & Record Grain/Cattle Tallies',
+        desc: 'Only trained scribes read and write hieroglyphs and hieratic script. Measure Nile flood levels, count cattle herds, and record tax ledgers on papyrus.',
+        actions: [
+          { id: 'read_nilometer', label: '📏 Check Nilometer', hint: 'Measure river depth & forecast harvest' },
+          { id: 'tally_assets', label: '📋 Tally Grain & Cattle', hint: 'Audit village stores for Day 7' },
+          { id: 'write_scroll', label: '✒️ Write Papyrus Ledger', hint: 'Record official court accounts' }
+        ]
+      },
+      court: {
+        tier: 'Apex Tier (Pharaoh, Vizier & Royal Court)',
+        title: 'Daily Duty: Maintain Ma’at, Issue Decrees & Oversee Tribute',
+        desc: 'From the limestone palace terrace, the Pharaoh and Vizier coordinate irrigation canals, distribute reserve grain, and preside over the Day 7 Royal Tally.',
+        actions: [
+          { id: 'canal_decree', label: '⚖️ Issue Canal Decree', hint: 'Boost crop growth & Ma’at harmony' },
+          { id: 'distribute_grain', label: '🍞 Release Reserve Grain', hint: 'Feed workers & raise Ma’at (+12%)' },
+          { id: 'royal_inspection', label: '👑 Hold Court Audience', hint: 'Inspect valley output & collect tribute' }
+        ]
+      }
+    };
+
+    const PERSPECTIVES = {
+      harvest_tax: {
+        leftRole: '🌾 Farmer & Cattle Herder (Mudbrick Village)',
+        leftQuote: '“My family plowed the black silt behind our oxen from dawn until dusk. When the scribe measures our emmer wheat and barley, nearly half goes to the royal granary as tax. We are proud to feed Egypt, yet we hope enough remains for our own bread and beer.”',
+        rightRole: '📜 Royal Scribe & Vizier (Limestone Terrace)',
+        rightQuote: '“Without accurate grain tallies and state granaries, a single low Nile flood would bring famine. Collecting surplus grain and linen allows the Pharaoh to feed temple priests, soldiers, canal builders, and villagers in hard years.”',
+        takeaway: 'Both accounts describe the same tax collection, but the farmer focuses on family survival and hard labor while the scribe and Vizier focus on statewide food security and order (Ma’at).'
+      },
+      cattle_count: {
+        leftRole: '🐂 Cattle Herder (Floodplain Pasture)',
+        leftQuote: '“Our long-horned cattle are part of our daily life—they pull our wooden plows, trample seeds into the wet mud, and thresh our wheat. At dusk I hurry them into the walled byre so jackals and crocodiles cannot harm them.”',
+        rightRole: '🏛️ Estate Noble & Palace Overseer',
+        rightQuote: '“The annual cattle count shows the wealth of our estate and the Pharaoh’s kingdom. Healthy herds provide leather, milk, plow teams, and ceremonial offerings for the temple.”',
+        takeaway: 'Historians use tomb paintings of cattle counts alongside village remains to understand both practical farming work and how wealth was measured.'
+      },
+      canal_work: {
+        leftRole: '🏺 Artisan & Canal Worker',
+        leftQuote: '“During high water and dry months, we haul mudbricks, weave linen ropes, and dig out silted irrigation ditches under the hot sun. Our hands build the canals and boats that keep every field watered.”',
+        rightRole: '👑 Pharaoh’s Court Announcement',
+        rightQuote: '“By command of the Lord of the Two Lands, the irrigation channels are widened so Kemet flourishes in harmony with the Nile. Prosperity flows from the throne to every nome (district).”',
+        takeaway: 'Official royal inscriptions celebrate the Pharaoh’s leadership, while everyday tools and worker villages remind us of the physical effort of ordinary Egyptians.'
+      }
+    };
+
+    const EVIDENCE_LOG = [
+      { id: 'ev_valley', text: 'Explored the 4 geographic tiers from the Nile to the Pharaoh’s Court', unlocked: true },
+      { id: 'ev_crops', text: 'Irrigated & harvested Emmer Wheat, Barley, Flax, and Gardens', unlocked: false },
+      { id: 'ev_cattle', text: 'Managed long-horned cattle grazing by day & safe penning by night', unlocked: false },
+      { id: 'ev_artisan', text: 'Crafted woven linen bolts & Nile clay amphorae in the Artisan Quarter', unlocked: false },
+      { id: 'ev_scribe', text: 'Measured the Nilometer & recorded grain/cattle tax ledgers', unlocked: false },
+      { id: 'ev_court', text: 'Participated in the Pharaoh’s Court decrees & Day 7 Royal Tally', unlocked: false }
+    ];
+
+    const PARAGRAPH_CARDS = [
+      {
+        id: 'p_intro',
+        text: 'Ancient Egyptian society was organized like a pyramid in which people in different roles depended on one another and on the Nile River.'
+      },
+      {
+        id: 'p_ev1',
+        text: 'At the base, farmers and herders irrigated fertile silt fields to grow emmer wheat, barley, and flax while tending cattle for plowing and food.'
+      },
+      {
+        id: 'p_ev2',
+        text: 'In the middle tiers, artisans wove flax into linen and shaped clay pots, while educated scribes measured the Nilometer and counted grain and cattle taxes.'
+      },
+      {
+        id: 'p_conc',
+        text: 'At the top, the Pharaoh, Vizier, and priests used those taxes to maintain order (Ma’at), canals, and emergency grain stores for the whole kingdom.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE
+    // =========================================================================
+    const state = {
+      day: 1,
+      phaseIndex: 1, // Start at Midday so learners see vibrant sunlit Valley first!
+      phaseTimer: 0,
+      phaseDuration: 16,
+      playing: true,
+      speed: 1,
+      role: 'farmer',
+      grain: 45,
+      flax: 12,
+      linen: 6,
+      cattleCount: 8,
+      cattleHealth: 95,
+      cattleGrazing: true,
+      craftGoods: 5,
+      maat: 70,
+      treasury: 30,
+      cropGrowth: 0.65,
+      cropWatered: true,
+      quality: 'high',
+      selectedParaIds: []
+    };
+
+    // =========================================================================
+    // 3. PROCEDURAL PBR CANVAS TEXTURES
+    // =========================================================================
+    function makeCanvasTexture(w, h, drawFn, repeatX = 1, repeatY = 1) {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      return tex;
+    }
+
+    const terrainBumpTex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 3) {
+        ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(40,40,40,0.08)';
+        ctx.fillRect(0, y, w, 1.5);
+      }
+      for (let i = 0; i < 6000; i++) {
+        const v = Math.random() > 0.5 ? 215 : 45;
+        ctx.fillStyle = `rgba(${v},${v},${v},0.12)`;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+    }, 16, 16);
+
+    const mudbrickTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#b48350';
+      ctx.fillRect(0, 0, w, h);
+      const rows = 8;
+      const cols = 4;
+      const bh = h / rows;
+      const bw = w / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (bw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const s = 158 + Math.floor(Math.random() * 34);
+          ctx.fillStyle = `rgb(${s}, ${Math.floor(s * 0.72)}, ${Math.floor(s * 0.43)})`;
+          ctx.fillRect(c * bw + off + 2, r * bh + 2, bw - 4, bh - 4);
+        }
+      }
+      for (let i = 0; i < 850; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,235,190,0.18)' : 'rgba(55,34,15,0.18)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1);
+      }
+    }, 2, 2);
+
+    const limestoneTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#e7cfa2';
+      ctx.fillRect(0, 0, w, h);
+      const rows = 6;
+      const cols = 3;
+      const bh = h / rows;
+      const bw = w / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (bw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const s = 218 + Math.floor(Math.random() * 24);
+          ctx.fillStyle = `rgb(${s}, ${Math.floor(s * 0.89)}, ${Math.floor(s * 0.68)})`;
+          ctx.fillRect(c * bw + off + 1.5, r * bh + 1.5, bw - 3, bh - 3);
+        }
+      }
+      // Subtle carved hieroglyphic frieze band
+      ctx.fillStyle = 'rgba(138, 96, 42, 0.28)';
+      ctx.fillRect(0, h * 0.45, w, 10);
+    }, 2, 2);
+
+    const waterNormalTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = 'rgb(128,128,255)';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 450; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const rx = 10 + Math.random() * 22;
+        const ry = 2 + Math.random() * 5;
+        const grad = ctx.createRadialGradient(x, y, 1, x, y, rx);
+        grad.addColorStop(0, 'rgba(170, 180, 255, 0.36)');
+        grad.addColorStop(1, 'rgba(128, 128, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }, 10, 14);
+
+    // =========================================================================
+    // 4. THREE.JS SCENE, RENDERER, SKY DOME & LIGHTING RIG
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xe8ca96, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 240);
+    camera.position.set(18, 19, 25);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.5, -1);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.47;
+    controls.minDistance = 5;
+    controls.maxDistance = 52;
+
+    // Dynamic Sky Dome Canvas
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 32;
+    skyCanvas.height = 256;
+    const skyCtx = skyCanvas.getContext('2d');
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(120, 32, 20),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+    );
+    scene.add(skyDome);
+
+    function updateSkyGradient(top, mid, low) {
+      const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, top);
+      grad.addColorStop(0.46, mid);
+      grad.addColorStop(0.62, low);
+      grad.addColorStop(1.0, low);
+      skyCtx.fillStyle = grad;
+      skyCtx.fillRect(0, 0, 32, 256);
+      skyTex.needsUpdate = true;
+    }
+
+    // Lights
+    const hemiLight = new THREE.HemisphereLight(0xfff7e6, 0x8f6b43, 0.72);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff5de, 1.65);
+    sunLight.position.set(10, 32, 8);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 4;
+    sunLight.shadow.camera.far = 90;
+    const sd = 28;
+    sunLight.shadow.camera.left = -sd;
+    sunLight.shadow.camera.right = sd;
+    sunLight.shadow.camera.top = sd;
+    sunLight.shadow.camera.bottom = -sd;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Warm Nighttime Point Lights (Oil lamps, Palace Braziers, Dock Torches)
+    const nightPointLights = [];
+    const flameMeshes = [];
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffb74d });
+
+    function addTorchOrLamp(x, y, z, intensity = 1.6, distance = 9) {
+      const pt = new THREE.PointLight(0xff9b38, 0, distance, 1.6);
+      pt.position.set(x, y + 0.35, z);
+      scene.add(pt);
+      nightPointLights.push({ light: pt, baseIntensity: intensity });
+
+      // Brazier / lamp stand mesh
+      const stand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.14, 0.55, 7),
+        new THREE.MeshStandardMaterial({ color: 0x5c3c1e, roughness: 0.85 })
+      );
+      stand.position.set(x, y + 0.25, z);
+      scene.add(stand);
+
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), flameMat);
+      flame.position.set(x, y + 0.58, z);
+      flame.scale.set(0.85, 1.45, 0.85);
+      flame.visible = false;
+      scene.add(flame);
+      flameMeshes.push(flame);
+    }
+
+    // =========================================================================
+    // 5. FOUR-TIERED GEOGRAPHIC TERRAIN (River -> Floodplain -> Levee -> Court)
+    // =========================================================================
+    // West (-X) = Nile River & Low Marsh
+    // Center-West (-11 to -1) = Alluvial Silt Floodplain (Kemet: Crops & Cattle)
+    // Center-East (-1 to +9) = Elevated Levee Village & Artisan/Scribe Quarter
+    // East (+9 to +22) = Limestone Escarpment & Pharaoh's Royal Court Terrace
+    function sampleTieredTerrain(x, z) {
+      const wave = Math.sin(z * 0.18) * 0.45;
+      const nx = x + wave;
+
+      // 1. Nile River Channel (nx < -11.5)
+      if (nx < -11.5) {
+        const t = THREE.MathUtils.clamp((-11.5 - nx) / 6.5, 0, 1);
+        return { tier: 'river', y: -0.2 - t * 1.15 };
+      }
+      // 2. Alluvial Silt Floodplain - Kemet (-11.5 <= nx < -1.2)
+      if (nx < -1.2) {
+        const t = (nx + 11.5) / 10.3;
+        return { tier: 'floodplain', y: 0.12 + t * 0.38 };
+      }
+      // 3. Elevated Natural Levee Village & Workshops (-1.2 <= nx < 8.8)
+      if (nx < 8.8) {
+        const t = (nx + 1.2) / 10.0;
+        return { tier: 'levee', y: 0.72 + t * 0.55 };
+      }
+      // 4. Limestone Escarpment & Pharaoh's Royal Court Terrace (nx >= 8.8)
+      const step = THREE.MathUtils.clamp((nx - 8.8) / 2.4, 0, 1);
+      const dune = Math.sin(z * 0.35 + x * 0.25) * 0.15 * THREE.MathUtils.clamp((nx - 16) / 6, 0, 1);
+      return { tier: 'court', y: 1.27 + step * 1.85 + dune };
+    }
+
+    const TERRAIN_W = 46;
+    const TERRAIN_D = 42;
+    const terrainGeo = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, 140, 130);
+    terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    const colors = new Float32Array(posAttr.count * 3);
+
+    const colBed = new THREE.Color(0x362a1d);
+    const colSilt = new THREE.Color(0x2c2217);
+    const colLush = new THREE.Color(0x4a6b31);
+    const colLevee = new THREE.Color(0x9a7b4f);
+    const colLimestone = new THREE.Color(0xdcb476);
+    const colDesert = new THREE.Color(0xe6bc73);
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      const info = sampleTieredTerrain(x, z);
+      posAttr.setY(i, info.y);
+
+      const c = new THREE.Color();
+      if (info.tier === 'river') {
+        c.copy(colBed);
+      } else if (info.tier === 'floodplain') {
+        const m = THREE.MathUtils.clamp((info.y - 0.12) / 0.38, 0, 1);
+        c.copy(colSilt).lerp(colLush, m * 0.65);
+      } else if (info.tier === 'levee') {
+        const m = THREE.MathUtils.clamp((info.y - 0.72) / 0.55, 0, 1);
+        c.copy(colLush).lerp(colLevee, 0.55 + m * 0.45);
+      } else {
+        const m = THREE.MathUtils.clamp((x - 13) / 8, 0, 1);
+        c.copy(colLimestone).lerp(colDesert, m);
+      }
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+    }
+
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMesh = new THREE.Mesh(
+      terrainGeo,
+      new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        bumpMap: terrainBumpTex,
+        bumpScale: 0.14,
+        roughness: 0.88,
+        metalness: 0.04
+      })
+    );
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    // =========================================================================
+    // 6. NILE RIVER WATER, QUAY DOCK & ANIMATED FELUCCA CARGO BOATS
+    // =========================================================================
+    const waterMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, TERRAIN_D, 32, 48),
+      new THREE.MeshStandardMaterial({
+        color: 0x1a6b7a,
+        emissive: 0x08232b,
+        emissiveIntensity: 0.25,
+        normalMap: waterNormalTex,
+        normalScale: new THREE.Vector2(0.5, 0.5),
+        roughness: 0.15,
+        metalness: 0.58,
+        transparent: true,
+        opacity: 0.88
+      })
+    );
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.set(-16.5, 0.06, 0);
+    scene.add(waterMesh);
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x764f2a, roughness: 0.85 });
+    const mudMat = new THREE.MeshStandardMaterial({ map: mudbrickTex, roughness: 0.86 });
+    const limeMat = new THREE.MeshStandardMaterial({ map: limestoneTex, roughness: 0.72 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, roughness: 0.3, metalness: 0.8 });
+    const lapisMat = new THREE.MeshStandardMaterial({ color: 0x1b5886, roughness: 0.45, metalness: 0.25 });
+
+    // Wooden River Quay & Dock (z = 6)
+    const dockGroup = new THREE.Group();
+    dockGroup.position.set(-11.4, 0.25, 6);
+    const jetty = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 1.6), woodMat);
+    jetty.position.set(-0.8, 0.1, 0);
+    jetty.castShadow = true;
+    jetty.receiveShadow = true;
+    dockGroup.add(jetty);
+    for (let px of [-2.1, -1.1, -0.1]) {
+      for (let pz of [-0.65, 0.65]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.85, 6), woodMat);
+        post.position.set(px, -0.15, pz);
+        dockGroup.add(post);
+      }
+    }
+    scene.add(dockGroup);
+    addTorchOrLamp(-10.2, 0.2, 6.9, 1.8, 10);
+
+    // Animated Felucca Boats
+    const feluccas = [];
+    const sailMat = new THREE.MeshStandardMaterial({ color: 0xfbf2df, roughness: 0.75, side: THREE.DoubleSide });
+    function createFelucca(x, z, dir) {
+      const g = new THREE.Group();
+      const hull = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.85, 5), woodMat);
+      hull.rotation.x = Math.PI / 2;
+      hull.scale.set(1, 1, 0.55);
+      hull.castShadow = true;
+      g.add(hull);
+
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.55, 6), woodMat);
+      mast.position.y = 0.75;
+      g.add(mast);
+
+      const sailGeo = new THREE.BufferGeometry();
+      sailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+        0, 1.48, 0,
+        0, 0.42, 0.85,
+        0, 0.35, -0.45
+      ]), 3));
+      sailGeo.computeVertexNormals();
+      const sail = new THREE.Mesh(sailGeo, sailMat);
+      sail.castShadow = true;
+      g.add(sail);
+
+      g.position.set(x, 0.14, z);
+      if (dir < 0) g.rotation.y = Math.PI;
+      scene.add(g);
+      feluccas.push({ mesh: g, x, z, dir, speed: 1.05 + Math.random() * 0.4 });
+    }
+    createFelucca(-14.5, -10, 1);
+    createFelucca(-16.8, 12, -1);
+
+    // =========================================================================
+    // 7. TIER 2: DISTINCT CROPS (Emmer, Barley, Flax, Garden) & SHADUF
+    // =========================================================================
+    const soilMat = new THREE.MeshStandardMaterial({ color: 0x2b2015, roughness: 0.94 });
+    const canalWaterMat = new THREE.MeshStandardMaterial({ color: 0x237e91, roughness: 0.2, metalness: 0.45 });
+
+    // Irrigation Canal cutting through Floodplain
+    const canalBed = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.14, 0.85), soilMat);
+    canalBed.position.set(-6.4, 0.34, -1.5);
+    scene.add(canalBed);
+    const canalWater = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.16, 0.55), canalWaterMat);
+    canalWater.position.set(-6.4, 0.36, -1.5);
+    scene.add(canalWater);
+
+    // Animated Counterweighted Shaduf Pole on the Riverbank
+    const shadufGroup = new THREE.Group();
+    shadufGroup.position.set(-10.8, 0.25, -1.5);
+    const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.35, 6), woodMat);
+    postL.position.set(0, 0.65, -0.35);
+    const postR = postL.clone();
+    postR.position.z = 0.35;
+    shadufGroup.add(postL, postR);
+
+    const shadufArm = new THREE.Group();
+    shadufArm.position.set(0, 1.22, 0);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.3, 6), woodMat);
+    beam.rotation.z = Math.PI / 2;
+    shadufArm.add(beam);
+
+    const counterweight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), mudMat);
+    counterweight.position.set(0.95, -0.05, 0);
+    shadufArm.add(counterweight);
+
+    const bucketRope = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.65, 4), woodMat);
+    bucketRope.position.set(-0.98, -0.32, 0);
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.22, 8), mudMat);
+    bucket.position.set(-0.98, -0.68, 0);
+    shadufArm.add(bucketRope, bucket);
+    shadufGroup.add(shadufArm);
+    scene.add(shadufGroup);
+
+    // Four Distinct Agricultural Plots
+    const cropRowsMeshes = [];
+    function createCropPlot(x, z, w, d, type) {
+      const y = sampleTieredTerrain(x, z).y;
+      const plot = new THREE.Group();
+      plot.position.set(x, y, z);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), soilMat);
+      base.position.y = 0.05;
+      base.receiveShadow = true;
+      plot.add(base);
+
+      const rows = 5;
+      for (let i = 0; i < rows; i++) {
+        const rz = -d * 0.36 + (i / (rows - 1)) * (d * 0.72);
+        if (type === 'emmer') {
+          // Tall golden-green Emmer Wheat stalks
+          const stalk = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.86, 0.42, 0.16),
+            new THREE.MeshStandardMaterial({ color: 0xc99c38, roughness: 0.72 })
+          );
+          stalk.position.set(0, 0.26, rz);
+          stalk.castShadow = true;
+          plot.add(stalk);
+          cropRowsMeshes.push(stalk);
+        } else if (type === 'barley') {
+          // Dense amber-olive Barley rows
+          const stalk = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.86, 0.34, 0.18),
+            new THREE.MeshStandardMaterial({ color: 0x8da338, roughness: 0.74 })
+          );
+          stalk.position.set(0, 0.22, rz);
+          stalk.castShadow = true;
+          plot.add(stalk);
+          cropRowsMeshes.push(stalk);
+        } else if (type === 'flax') {
+          // Slender green stems topped with tiny sky-blue Flax blossoms!
+          const stem = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.86, 0.3, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0x4d853a, roughness: 0.7 })
+          );
+          stem.position.set(0, 0.2, rz);
+          const bloom = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.84, 0.07, 0.15),
+            new THREE.MeshStandardMaterial({ color: 0x4da6ff, roughness: 0.55 })
+          );
+          bloom.position.set(0, 0.37, rz);
+          plot.add(stem, bloom);
+          cropRowsMeshes.push(stem);
+        } else {
+          // Vegetable & Onion/Lentil Garden beds
+          const veg = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.85, 0.18, 0.24),
+            new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.68 })
+          );
+          veg.position.set(0, 0.15, rz);
+          plot.add(veg);
+          cropRowsMeshes.push(veg);
+        }
+      }
+      scene.add(plot);
+    }
+
+    createCropPlot(-7.8, -5.2, 4.2, 3.0, 'emmer');
+    createCropPlot(-3.2, -5.2, 4.0, 3.0, 'barley');
+    createCropPlot(-7.8, 1.8, 4.2, 2.8, 'flax');
+    createCropPlot(-3.2, 1.8, 4.0, 2.8, 'garden');
+
+    // =========================================================================
+    // 8. ANIMATED LONG-HORNED CATTLE & MUDBRICK CATTLE BYRE
+    // =========================================================================
+    // Walled Mudbrick Cattle Byre (Night Enclosure) at (-4.8, z = 8.5)
+    const byrePos = new THREE.Vector3(-4.8, sampleTieredTerrain(-4.8, 8.5).y, 8.5);
+    const pasturePos = new THREE.Vector3(-8.4, sampleTieredTerrain(-8.4, 8.5).y, 8.5);
+
+    const byreGroup = new THREE.Group();
+    byreGroup.position.copy(byrePos);
+    const wallBack = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.75, 0.22), mudMat);
+    wallBack.position.set(0, 0.37, 1.6);
+    const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 3.2), mudMat);
+    wallLeft.position.set(-1.6, 0.37, 0);
+    const wallRight = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 3.2), mudMat);
+    wallRight.position.set(1.6, 0.37, 0);
+    // Shaded palm-thatch shelter roof over back half of byre
+    const shelterRoof = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.1, 1.5), woodMat);
+    shelterRoof.position.set(0, 0.82, 0.95);
+    shelterRoof.castShadow = true;
+    byreGroup.add(wallBack, wallLeft, wallRight, shelterRoof);
+    scene.add(byreGroup);
+
+    // Build 3D Long-Horned Egyptian Cattle Models
+    const cattleModels = [];
+    const hideColors = [0xf2eadf, 0x8d5524, 0xd8c3a5, 0x4a3525, 0xede0d4];
+
+    function createEgyptianCow(idx) {
+      const cow = new THREE.Group();
+      const hideMat = new THREE.MeshStandardMaterial({
+        color: hideColors[idx % hideColors.length],
+        roughness: 0.78
+      });
+      const hornMat = new THREE.MeshStandardMaterial({ color: 0xf7f1e3, roughness: 0.4 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.82), hideMat);
+      body.position.y = 0.46;
+      body.castShadow = true;
+      cow.add(body);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.3), hideMat);
+      head.position.set(0, 0.58, 0.48);
+      head.castShadow = true;
+      cow.add(head);
+
+      // Iconic curved Lyre-shaped Long Horns!
+      const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.34, 6), hornMat);
+      hornL.position.set(-0.14, 0.78, 0.48);
+      hornL.rotation.z = 0.42;
+      const hornR = hornL.clone();
+      hornR.position.x = 0.14;
+      hornR.rotation.z = -0.42;
+      cow.add(hornL, hornR);
+
+      // 4 Legs
+      for (let lx of [-0.15, 0.15]) {
+        for (let lz of [-0.28, 0.28]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.34, 5), hideMat);
+          leg.position.set(lx, 0.17, lz);
+          cow.add(leg);
+        }
+      }
+
+      const angle = (idx / 5) * Math.PI * 2;
+      const startX = pasturePos.x + Math.cos(angle) * 1.1;
+      const startZ = pasturePos.z + Math.sin(angle) * 1.1;
+      cow.position.set(startX, sampleTieredTerrain(startX, startZ).y, startZ);
+      scene.add(cow);
+      cattleModels.push({
+        mesh: cow,
+        offsetAngle: angle,
+        head,
+        phaseOffset: idx * 1.3
+      });
+    }
+
+    for (let i = 0; i < 5; i++) createEgyptianCow(i);
+
+    // =========================================================================
+    // 9. TIER 3: ELEVATED LEVEE VILLAGE, ARTISAN QUARTER & SCRIBAL HOUSE
+    // =========================================================================
+    function createMudbrickHouse(x, z, w, h, d, hasLadder = true) {
+      const y = sampleTieredTerrain(x, z).y;
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mudMat);
+      walls.position.y = h * 0.5;
+      walls.castShadow = true;
+      walls.receiveShadow = true;
+      g.add(walls);
+
+      // Wooden doorway lintel & recessed dark door
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, h * 0.58, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x2b1b0e, roughness: 0.9 })
+      );
+      door.position.set(0, h * 0.29, d * 0.5 + 0.01);
+      g.add(door);
+
+      // Flat rooftop terrace parapet
+      const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.14, d + 0.1), mudMat);
+      parapet.position.y = h + 0.06;
+      g.add(parapet);
+
+      if (hasLadder) {
+        const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.28, h + 0.25, 0.06), woodMat);
+        ladder.position.set(w * 0.34, h * 0.5, d * 0.5 + 0.14);
+        ladder.rotation.x = -0.22;
+        g.add(ladder);
+      }
+      scene.add(g);
+    }
+
+    // Farmer & Herder Mudbrick Village Cluster (South-Central Levee)
+    createMudbrickHouse(1.6, 7.5, 2.1, 1.35, 1.8, true);
+    createMudbrickHouse(4.4, 8.8, 1.85, 1.2, 1.7, true);
+    createMudbrickHouse(2.2, 10.6, 2.2, 1.3, 1.9, false);
+    addTorchOrLamp(3.0, sampleTieredTerrain(3.0, 9.0).y, 9.0, 1.7, 9);
+
+    // Artisan & Weaver Quarter (Central Levee, z = 0)
+    const artisanY = sampleTieredTerrain(2.6, 0.5).y;
+    const artisanGroup = new THREE.Group();
+    artisanGroup.position.set(2.6, artisanY, 0.5);
+
+    // Shaded Reed/Timber Workshop Canopy
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 3.2), woodMat);
+    canopy.position.set(0, 1.55, 0);
+    canopy.castShadow = true;
+    artisanGroup.add(canopy);
+    for (let cx of [-1.7, 1.7]) {
+      for (let cz of [-1.4, 1.4]) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.55, 6), woodMat);
+        col.position.set(cx, 0.77, cz);
+        artisanGroup.add(col);
+      }
+    }
+
+    // Wooden Horizontal Weaver's Loom with Bleached & Lapis-Dyed Linen
+    const loomFrame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 1.05), woodMat);
+    loomFrame.position.set(-0.85, 0.32, -0.3);
+    const linenCloth = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.14, 0.82),
+      new THREE.MeshStandardMaterial({ color: 0xf5efe6, roughness: 0.65 })
+    );
+    linenCloth.position.set(-0.85, 0.33, -0.3);
+    artisanGroup.add(loomFrame, linenCloth);
+
+    // Potter's Kiln & Clay Amphorae Jars
+    const kiln = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.65, 0.95, 12), mudMat);
+    kiln.position.set(1.05, 0.47, 0.4);
+    kiln.castShadow = true;
+    artisanGroup.add(kiln);
+
+    const potMat = new THREE.MeshStandardMaterial({ color: 0xb85d38, roughness: 0.6 });
+    for (let p = 0; p < 4; p++) {
+      const pot = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), potMat);
+      pot.scale.set(0.85, 1.35, 0.85);
+      pot.position.set(0.3 + p * 0.38, 0.25, -0.75);
+      pot.castShadow = true;
+      artisanGroup.add(pot);
+    }
+    scene.add(artisanGroup);
+    addTorchOrLamp(4.6, artisanY, 1.8, 1.8, 9);
+
+    // Scribal House & Nilometer Steps (North Levee, z = -7.5)
+    createMudbrickHouse(3.2, -7.8, 2.7, 1.5, 2.3, true);
+    const niloY = sampleTieredTerrain(-1.2, -7.8).y;
+    const nilometer = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 1.2), limeMat);
+    nilometer.position.set(-1.2, niloY + 0.35, -7.8);
+    nilometer.castShadow = true;
+    scene.add(nilometer);
+
+    // =========================================================================
+    // 10. TIER 4: LIMESTONE ESCARPMENT & PHARAOH'S ROYAL COURT TERRACE
+    // =========================================================================
+    const courtX = 13.8;
+    const courtY = sampleTieredTerrain(courtX, 0).y;
+    const courtGroup = new THREE.Group();
+    courtGroup.position.set(courtX, courtY, 0);
+
+    // Grand Limestone Processional Staircase from Levee up to Palace Terrace
+    for (let s = 0; s < 7; s++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.26, 3.6), limeMat);
+      step.position.set(-4.6 + s * 0.42, -1.7 + s * 0.25, 0);
+      step.receiveShadow = true;
+      courtGroup.add(step);
+    }
+
+    // Carved Limestone Palace Floor & Colonnade Pillars
+    const terraceFloor = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.35, 12.5), limeMat);
+    terraceFloor.position.set(0.8, 0.12, 0);
+    terraceFloor.receiveShadow = true;
+    courtGroup.add(terraceFloor);
+
+    // Lotus-Capital Limestone Columns
+    for (let pz of [-4.6, -2.2, 2.2, 4.6]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 3.4, 12), limeMat);
+      col.position.set(-1.6, 1.85, pz);
+      col.castShadow = true;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.32, 0.45, 12), lapisMat);
+      cap.position.set(-1.6, 3.65, pz);
+      courtGroup.add(col, cap);
+    }
+
+    // Twin Granite/Limestone Obelisks with Gold Pyramidions
+    for (let oz of [-2.4, 2.4]) {
+      const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 3.6, 4), limeMat);
+      obelisk.position.set(-2.5, 1.95, oz);
+      obelisk.rotation.y = Math.PI / 4;
+      obelisk.castShadow = true;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.45, 4), goldMat);
+      tip.position.set(-2.5, 3.95, oz);
+      tip.rotation.y = Math.PI / 4;
+      courtGroup.add(obelisk, tip);
+    }
+
+    // Royal Canopy Pavilion & Golden Throne
+    const pavilionRoof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 4.4), lapisMat);
+    pavilionRoof.position.set(1.8, 3.85, 0);
+    pavilionRoof.castShadow = true;
+    const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.1, 4.5), goldMat);
+    goldTrim.position.set(1.8, 3.72, 0);
+    courtGroup.add(pavilionRoof, goldTrim);
+
+    const throneBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.1), goldMat);
+    throneBase.position.set(2.1, 0.52, 0);
+    const throneBack = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.35, 1.0), goldMat);
+    throneBack.position.set(2.55, 1.15, 0);
+    courtGroup.add(throneBase, throneBack);
+
+    // Stylized Figures: Pharaoh (Double Crown), Vizier, and Palace Guards
+    function createCourtFigure(x, z, robeColor, crownColor) {
+      const fig = new THREE.Group();
+      fig.position.set(x, 0.3, z);
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.22, 1.05, 8),
+        new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.6 })
+      );
+      body.position.y = 0.52;
+      body.castShadow = true;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xb57445, roughness: 0.65 })
+      );
+      head.position.y = 1.18;
+      const crown = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.17, 0.36, 8),
+        new THREE.MeshStandardMaterial({ color: crownColor, roughness: 0.35, metalness: 0.5 })
+      );
+      crown.position.y = 1.42;
+      fig.add(body, head, crown);
+      courtGroup.add(fig);
+    }
+
+    createCourtFigure(2.05, 0, 0xfaf3e3, 0xf4c44e); // Pharaoh
+    createCourtFigure(1.1, -1.35, 0xf5efe6, 0x1e6091); // Vizier
+    createCourtFigure(0.2, -2.3, 0xd9b382, 0xb85d38); // Palace Guard
+    createCourtFigure(0.2, 2.3, 0xd9b382, 0xb85d38); // Palace Guard
+
+    scene.add(courtGroup);
+
+    // Royal Palace Braziers (Glow warmly at Dusk & Night!)
+    addTorchOrLamp(courtX - 2.3, courtY + 0.25, -3.5, 2.4, 13);
+    addTorchOrLamp(courtX - 2.3, courtY + 0.25, 3.5, 2.4, 13);
+
+    // Date Palms along the Levee
+    const palmTrunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4b2b, roughness: 0.9 });
+    const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x3b6e28, roughness: 0.65, side: THREE.DoubleSide });
+    function addDatePalm(x, z, sc = 1) {
+      const y = sampleTieredTerrain(x, z).y;
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.scale.setScalar(sc);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 2.4, 6), palmTrunkMat);
+      trunk.position.y = 1.2;
+      trunk.castShadow = true;
+      g.add(trunk);
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.35, 4), palmLeafMat);
+        frond.position.set(Math.cos(a) * 0.45, 2.3, Math.sin(a) * 0.45);
+        frond.rotation.z = -Math.PI * 0.36;
+        frond.rotation.y = -a;
+        frond.castShadow = true;
+        g.add(frond);
+      }
+      scene.add(g);
+    }
+    [[-0.6, -11], [5.8, -10.5], [-0.4, 4.2], [6.2, 5.2], [5.4, 12.2], [-10.2, -9.5]].forEach(([px, pz], idx) => {
+      addDatePalm(px, pz, 0.85 + (idx % 3) * 0.15);
+    });
+
+    // =========================================================================
+    // 11. 3D INTERACTIVE STATION PINS (Clickable directly in the 3D scene!)
+    // =========================================================================
+    const STATIONS = [
+      { id: 'fields', role: 'farmer', action: 'irrigate', label: '🌾 Silt Crops & Shaduf', pos: new THREE.Vector3(-6.2, 1.5, -2.5) },
+      { id: 'cattle', role: 'farmer', action: 'toggle_cattle', label: '🐂 Long-Horned Cattle', pos: new THREE.Vector3(-6.6, 1.5, 8.5) },
+      { id: 'artisans', role: 'artisan', action: 'weave_linen', label: '🏺 Loom & Potter’s Kiln', pos: new THREE.Vector3(2.6, 2.6, 0.5) },
+      { id: 'scribe', role: 'scribe', action: 'read_nilometer', label: '📜 Nilometer & Scribes', pos: new THREE.Vector3(1.2, 2.5, -7.8) },
+      { id: 'court', role: 'court', action: 'royal_inspection', label: '👑 Pharaoh’s Court', pos: new THREE.Vector3(14.5, 5.4, 0) }
+    ];
+
+    const pinsLayer = document.getElementById('pins-layer');
+    const pinNodes = STATIONS.map((st) => {
+      const btn = document.createElement('button');
+      btn.className = 'station-pin pointer-events-auto px-2.5 py-1 rounded-full sandstone-panel border border-amber-300/75 text-[11px] font-bold text-amber-100 shadow-lg';
+      btn.textContent = st.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectRole(st.role);
+        performRoleAction(st.action);
+      });
+      pinsLayer.appendChild(btn);
+      return { st, btn };
+    });
+
+    function updateStationPins() {
+      const v = new THREE.Vector3();
+      pinNodes.forEach(({ st, btn }) => {
+        v.copy(st.pos).project(camera);
+        if (v.z > 1) {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+          return;
+        }
+        const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        if (x < 24 || x > window.innerWidth - 24 || y < 65 || y > window.innerHeight - 75) {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+        } else {
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+          btn.style.left = `${x}px`;
+          btn.style.top = `${y}px`;
+          if (st.role === state.role) {
+            btn.classList.add('beacon-active', 'border-yellow-300');
+          } else {
+            btn.classList.remove('beacon-active', 'border-yellow-300');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 12. GAMEPLAY ACTIONS, 7-DAY CYCLE & UI SYNC
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(title, msg) {
+      const el = document.getElementById('toast-banner');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-1');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-1'), 4200);
+    }
+
+    function unlockEvidence(id) {
+      const item = EVIDENCE_LOG.find(e => e.id === id);
+      if (item && !item.unlocked) {
+        item.unlocked = true;
+        updateAllHUD();
+      }
+    }
+
+    function performRoleAction(actionId) {
+      if (actionId === 'irrigate') {
+        state.cropWatered = true;
+        state.cropGrowth = Math.min(1.0, state.cropGrowth + 0.25);
+        unlockEvidence('ev_crops');
+        showToast('💧 Shaduf Irrigation!', 'Fresh Nile water fills the canals, nourishing Emmer Wheat, Barley, Flax, and Gardens.');
+      } else if (actionId === 'harvest_crops') {
+        if (state.cropGrowth < 0.5) {
+          showToast('🌱 Crops Still Growing', 'Use the Shaduf first so crops ripen before harvesting.');
+          return;
+        }
+        const grainGain = Math.round(16 * (state.cattleHealth / 100));
+        state.grain += grainGain;
+        state.flax += 6;
+        state.cropGrowth = 0.25;
+        unlockEvidence('ev_crops');
+        showToast('🌾 Harvest Gathered!', `+${grainGain} Emmer & Barley Grain and +6 Flax bundles added to village stores.`);
+      } else if (actionId === 'toggle_cattle') {
+        state.cattleGrazing = !state.cattleGrazing;
+        unlockEvidence('ev_cattle');
+        if (state.cattleGrazing) {
+          showToast('🐂 Cattle Out to Pasture', 'Long-horned cattle are grazing on levee grass near the river.');
+        } else {
+          state.cattleHealth = Math.min(100, state.cattleHealth + 5);
+          showToast('🏠 Cattle Penned in Byre', 'Herd is safely inside the mudbrick enclosure (+5% Cattle Health).');
+        }
+      } else if (actionId === 'weave_linen') {
+        if (state.flax < 4) {
+          showToast('🧵 Need More Flax', 'Switch to Farmer or harvest Flax fields first (requires 4 Flax).');
+          return;
+        }
+        state.flax -= 4;
+        state.linen += 2;
+        unlockEvidence('ev_artisan');
+        showToast('🧵 Fine Linen Woven!', 'Artisans wove 4 Flax bundles into 2 bolts of bleached & lapis-trimmed linen.');
+      } else if (actionId === 'throw_pots') {
+        state.craftGoods += 2;
+        unlockEvidence('ev_artisan');
+        showToast('🏺 Clay Amphorae Fired!', 'Shaped Nile river clay into 2 sturdy storage jars for grain and oil.');
+      } else if (actionId === 'repair_plow') {
+        state.craftGoods += 1;
+        state.cattleHealth = Math.min(100, state.cattleHealth + 4);
+        unlockEvidence('ev_artisan');
+        showToast('🪚 Wooden Yoke & Plow Crafted!', 'Carpenters fitted smooth acacia yokes for the oxen.');
+      } else if (actionId === 'read_nilometer') {
+        unlockEvidence('ev_scribe');
+        showToast('📏 Nilometer Measured!', 'Water level is steady—optimal for irrigation canals and river barge transport.');
+      } else if (actionId === 'tally_assets') {
+        state.treasury += 8;
+        unlockEvidence('ev_scribe');
+        showToast('📋 Papyrus Tax Ledger Updated!', `Recorded ${state.grain} grain, ${state.linen} linen, and ${state.cattleCount} cattle (+8 Treasury).`);
+      } else if (actionId === 'write_scroll') {
+        state.maat = Math.min(100, state.maat + 5);
+        unlockEvidence('ev_scribe');
+        showToast('✒️ Royal Scroll Recorded!', 'Hieratic records archived in the Scribal House (+5% Ma’at).');
+      } else if (actionId === 'canal_decree') {
+        state.cropGrowth = Math.min(1.0, state.cropGrowth + 0.3);
+        state.maat = Math.min(100, state.maat + 6);
+        unlockEvidence('ev_court');
+        showToast('⚖️ Royal Canal Decree!', 'Workers clear silt ditches across the valley; crop growth & Ma’at rise!');
+      } else if (actionId === 'distribute_grain') {
+        if (state.grain < 12) {
+          showToast('🌾 Low Grain Reserves', 'Harvest more Emmer & Barley before releasing royal rations.');
+          return;
+        }
+        state.grain -= 12;
+        state.maat = Math.min(100, state.maat + 12);
+        unlockEvidence('ev_court');
+        showToast('🍞 Reserve Grain Distributed!', 'Village families & artisans receive bread rations (+12% Ma’at).');
+      } else if (actionId === 'royal_inspection') {
+        const tribute = Math.floor(state.grain * 0.25) + state.linen * 2;
+        state.grain = Math.max(10, state.grain - Math.floor(state.grain * 0.25));
+        state.treasury += tribute;
+        unlockEvidence('ev_court');
+        showToast('👑 Court Audience Complete!', `Collected +${tribute} royal tribute for state projects and temple offerings.`);
+      }
+
+      updateAllHUD();
+    }
+
+    function selectRole(roleKey) {
+      state.role = roleKey;
+      const info = ROLES[roleKey];
+
+      document.querySelectorAll('.role-btn').forEach((btn) => {
+        if (btn.dataset.role === roleKey) {
+          btn.className = 'role-btn p-2 rounded-xl border border-amber-400/65 bg-amber-500/25 text-left transition';
+        } else {
+          btn.className = 'role-btn p-2 rounded-xl border border-amber-400/20 bg-amber-950/55 hover:bg-amber-900/55 text-left transition';
+        }
+      });
+
+      document.getElementById('role-tier-badge').textContent = info.tier.split(' (')[0];
+      document.getElementById('role-duty-title').textContent = info.title;
+      document.getElementById('role-duty-desc').textContent = info.desc;
+
+      const actionsBox = document.getElementById('role-actions-container');
+      actionsBox.innerHTML = '';
+      info.actions.forEach((act) => {
+        const b = document.createElement('button');
+        b.className = 'gold-cta px-2.5 py-1.5 rounded-xl text-[11px] font-bold shadow';
+        b.textContent = act.label;
+        b.title = act.hint;
+        b.addEventListener('click', () => performRoleAction(act.id));
+        actionsBox.appendChild(b);
+      });
+    }
+
+    function applyPhaseLighting(phase) {
+      sunLight.position.copy(phase.sunPos);
+      sunLight.color.setHex(phase.sunColor);
+      sunLight.intensity = phase.sunIntensity;
+
+      hemiLight.color.setHex(phase.hemiSky);
+      hemiLight.groundColor.setHex(phase.hemiGround);
+      hemiLight.intensity = phase.hemiIntensity;
+
+      scene.fog.color.setHex(phase.fogColor);
+      updateSkyGradient(phase.skyTop, phase.skyMid, phase.skyLow);
+
+      nightPointLights.forEach(({ light, baseIntensity }) => {
+        light.intensity = phase.lampsOn ? baseIntensity : 0;
+      });
+      flameMeshes.forEach((f) => {
+        f.visible = phase.lampsOn;
+      });
+    }
+
+    function advanceDayPhase() {
+      state.phaseTimer = 0;
+      state.phaseIndex++;
+
+      if (state.phaseIndex >= DAY_PHASES.length) {
+        state.phaseIndex = 0;
+        state.day++;
+
+        // Overnight checks: if cattle were left unpenned at night, health drops!
+        if (state.cattleGrazing) {
+          state.cattleHealth = Math.max(45, state.cattleHealth - 15);
+          showToast('🌙 Night Alert: Cattle Left Outside!', 'Desert jackals stressed the herd (-15% Cattle Health). Pen cattle in the byre at Dusk!');
+        } else {
+          state.cattleHealth = Math.min(100, state.cattleHealth + 4);
+        }
+
+        // Daily crop growth
+        state.cropGrowth = Math.min(1.0, state.cropGrowth + 0.22);
+
+        // Day 7 Royal Tally Culmination!
+        if (state.day > 7) {
+          openDay7TallyModal();
+          return;
+        }
+      }
+
+      const phase = DAY_PHASES[state.phaseIndex];
+      applyPhaseLighting(phase);
+      updateAllHUD();
+    }
+
+    function updateAllHUD() {
+      document.getElementById('res-grain').textContent = state.grain;
+      document.getElementById('res-linen').textContent = `${state.flax} / ${state.linen}`;
+      document.getElementById('res-cattle').textContent = `${state.cattleCount} (${state.cattleHealth}%)`;
+      document.getElementById('res-craft').textContent = state.craftGoods;
+      document.getElementById('res-maat').textContent = `${state.maat}% • ${state.treasury}`;
+
+      const phase = DAY_PHASES[state.phaseIndex];
+      document.getElementById('phase-icon').textContent = phase.icon;
+      document.getElementById('hud-day').textContent = state.day;
+      document.getElementById('hud-day-subtitle').textContent =
+        state.day === 7 ? 'Royal Tally Day!' : state.day >= 5 ? 'Tribute Prep' : 'Nile Workweek';
+      document.getElementById('hud-phase-name').textContent = phase.name;
+
+      // Show Dusk/Night warning if cattle are still outside
+      const warn = document.getElementById('night-warning');
+      if ((phase.id === 'dusk' || phase.id === 'night') && state.cattleGrazing) {
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+
+      const unlocked = EVIDENCE_LOG.filter(e => e.unlocked).length;
+      document.getElementById('badge-count').textContent = unlocked;
+    }
+
+    // =========================================================================
+    // 13. MODALS: PERSPECTIVES, CAPS PARAGRAPH BUILDER & DAY 7 TALLY
+    // =========================================================================
+    function renderPerspective(key) {
+      const p = PERSPECTIVES[key];
+      document.getElementById('pev-left-role').textContent = p.leftRole;
+      document.getElementById('pev-left-quote').textContent = p.leftQuote;
+      document.getElementById('pev-right-role').textContent = p.rightRole;
+      document.getElementById('pev-right-quote').textContent = p.rightQuote;
+      document.getElementById('pev-takeaway').textContent = p.takeaway;
+
+      document.querySelectorAll('.pev-tab').forEach((t) => {
+        if (t.dataset.pev === key) {
+          t.className = 'pev-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/30 border border-amber-400/60 text-amber-100';
+        } else {
+          t.className = 'pev-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-950/60 border border-amber-400/25 text-amber-200';
+        }
+      });
+    }
+
+    document.getElementById('btn-perspectives').addEventListener('click', () => {
+      renderPerspective('harvest_tax');
+      const m = document.getElementById('perspectives-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+    document.getElementById('close-perspectives').addEventListener('click', () => {
+      const m = document.getElementById('perspectives-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.querySelectorAll('.pev-tab').forEach((t) => {
+      t.addEventListener('click', () => renderPerspective(t.dataset.pev));
+    });
+
+    // CAPS Social Pyramid & Paragraph Builder
+    const shuffledCards = [...PARAGRAPH_CARDS].sort(() => Math.random() - 0.5);
+
+    function renderCapsModal() {
+      const unlocked = EVIDENCE_LOG.filter(e => e.unlocked).length;
+      document.getElementById('caps-unlocked-count').textContent = unlocked;
+
+      const grid = document.getElementById('caps-evidence-grid');
+      grid.innerHTML = '';
+      EVIDENCE_LOG.forEach((ev) => {
+        const row = document.createElement('div');
+        row.className = ev.unlocked
+          ? 'p-2 rounded-xl bg-emerald-950/60 border border-emerald-400/40 text-[11px] text-emerald-100 flex items-start gap-1.5'
+          : 'p-2 rounded-xl bg-amber-950/40 border border-amber-500/20 text-[11px] text-amber-200/45 flex items-start gap-1.5';
+        row.innerHTML = `<span>${ev.unlocked ? '✅' : '🔒'}</span><span>${ev.text}</span>`;
+        grid.appendChild(row);
+      });
+
+      const pool = document.getElementById('caps-para-pool');
+      pool.innerHTML = '';
+      shuffledCards.forEach((card) => {
+        const picked = state.selectedParaIds.includes(card.id);
+        const btn = document.createElement('button');
+        btn.disabled = picked;
+        btn.className = picked
+          ? 'w-full text-left p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/15 text-xs text-amber-200/35 cursor-not-allowed'
+          : 'w-full text-left p-2.5 rounded-xl bg-amber-900/55 hover:bg-amber-800/75 border border-amber-400/35 text-xs text-amber-50 transition';
+        btn.textContent = card.text;
+        btn.addEventListener('click', () => {
+          state.selectedParaIds.push(card.id);
+          renderCapsModal();
+        });
+        pool.appendChild(btn);
+      });
+
+      const draft = document.getElementById('caps-para-draft');
+      if (state.selectedParaIds.length === 0) {
+        draft.textContent = 'Tap the sentence cards above to build your structured historical paragraph...';
+        draft.classList.add('italic');
+      } else {
+        draft.classList.remove('italic');
+        draft.textContent = state.selectedParaIds
+          .map(id => PARAGRAPH_CARDS.find(c => c.id === id).text)
+          .join(' ');
+      }
+    }
+
+    document.getElementById('btn-caps-log').addEventListener('click', () => {
+      document.getElementById('caps-para-feedback').textContent = '';
+      renderCapsModal();
+      const m = document.getElementById('caps-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+    document.getElementById('close-caps-modal').addEventListener('click', () => {
+      const m = document.getElementById('caps-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.getElementById('btn-caps-reset').addEventListener('click', () => {
+      state.selectedParaIds = [];
+      document.getElementById('caps-para-feedback').textContent = '';
+      renderCapsModal();
+    });
+    document.getElementById('btn-caps-check').addEventListener('click', () => {
+      const fb = document.getElementById('caps-para-feedback');
+      if (state.selectedParaIds.length < 4) {
+        fb.className = 'text-xs font-semibold text-amber-300';
+        fb.textContent = 'Select all 4 sentence cards first!';
+        return;
+      }
+      const expected = ['p_intro', 'p_ev1', 'p_ev2', 'p_conc'];
+      const ok = state.selectedParaIds.every((id, idx) => id === expected[idx]);
+      if (ok) {
+        fb.className = 'text-xs font-bold text-emerald-300';
+        fb.textContent = '🌟 Well done! Clear Introduction → Evidence → Conclusion (+15% Ma’at)';
+        state.maat = Math.min(100, state.maat + 15);
+        updateAllHUD();
+      } else {
+        fb.className = 'text-xs font-semibold text-rose-300';
+        fb.textContent = 'Check the order: Start with the main pyramid idea, then Base → Middle → Top.';
+      }
+    });
+
+    // Day 7 Royal Tally Modal
+    function openDay7TallyModal() {
+      state.playing = false;
+      document.getElementById('tally-summary-text').textContent =
+        `After 7 days along the Nile, scribes and officials present the kingdom’s harvest, woven linen, and cattle tallies before the Pharaoh and Vizier.`;
+      document.getElementById('tally-stats-box').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-amber-950/70 border border-amber-400/30 text-xs">
+          <div class="text-amber-300/75 text-[10px] uppercase">Grain &amp; Craft Stores</div>
+          <div class="font-bold text-amber-100 mt-0.5">🌾 ${state.grain} Grain • 🏺 ${state.craftGoods} Goods</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-950/70 border border-amber-400/30 text-xs">
+          <div class="text-amber-300/75 text-[10px] uppercase">Linen &amp; Cattle</div>
+          <div class="font-bold text-emerald-300 mt-0.5">🧵 ${state.linen} Linen • 🐂 ${state.cattleCount} (${state.cattleHealth}%)</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-950/70 border border-amber-400/30 text-xs col-span-2">
+          <div class="text-amber-300/75 text-[10px] uppercase">Kingdom Harmony (Ma’at) &amp; Treasury</div>
+          <div class="font-bold text-yellow-300 mt-0.5">⚖️ ${state.maat}% Ma’at • 💰 ${state.treasury} Royal Treasury</div>
+        </div>
+      `;
+      const m = document.getElementById('tally-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('btn-start-new-week').addEventListener('click', () => {
+      state.day = 1;
+      state.phaseIndex = 0;
+      state.playing = true;
+      document.getElementById('btn-play-pause').textContent = '⏸ Pause';
+      applyPhaseLighting(DAY_PHASES[0]);
+      updateAllHUD();
+      const m = document.getElementById('tally-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    // =========================================================================
+    // 14. CAMERA PRESETS, ROLE BUTTONS & QUALITY CONTROLS
+    // =========================================================================
+    const CAMERA_PRESETS = {
+      overview: { pos: new THREE.Vector3(18, 19, 25), target: new THREE.Vector3(0, 1.5, -1) },
+      fields: { pos: new THREE.Vector3(-12, 7.5, 4.5), target: new THREE.Vector3(-5.5, 0.5, -2.5) },
+      cattle: { pos: new THREE.Vector3(-1.5, 6.5, 16.5), target: new THREE.Vector3(-4.0, 0.8, 8.5) },
+      artisans: { pos: new THREE.Vector3(8.5, 6.8, 6.2), target: new THREE.Vector3(2.4, 1.4, -2.5) },
+      court: { pos: new THREE.Vector3(6.2, 8.2, 7.8), target: new THREE.Vector3(14.2, 3.8, 0) },
+      eye: { pos: new THREE.Vector3(-0.8, 2.3, 4.5), target: new THREE.Vector3(9.5, 3.2, -1.0) }
+    };
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => {
+          b.classList.remove('border-amber-400/60', 'bg-amber-500/25', 'font-bold');
+          b.classList.add('border-amber-400/20', 'bg-amber-950/55', 'font-semibold');
+        });
+        btn.classList.remove('border-amber-400/20', 'bg-amber-950/55', 'font-semibold');
+        btn.classList.add('border-amber-400/60', 'bg-amber-500/25', 'font-bold');
+
+        const preset = CAMERA_PRESETS[btn.dataset.cam];
+        if (preset) {
+          camera.position.copy(preset.pos);
+          controls.target.copy(preset.target);
+          controls.update();
+        }
+      });
+    });
+
+    document.querySelectorAll('.role-btn').forEach((btn) => {
+      btn.addEventListener('click', () => selectRole(btn.dataset.role));
+    });
+
+    document.getElementById('btn-play-pause').addEventListener('click', (e) => {
+      state.playing = !state.playing;
+      e.currentTarget.textContent = state.playing ? '⏸ Pause' : '▶️ Play';
+    });
+
+    document.getElementById('btn-speed').addEventListener('click', (e) => {
+      state.speed = state.speed === 1 ? 2 : 1;
+      e.currentTarget.textContent = `${state.speed}x`;
+    });
+
+    document.getElementById('btn-advance-phase').addEventListener('click', advanceDayPhase);
+    document.getElementById('btn-quick-pen').addEventListener('click', () => {
+      performRoleAction('toggle_cattle');
+    });
+
+    document.getElementById('btn-quality').addEventListener('click', () => {
+      state.quality = state.quality === 'high' ? 'balanced' : 'high';
+      document.getElementById('label-quality').textContent = state.quality === 'high' ? 'High' : 'Balanced';
+      if (state.quality === 'high') {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        sunLight.castShadow = true;
+      } else {
+        renderer.setPixelRatio(1);
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
+      }
+    });
+
+    // =========================================================================
+    // 15. MAIN ANIMATION LOOP & RESIZE
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const elapsed = clock.getElapsedTime();
+
+      // 7-Day Cycle Timer
+      if (state.playing) {
+        state.phaseTimer += dt * state.speed;
+        const pct = Math.min(100, (state.phaseTimer / state.phaseDuration) * 100);
+        document.getElementById('day-progress-bar').style.width = `${pct}%`;
+        if (state.phaseTimer >= state.phaseDuration) {
+          advanceDayPhase();
+        }
+      }
+
+      // Animate Nile River water ripples flowing northward (-Z)
+      waterNormalTex.offset.y -= dt * 0.08;
+      waterMesh.position.y = 0.06 + Math.sin(elapsed * 1.6) * 0.012;
+
+      // Animate Felucca Cargo Boats
+      feluccas.forEach((f) => {
+        f.z += f.dir * f.speed * dt;
+        if (f.z > 18) f.z = -18;
+        if (f.z < -18) f.z = 18;
+        f.mesh.position.set(f.x, 0.14 + Math.sin(elapsed * 2.8 + f.z) * 0.015, f.z);
+      });
+
+      // Animate Counterweighted Shaduf dipping & lifting water
+      shadufArm.rotation.z = Math.sin(elapsed * 1.4) * 0.34;
+
+      // Scale crop rows smoothly with cropGrowth state
+      const targetScaleY = 0.45 + state.cropGrowth * 0.85;
+      cropRowsMeshes.forEach((m) => {
+        m.scale.y = THREE.MathUtils.lerp(m.scale.y, targetScaleY, dt * 2.5);
+      });
+
+      // Animate Long-Horned Cattle walking between Pasture and Night Byre
+      const destCenter = state.cattleGrazing ? pasturePos : byrePos;
+      cattleModels.forEach((c) => {
+        const radius = state.cattleGrazing ? 1.25 : 0.72;
+        const wander = state.cattleGrazing ? elapsed * 0.22 : 0;
+        const tx = destCenter.x + Math.cos(c.offsetAngle + wander) * radius;
+        const tz = destCenter.z + Math.sin(c.offsetAngle + wander) * radius;
+        const ty = sampleTieredTerrain(tx, tz).y;
+
+        const dx = tx - c.mesh.position.x;
+        const dz = tz - c.mesh.position.z;
+        if (Math.hypot(dx, dz) > 0.03) {
+          c.mesh.lookAt(tx, c.mesh.position.y, tz);
+        }
+        c.mesh.position.x = THREE.MathUtils.lerp(c.mesh.position.x, tx, dt * 0.85);
+        c.mesh.position.z = THREE.MathUtils.lerp(c.mesh.position.z, tz, dt * 0.85);
+        c.mesh.position.y = ty;
+
+        // Gentle grazing head nod
+        c.head.position.y = 0.54 + Math.sin(elapsed * 2.2 + c.phaseOffset) * 0.05;
+      });
+
+      // Flicker Nighttime Oil Lamps & Palace Braziers
+      if (DAY_PHASES[state.phaseIndex].lampsOn) {
+        nightPointLights.forEach(({ light, baseIntensity }, idx) => {
+          light.intensity = baseIntensity + Math.sin(elapsed * 9 + idx * 2.1) * 0.22;
+        });
+      }
+
+      controls.update();
+      updateStationPins();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Initialize default state & start animation loop on load
+    window.onload = function () {
+      applyPhaseLighting(DAY_PHASES[state.phaseIndex]);
+      selectRole('farmer');
+      updateAllHUD();
+      animate();
+    };
+  </script>
+</body>
+</html>

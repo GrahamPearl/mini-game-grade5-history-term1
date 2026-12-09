@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Nile River &amp; Settlement Builder — 3D Flood &amp; Harvest Simulator (Grade 5)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel for ancient Egyptian headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #1b1610;
+    }
+    .font-egypt {
+      font-family: 'Cinzel', serif;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(41, 30, 18, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(217, 169, 91, 0.55);
+      border-radius: 9999px;
+    }
+    .sandstone-glass {
+      background: rgba(34, 25, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(224, 179, 104, 0.34);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .lapis-badge {
+      background: linear-gradient(135deg, #164e78 0%, #0f3654 100%);
+      border: 1px solid rgba(96, 175, 230, 0.45);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #d99b38 0%, #b5771c 100%);
+      border: 1px solid #f4cb78;
+      color: #1c1308;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .gold-btn:active {
+      transform: translateY(0);
+    }
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+    .hotspot-pin:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+      z-index: 25;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(244, 203, 120, 0.65); }
+      70% { box-shadow: 0 0 0 9px rgba(244, 203, 120, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 203, 120, 0); }
+    }
+    .pin-pulse {
+      animation: pulseRing 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="text-amber-50">
+
+  <!-- FULL-SCREEN 3D NILE VALLEY VIEWPORT -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D PROJECTED GEOGRAPHIC HOTSPOT PINS -->
+  <div id="hotspot-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- TOP HUD BAR (Zone A: Top) -->
+  <header class="fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Title & Curriculum Badge -->
+    <div class="sandstone-glass rounded-2xl px-3 py-1.5 flex items-center gap-2.5 pointer-events-auto">
+      <div class="w-8 h-8 rounded-xl lapis-badge flex items-center justify-center text-amber-300 shadow-inner shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C9.5 6 7 9.5 7 13a5 5 0 0 0 10 0c0-3.5-2.5-7-5-11z" />
+          <path d="M4 20c3-1.5 5-1.5 8 0s5 1.5 8 0" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-egypt text-xs sm:text-sm md:text-base font-bold tracking-wide text-amber-200 leading-tight">
+            The Nile River &amp; Settlement Builder
+          </h1>
+          <span class="hidden xl:inline-block text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full lapis-badge text-sky-200">
+            Grade 5 • Weeks 1–2
+          </span>
+        </div>
+        <p class="text-[10px] sm:text-[11px] text-amber-200/75 leading-tight">
+          3D Flood &amp; Harvest Simulator • Northeastern Africa
+        </p>
+      </div>
+    </div>
+
+    <!-- Live Resource Telemetry Strip -->
+    <div class="sandstone-glass rounded-2xl px-2.5 py-1 flex flex-wrap items-center gap-1.5 sm:gap-3 pointer-events-auto">
+      <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-amber-950/55 border border-amber-500/20" title="Settlers living in villages">
+        <span class="text-xs sm:text-sm">👥</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Settlers</div>
+          <div id="stat-pop" class="text-xs sm:text-sm font-bold text-amber-100 leading-tight">40</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-amber-950/55 border border-amber-500/20" title="Stored grain in granaries">
+        <span class="text-xs sm:text-sm">🌾</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Grain</div>
+          <div id="stat-food" class="text-xs sm:text-sm font-bold text-emerald-300 leading-tight">60/120</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-amber-950/55 border border-amber-500/20" title="Alluvial silt fertility">
+        <span class="text-xs sm:text-sm">🌱</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Silt</div>
+          <div id="stat-silt" class="text-xs sm:text-sm font-bold text-amber-200 leading-tight">85%</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-amber-950/55 border border-amber-500/20" title="Mastery points">
+        <span class="text-xs sm:text-sm">⛵</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/70 leading-none">Mastery</div>
+          <div id="stat-score" class="text-xs sm:text-sm font-bold text-sky-300 leading-tight">0 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Controls: Africa Map, Camera View, Graphics Quality, Field Log -->
+    <div class="sandstone-glass rounded-2xl px-2 py-1 flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-africa-map" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold lapis-badge text-sky-100 hover:brightness-110 transition flex items-center gap-1" title="View Egypt in Northeastern Africa">
+        <span>🌍</span>
+        <span class="hidden sm:inline">Africa</span>
+      </button>
+
+      <button id="btn-camera-view" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-900/65 hover:bg-amber-800/75 border border-amber-400/30 text-amber-100 transition flex items-center gap-1" title="Switch Valley Overview / Ground Eye-View">
+        <span>👁️</span>
+        <span id="label-camera-view" class="hidden md:inline">Eye-View</span>
+      </button>
+
+      <button id="btn-quality" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-900/65 hover:bg-amber-800/75 border border-amber-400/30 text-amber-100 transition" title="Toggle Graphics Quality">
+        ✨ <span id="label-quality">High</span>
+      </button>
+
+      <button id="btn-field-log" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold gold-btn flex items-center gap-1" title="Open Field Log & CAPS Paragraph Builder">
+        <span>📜</span>
+        <span>Field Log (<span id="badge-log-count">1</span>/5)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT COLUMN (Zone B: Top-Left Season Controller + Mid-Left Game Objectives) -->
+  <div class="fixed top-20 left-2.5 bottom-24 z-20 w-72 sm:w-80 flex flex-col gap-2.5 pointer-events-none overflow-y-auto pr-0.5">
+    <!-- Season Simulator Card -->
+    <aside class="sandstone-glass rounded-2xl p-3 pointer-events-auto shrink-0">
+      <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center gap-1.5">
+          <span id="season-icon" class="text-base">🌊</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-semibold">
+              Year <span id="season-year">1</span> • Nile Calendar
+            </div>
+            <h2 id="season-name" class="text-xs sm:text-sm font-bold text-amber-100 leading-tight">
+              Akhet — The Inundation (Flood)
+            </h2>
+          </div>
+        </div>
+        <button id="btn-auto-season" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-950/75 border border-amber-400/30 text-amber-200 hover:bg-amber-800/60 transition" title="Toggle Auto Cycle">
+          ⏸ Auto
+        </button>
+      </div>
+
+      <p id="season-desc" class="text-[11px] text-amber-100/85 leading-snug mb-2">
+        Heavy rains upstream swell the Nile. Low floodplains go underwater, depositing fresh dark silt. Villages on low ground risk flooding!
+      </p>
+
+      <div class="w-full h-1.5 bg-amber-950/85 rounded-full overflow-hidden border border-amber-500/20 mb-2">
+        <div id="season-progress" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-150" style="width: 15%"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex gap-1 text-[10px] font-semibold">
+          <span id="pill-akhet" class="px-2 py-0.5 rounded-full bg-sky-600/85 text-white border border-sky-300/50">Akhet</span>
+          <span id="pill-peret" class="px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-200/70">Peret</span>
+          <span id="pill-shemu" class="px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-200/70">Shemu</span>
+        </div>
+        <button id="btn-next-season" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 transition">
+          Next ⏭
+        </button>
+      </div>
+    </aside>
+
+    <!-- ALWAYS-VIEWABLE GAME OBJECTIVES PANEL -->
+    <section id="objectives-panel" class="sandstone-glass rounded-2xl p-3 pointer-events-auto border-amber-400/45 shrink-0" aria-label="Game Objectives">
+      <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm">🎯</span>
+          <h2 class="font-egypt text-xs font-bold uppercase tracking-wider text-amber-200">
+            Game Objectives
+          </h2>
+        </div>
+        <span id="objectives-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200">
+          0/4 Complete
+        </span>
+      </div>
+      <ul id="objectives-list" class="space-y-1.5 text-[11px]"></ul>
+    </section>
+  </div>
+
+  <!-- RIGHT COLUMN (Zone C: Top-Right Toast Alert + Bottom-Right Non-Overlapping Field Log Strip) -->
+  <div class="fixed top-20 right-2.5 bottom-24 z-20 w-72 sm:w-80 flex flex-col justify-between gap-2.5 pointer-events-none">
+    <!-- Toast Notification Banner (Top-Right) -->
+    <div id="toast-box" class="pointer-events-auto transition-all duration-300 opacity-0 translate-y-1">
+      <div class="sandstone-glass rounded-2xl px-3.5 py-2.5 border-l-4 border-l-amber-400">
+        <div id="toast-title" class="text-xs font-bold text-amber-200">Discovery Logged!</div>
+        <div id="toast-body" class="text-[11px] text-amber-100/90 mt-0.5 leading-snug"></div>
+      </div>
+    </div>
+
+    <!-- Compact Live Field Log Strip (Bottom-Right, cleanly above bottom toolbar, never overlapping Left or Top HUD) -->
+    <section id="live-field-log" class="sandstone-glass rounded-2xl p-2.5 pointer-events-auto border-amber-400/35" aria-label="Live Field Log">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+          <span>📝</span>
+          <span>Live Field Log</span>
+        </span>
+        <button id="btn-open-log-from-strip" class="text-[10px] font-semibold text-sky-300 hover:underline">
+          Full Log &amp; Essay →
+        </button>
+      </div>
+      <div id="field-log-entries" class="space-y-1 max-h-24 overflow-y-auto text-[11px] text-amber-100/90 pr-1"></div>
+    </section>
+  </div>
+
+  <!-- HOVER / PLACEMENT FEEDBACK BANNER (Center-Bottom Above Toolbar) -->
+  <div id="hover-feedback" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-150 opacity-0 max-w-md w-[90%] sm:w-[420px]">
+    <div id="hover-card" class="sandstone-glass rounded-2xl px-3.5 py-2 text-center border-amber-400/50">
+      <div class="flex items-center justify-center gap-1.5 mb-0.5">
+        <span id="hover-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="hover-zone-title" class="text-[11px] font-bold uppercase tracking-wider text-amber-200">Natural Levee</span>
+      </div>
+      <p id="hover-zone-msg" class="text-[11px] text-amber-50/95 leading-snug">
+        Elevated riverbank ridge: Safe from Akhet floods and close to fertile soil!
+      </p>
+    </div>
+  </div>
+
+  <!-- BOTTOM SETTLEMENT BUILDER TOOLBAR (Zone D: Bottom) -->
+  <footer class="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-4xl sandstone-glass rounded-2xl p-1.5 pointer-events-auto">
+    <div class="flex items-center justify-between gap-1 overflow-x-auto pb-0.5">
+      <button data-tool="inspect" class="tool-btn flex-1 min-w-[84px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-amber-400/60 bg-amber-500/25 text-amber-100 transition">
+        <span class="text-sm leading-none mb-0.5">🧭</span>
+        <span class="text-[11px] font-bold leading-tight">Explore</span>
+        <span class="text-[9px] text-amber-200/75 leading-none mt-0.5">Inspect Land</span>
+      </button>
+
+      <button data-tool="village" class="tool-btn flex-1 min-w-[94px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-amber-400/20 bg-amber-950/50 hover:bg-amber-900/50 text-amber-100 transition">
+        <span class="text-sm leading-none mb-0.5">🏘️</span>
+        <span class="text-[11px] font-bold leading-tight">Village</span>
+        <span class="text-[9px] text-emerald-300 leading-none mt-0.5">Safe Levee</span>
+      </button>
+
+      <button data-tool="farm" class="tool-btn flex-1 min-w-[94px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-amber-400/20 bg-amber-950/50 hover:bg-amber-900/50 text-amber-100 transition">
+        <span class="text-sm leading-none mb-0.5">🌾</span>
+        <span class="text-[11px] font-bold leading-tight">Silt Farm</span>
+        <span class="text-[9px] text-emerald-300 leading-none mt-0.5">Floodplain</span>
+      </button>
+
+      <button data-tool="canal" class="tool-btn flex-1 min-w-[94px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-amber-400/20 bg-amber-950/50 hover:bg-amber-900/50 text-amber-100 transition">
+        <span class="text-sm leading-none mb-0.5">💧</span>
+        <span class="text-[11px] font-bold leading-tight">Canal</span>
+        <span class="text-[9px] text-sky-300 leading-none mt-0.5">+25% Yield</span>
+      </button>
+
+      <button data-tool="granary" class="tool-btn flex-1 min-w-[94px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-amber-400/20 bg-amber-950/50 hover:bg-amber-900/50 text-amber-100 transition">
+        <span class="text-sm leading-none mb-0.5">🏺</span>
+        <span class="text-[11px] font-bold leading-tight">Granary</span>
+        <span class="text-[9px] text-amber-300 leading-none mt-0.5">+90 Grain Cap</span>
+      </button>
+
+      <button data-tool="dock" class="tool-btn flex-1 min-w-[94px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-amber-400/20 bg-amber-950/50 hover:bg-amber-900/50 text-amber-100 transition">
+        <span class="text-sm leading-none mb-0.5">⛵</span>
+        <span class="text-[11px] font-bold leading-tight">River Dock</span>
+        <span class="text-[9px] text-sky-300 leading-none mt-0.5">Nile Boats</span>
+      </button>
+
+      <button data-tool="clear" class="tool-btn min-w-[74px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border border-rose-400/25 bg-rose-950/40 hover:bg-rose-900/50 text-rose-200 transition">
+        <span class="text-sm leading-none mb-0.5">🧹</span>
+        <span class="text-[11px] font-bold leading-tight">Clear</span>
+        <span class="text-[9px] text-rose-300/75 leading-none mt-0.5">Remove</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: GEOGRAPHIC HOTSPOT POPUP -->
+  <div id="hotspot-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/55 p-4">
+    <div class="sandstone-glass rounded-3xl max-w-md w-full p-5 relative border-amber-400/50">
+      <button id="close-hotspot-modal" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-amber-950/80 hover:bg-amber-800 text-amber-200 flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full lapis-badge text-[11px] font-semibold text-sky-200 mb-2">
+        <span>📍</span>
+        <span id="hm-tag">Geographic Feature</span>
+      </div>
+      <h3 id="hm-title" class="font-egypt text-lg font-bold text-amber-200 mb-2">The Nile River</h3>
+      <p id="hm-body" class="text-xs sm:text-sm text-amber-50/90 leading-relaxed mb-3"></p>
+      <div class="rounded-2xl bg-amber-950/65 border border-amber-400/25 p-3 mb-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+          Why It Mattered for Settlement:
+        </div>
+        <p id="hm-settlement" class="text-xs text-amber-100/90 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end">
+        <button id="hm-ack-btn" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold">
+          Record in Field Log ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AFRICA REGIONAL CONTEXT MAP -->
+  <div id="africa-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-4">
+    <div class="sandstone-glass rounded-3xl max-w-2xl w-full p-5 relative border-amber-400/50">
+      <button id="close-africa-modal" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-amber-950/80 hover:bg-amber-800 text-amber-200 flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+      <div class="flex flex-col md:flex-row gap-5 items-center">
+        <div class="w-full md:w-1/2 bg-[#13293d] rounded-2xl p-3 border border-sky-400/30 relative">
+          <svg viewBox="0 0 300 320" class="w-full h-auto rounded-xl">
+            <rect x="0" y="0" width="300" height="52" fill="#184e77" />
+            <text x="145" y="28" fill="#bae6fd" font-size="10" font-weight="bold" text-anchor="middle">MEDITERRANEAN SEA</text>
+            <path d="M212,68 L236,135 L226,142 L202,74 Z" fill="#184e77" />
+            <path d="M62,48 L145,45 L204,64 L214,88 L238,136 L262,148 L244,195 L208,242 L184,296 L154,298 L142,248 L125,205 L78,188 L42,155 L36,105 Z"
+                  fill="#d4a359" stroke="#f6d58e" stroke-width="2" />
+            <path d="M52,65 L195,65 L205,112 L48,115 Z" fill="#e0b26b" opacity="0.7" />
+            <text x="115" y="96" fill="#5c3a14" font-size="10" font-weight="bold" text-anchor="middle">SAHARA DESERT</text>
+            <path d="M172,50 L203,58 L210,92 L172,92 Z" fill="#15803d" stroke="#bbf7d0" stroke-width="2" />
+            <path d="M180,175 Q194,142 188,112 Q184,85 188,53" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+            <polygon points="188,55 177,46 199,46" fill="#22c55e" />
+            <path d="M173,130 L173,102" stroke="#e0f2fe" stroke-width="2" marker-end="url(#arrow)" />
+            <defs>
+              <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#e0f2fe" />
+              </marker>
+            </defs>
+            <text x="234" y="64" fill="#bbf7d0" font-size="10" font-weight="bold">ANCIENT EGYPT</text>
+            <text x="234" y="76" fill="#e0f2fe" font-size="8">(NE Africa)</text>
+            <text x="142" y="135" fill="#e0f2fe" font-size="8.5" font-weight="bold">Nile flows</text>
+            <text x="142" y="145" fill="#e0f2fe" font-size="8.5" font-weight="bold">NORTH ↑</text>
+            <circle cx="168" cy="286" r="4.5" fill="#f97316" stroke="#fff" stroke-width="1.5" />
+            <text x="168" y="311" fill="#fde68a" font-size="8.5" font-weight="bold" text-anchor="middle">South Africa (You are here)</text>
+          </svg>
+        </div>
+
+        <div class="w-full md:w-1/2 space-y-3">
+          <div class="inline-block px-2.5 py-1 rounded-full lapis-badge text-[11px] font-semibold text-sky-200">
+            Grade 5 Geography &amp; History Context
+          </div>
+          <h3 class="font-egypt text-lg font-bold text-amber-200">
+            Egypt: An Ancient African Society
+          </h3>
+          <p class="text-xs sm:text-sm text-amber-50/90 leading-relaxed">
+            Ancient Egypt grew in <strong>northeastern Africa</strong> along the banks of the <strong>Nile River</strong>—the longest river in Africa.
+          </p>
+          <ul class="space-y-2 text-xs text-amber-100/90">
+            <li class="flex items-start gap-2">
+              <span class="text-sky-300 font-bold">↑</span>
+              <span><strong>Northward Flow:</strong> The Nile flows from south to north, emptying through the green <strong>Nile Delta</strong> into the Mediterranean Sea.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-300 font-bold">🏜️</span>
+              <span><strong>Natural Protection:</strong> Deserts on either side protected Egypt from invasion, making the river valley the heart of life.</span>
+            </li>
+          </ul>
+          <div class="pt-1">
+            <button id="close-africa-btn" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold w-full sm:w-auto">
+              Back to 3D Nile Valley
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: FIELD LOG & HISTORICAL PARAGRAPH BUILDER -->
+  <div id="log-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 p-4">
+    <div class="sandstone-glass rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 relative border-amber-400/50">
+      <button id="close-log-modal" class="sticky top-0 float-right w-8 h-8 rounded-full bg-amber-950/90 hover:bg-amber-800 text-amber-200 flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full lapis-badge text-[11px] font-semibold text-sky-200 mb-2">
+        <span>📜</span>
+        <span>Historical Evidence &amp; Paragraph Prep</span>
+      </div>
+      <h3 class="font-egypt text-lg sm:text-xl font-bold text-amber-200 mb-1">
+        Learner Field Log &amp; Evidence Builder
+      </h3>
+      <p class="text-xs text-amber-100/80 mb-4">
+        Collect geographic evidence in the 3D valley, then arrange the sentences below into a structured paragraph (Introduction → Evidence → Conclusion).
+      </p>
+
+      <div class="mb-5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+          1. Geographic Evidence Collected (<span id="log-progress-text">1/5</span>)
+        </h4>
+        <div id="evidence-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="rounded-2xl bg-amber-950/60 border border-amber-400/30 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-200">
+            2. Paragraph Builder: "Why did ancient Egyptians settle along the Nile River?"
+          </h4>
+          <span class="text-[11px] text-sky-300 font-semibold">Tap sentences in order!</span>
+        </div>
+
+        <div id="para-pool" class="space-y-1.5 mb-3"></div>
+
+        <div class="rounded-xl bg-black/35 border border-amber-500/25 p-3 mb-3">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-semibold mb-1">
+            Your Paragraph Draft:
+          </div>
+          <div id="para-draft" class="text-xs text-amber-50/90 leading-relaxed min-h-[48px] italic">
+            Click the sentence cards above to build your Introduction, Supporting Evidence, and Conclusion...
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-reset-para" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-400/30">
+            ↺ Reset Order
+          </button>
+          <div id="para-feedback" class="text-xs font-semibold"></div>
+          <button id="btn-check-para" class="gold-btn px-4 py-1.5 rounded-xl text-xs font-bold">
+            Check Paragraph ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * THE NILE RIVER & SETTLEMENT BUILDER — 3D FLOOD & HARVEST SIMULATOR
+     ***************************************************************************/
+
+    const SEASONS = [
+      {
+        id: 'akhet',
+        name: 'Akhet — The Inundation (Flood)',
+        icon: '🌊',
+        waterLevel: 0.72,
+        desc: 'Heavy rains upstream swell the Nile. Low floodplains go underwater, depositing fresh dark silt. Villages on low ground risk flooding!',
+        pillId: 'pill-akhet'
+      },
+      {
+        id: 'peret',
+        name: 'Peret — Growing & Emergence',
+        icon: '🌱',
+        waterLevel: 0.14,
+        desc: 'Floodwaters recede, revealing rich black alluvial soil (Kemet). Farmers plant emmer wheat, barley, and flax along the fertile valley.',
+        pillId: 'pill-peret'
+      },
+      {
+        id: 'shemu',
+        name: 'Shemu — Harvest & Low Water',
+        icon: '☀️',
+        waterLevel: -0.18,
+        desc: 'Hot, dry weather lowers the river. Farmers harvest golden grain into granaries and rely on irrigation canals to water crops.',
+        pillId: 'pill-shemu'
+      }
+    ];
+
+    const HOTSPOTS = [
+      {
+        id: 'hs_nile',
+        tag: 'Lifeline of Egypt',
+        title: 'The Nile River (Northward Flow)',
+        pos: new THREE.Vector3(0, 1.3, 6),
+        body: 'Flowing northward through northeastern Africa toward the Mediterranean Sea, the Nile provided fresh drinking water, fish, waterfowl, and papyrus reeds.',
+        settlement: 'Boats could drift north with the current or raise sails to catch northern winds south—turning the Nile into Egypt’s main transport highway.'
+      },
+      {
+        id: 'hs_floodplain',
+        tag: 'Kemet — "The Black Land"',
+        title: 'Alluvial Silt Floodplain',
+        pos: new THREE.Vector3(-4.8, 0.9, -2),
+        body: 'Every year during Akhet, floodwaters spread dark, mineral-rich mud (alluvial silt) across the flat riverbanks.',
+        settlement: 'This fertile soil allowed farmers to grow surplus grain in a dry region—ideal for farms, though unsafe for permanent mudbrick homes.'
+      },
+      {
+        id: 'hs_levee',
+        tag: 'Safe Settlement Ridge',
+        title: 'Natural Levee & Elevated Bank',
+        pos: new THREE.Vector3(6.4, 1.8, -5),
+        body: 'Over centuries, heavier river sediments built up natural ridges slightly higher than the low floodplain.',
+        settlement: 'Ancient Egyptians built mudbrick villages and granaries on these higher ridges so homes stayed dry during Akhet while staying close to water and fields.'
+      },
+      {
+        id: 'hs_desert',
+        tag: 'Deshret — "The Red Land"',
+        title: 'Sahara & Arabian Desert Plateaus',
+        pos: new THREE.Vector3(14.5, 4.2, 4),
+        body: 'Beyond the green Nile valley stretch sun-baked limestone cliffs and wind-rippled sand dunes with almost no rainfall.',
+        settlement: 'People could not farm or live easily in the deep desert, which concentrated settlements along the Nile while shielding Egypt from invaders.'
+      },
+      {
+        id: 'hs_delta',
+        tag: 'Northern Fan',
+        title: 'The Nile Delta',
+        pos: new THREE.Vector3(-1.5, 1.0, -17.5),
+        body: 'Near the Mediterranean coast, the Nile splits into winding branches, forming a wide delta farming and marsh region.',
+        settlement: 'The Delta offered rich grazing land, dense papyrus marshes, and access to Mediterranean trade.'
+      }
+    ];
+
+    const EVIDENCE_ITEMS = [
+      { id: 'ev_explore', text: 'Explored the Nile River valley in Northeastern Africa', unlocked: true },
+      { id: 'ev_levee', text: 'Built a safe mudbrick village on an elevated natural levee', unlocked: false },
+      { id: 'ev_farm', text: 'Planted crops on fertile alluvial floodplain silt', unlocked: false },
+      { id: 'ev_akhet', text: 'Observed the Akhet flood renew soil fertility', unlocked: false },
+      { id: 'ev_dock', text: 'Used a river dock & canals for transport and irrigation', unlocked: false }
+    ];
+
+    const PARAGRAPH_SENTENCES = [
+      {
+        id: 'intro',
+        role: 'Introduction',
+        text: 'Ancient Egyptians settled along the Nile River in northeastern Africa because the river provided water, fertile soil, and transport in a dry desert region.'
+      },
+      {
+        id: 'ev1',
+        role: 'Evidence 1 (Flooding & Soil)',
+        text: 'Each year during the Akhet flood, the Nile deposited dark alluvial silt onto the floodplain, which allowed farmers to grow rich harvests during Peret and Shemu.'
+      },
+      {
+        id: 'ev2',
+        role: 'Evidence 2 (Safe Villages & Transport)',
+        text: 'People built mudbrick villages on higher natural levees to stay safe from floodwaters while using irrigation canals and river boats to trade and farm.'
+      },
+      {
+        id: 'conc',
+        role: 'Conclusion',
+        text: 'Therefore, the Nile River made settled farming life possible and protected Egypt alongside the surrounding deserts.'
+      }
+    ];
+
+    const state = {
+      population: 40,
+      food: 60,
+      maxStorage: 120,
+      siltFertility: 85,
+      score: 0,
+      year: 1,
+      seasonIndex: 0,
+      seasonTimer: 0,
+      seasonDuration: 18,
+      autoSeason: true,
+      selectedTool: 'inspect',
+      quality: 'high',
+      eyeView: false,
+      currentWaterY: 0.72,
+      targetWaterY: 0.72,
+      selectedParagraphIds: [],
+      activeHotspotId: null,
+      logEntries: [
+        'Yr 1 • Akhet: Nile waters rise over low banks, renewing alluvial silt.'
+      ]
+    };
+
+    function appendFieldLog(entry) {
+      state.logEntries.unshift(entry);
+      if (state.logEntries.length > 14) state.logEntries.pop();
+      renderLiveFieldLog();
+    }
+
+    function renderLiveFieldLog() {
+      const box = document.getElementById('field-log-entries');
+      if (!box) return;
+      box.innerHTML = '';
+      state.logEntries.slice(0, 6).forEach((line, idx) => {
+        const div = document.createElement('div');
+        div.className = idx === 0
+          ? 'text-amber-100 font-semibold bg-amber-500/15 rounded-lg px-2 py-1 border border-amber-400/25'
+          : 'text-amber-100/75 px-2 py-0.5';
+        div.textContent = line;
+        box.appendChild(div);
+      });
+    }
+
+    // --- PROCEDURAL PBR TEXTURES ---
+    function createNoiseCanvas(width, height, drawFn) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      drawFn(ctx, width, height);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const terrainBumpTex = createNoiseCanvas(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) {
+        const wave = Math.sin(y * 0.18) * 18;
+        ctx.fillStyle = `rgba(255,255,255,${0.06 + (wave > 0 ? 0.05 : 0)})`;
+        ctx.fillRect(0, y, w, 1.5);
+      }
+      for (let i = 0; i < 6500; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const v = Math.random() > 0.5 ? 210 : 55;
+        ctx.fillStyle = `rgba(${v},${v},${v},0.12)`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+    });
+    terrainBumpTex.repeat.set(14, 14);
+
+    const mudbrickTex = createNoiseCanvas(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#b98956';
+      ctx.fillRect(0, 0, w, h);
+      const rows = 8;
+      const cols = 4;
+      const bh = h / rows;
+      const bw = w / cols;
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2) * (bw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const shade = 165 + Math.floor(Math.random() * 35);
+          ctx.fillStyle = `rgb(${shade}, ${Math.floor(shade * 0.72)}, ${Math.floor(shade * 0.44)})`;
+          ctx.fillRect(c * bw + offset + 2, r * bh + 2, bw - 4, bh - 4);
+        }
+      }
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,235,190,0.18)' : 'rgba(65,40,18,0.18)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1);
+      }
+    });
+
+    const waterNormalTex = createNoiseCanvas(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = 'rgb(128,128,255)';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const rx = 8 + Math.random() * 22;
+        const ry = 2 + Math.random() * 5;
+        const grad = ctx.createRadialGradient(x, y, 1, x, y, rx);
+        grad.addColorStop(0, 'rgba(165, 175, 255, 0.35)');
+        grad.addColorStop(1, 'rgba(128, 128, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    waterNormalTex.repeat.set(10, 14);
+
+    // --- THREE.JS SCENE, CAMERA & LIGHTING ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xe6c38d, 0.0115);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 220);
+    const defaultCamPos = new THREE.Vector3(0, 21, 26);
+    const defaultCamTarget = new THREE.Vector3(0, 0.5, -2);
+    camera.position.copy(defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.copy(defaultCamTarget);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.46;
+    controls.minDistance = 6;
+    controls.maxDistance = 48;
+
+    const skyGeo = new THREE.SphereGeometry(110, 32, 20);
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 32;
+    skyCanvas.height = 256;
+    const sctx = skyCanvas.getContext('2d');
+    const skyGrad = sctx.createLinearGradient(0, 0, 0, 256);
+    skyGrad.addColorStop(0.0, '#1e5788');
+    skyGrad.addColorStop(0.38, '#5ea4cf');
+    skyGrad.addColorStop(0.52, '#f2d399');
+    skyGrad.addColorStop(0.65, '#e2b46e');
+    skyGrad.addColorStop(1.0, '#c8924b');
+    sctx.fillStyle = skyGrad;
+    sctx.fillRect(0, 0, 32, 256);
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    const skyDome = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+    scene.add(skyDome);
+
+    const hemiLight = new THREE.HemisphereLight(0xfff3d6, 0x8c6239, 0.65);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff0cf, 1.45);
+    sunLight.position.set(24, 30, 16);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 85;
+    const d = 26;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0006;
+    scene.add(sunLight);
+
+    const northFill = new THREE.DirectionalLight(0x8ecae6, 0.35);
+    northFill.position.set(-15, 14, -25);
+    scene.add(northFill);
+
+    // --- NILE VALLEY & DELTA TERRAIN ---
+    const TERRAIN_W = 46;
+    const TERRAIN_D = 46;
+    const SEG_X = 150;
+    const SEG_Z = 150;
+
+    function hash2D(x, z) {
+      const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+    function smoothNoise(x, z) {
+      const ix = Math.floor(x);
+      const iz = Math.floor(z);
+      const fx = x - ix;
+      const fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uz = fz * fz * (3 - 2 * fz);
+      const a = hash2D(ix, iz);
+      const b = hash2D(ix + 1, iz);
+      const c = hash2D(ix, iz + 1);
+      const d = hash2D(ix + 1, iz + 1);
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+
+    function getNileCenterX(z) {
+      return Math.sin(z * 0.14) * 2.1 + Math.cos(z * 0.07) * 0.9;
+    }
+
+    function sampleGeography(x, z) {
+      const cx = getNileCenterX(z);
+      const deltaFactor = THREE.MathUtils.clamp((-10 - z) / 12, 0, 1);
+      const riverHalfWidth = 1.65 + deltaFactor * 3.4;
+      const floodplainHalfWidth = 5.4 + deltaFactor * 6.2;
+      const leveeOuterWidth = floodplainHalfWidth + 2.3;
+
+      let distToRiver = Math.abs(x - cx);
+      if (deltaFactor > 0.05) {
+        const branchLeft = Math.abs(x - (cx - deltaFactor * 4.2));
+        const branchRight = Math.abs(x - (cx + deltaFactor * 4.0));
+        distToRiver = Math.min(distToRiver, branchLeft * 1.15, branchRight * 1.15);
+      }
+
+      const n1 = smoothNoise(x * 0.18 + 4.2, z * 0.18 - 1.7);
+      const n2 = smoothNoise(x * 0.45 - 2.1, z * 0.45 + 3.4);
+      const duneRipples = Math.sin(x * 0.9 + n1 * 4.0) * 0.25;
+
+      if (z < -20.2) {
+        const seaDrop = THREE.MathUtils.clamp((-20.2 - z) / 2.8, 0, 1);
+        return { zone: 'sea', zoneLabel: 'Mediterranean Sea Coast', y: -0.65 - seaDrop * 0.7, distToRiver };
+      }
+
+      if (distToRiver < riverHalfWidth) {
+        const t = distToRiver / riverHalfWidth;
+        const bed = -1.35 + (t * t) * 1.38;
+        return { zone: 'river', zoneLabel: 'Nile River Channel', y: bed, distToRiver };
+      }
+
+      if (distToRiver < floodplainHalfWidth) {
+        const t = (distToRiver - riverHalfWidth) / (floodplainHalfWidth - riverHalfWidth);
+        const y = 0.05 + t * 0.52 + (n2 - 0.5) * 0.08;
+        return {
+          zone: 'floodplain',
+          zoneLabel: deltaFactor > 0.45 ? 'Nile Delta Floodplain' : 'Alluvial Floodplain (Kemet)',
+          y,
+          distToRiver
+        };
+      }
+
+      if (distToRiver < leveeOuterWidth) {
+        const t = (distToRiver - floodplainHalfWidth) / (leveeOuterWidth - floodplainHalfWidth);
+        const ridge = Math.sin(t * Math.PI) * 0.42;
+        const y = 0.62 + t * 0.48 + ridge + (n2 - 0.5) * 0.1;
+        return { zone: 'levee', zoneLabel: 'Elevated Natural Levee', y, distToRiver };
+      }
+
+      const desertDist = distToRiver - leveeOuterWidth;
+      const cliffRise = THREE.MathUtils.clamp(desertDist / 5.5, 0, 1);
+      const y = 1.15 + Math.pow(cliffRise, 1.25) * 3.4 + n1 * 1.45 + duneRipples * cliffRise;
+      return {
+        zone: 'desert',
+        zoneLabel: x < 0 ? 'Sahara / Libyan Desert' : 'Arabian (Eastern) Desert',
+        y,
+        distToRiver
+      };
+    }
+
+    const terrainGeo = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, SEG_X, SEG_Z);
+    terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    const colors = new Float32Array(posAttr.count * 3);
+
+    const colRiverBed = new THREE.Color(0x3a2e1f);
+    const colRichSilt = new THREE.Color(0x2f261b);
+    const colGreenBank = new THREE.Color(0x4b6b32);
+    const colLeveeEarth = new THREE.Color(0x8e7248);
+    const colLimestone = new THREE.Color(0xc99c5b);
+    const colDesertSand = new THREE.Color(0xe3b66d);
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      const geo = sampleGeography(x, z);
+      posAttr.setY(i, geo.y);
+
+      const c = new THREE.Color();
+      if (geo.zone === 'river' || geo.zone === 'sea') {
+        c.copy(colRiverBed);
+      } else if (geo.zone === 'floodplain') {
+        const blend = THREE.MathUtils.clamp((geo.y - 0.05) / 0.52, 0, 1);
+        c.copy(colRichSilt).lerp(colGreenBank, blend * 0.72);
+      } else if (geo.zone === 'levee') {
+        const blend = THREE.MathUtils.clamp((geo.y - 0.6) / 0.7, 0, 1);
+        c.copy(colGreenBank).lerp(colLeveeEarth, 0.55 + blend * 0.45);
+      } else {
+        const blend = THREE.MathUtils.clamp((geo.y - 1.2) / 2.6, 0, 1);
+        c.copy(colLimestone).lerp(colDesertSand, blend);
+      }
+
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+    }
+
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      bumpMap: terrainBumpTex,
+      bumpScale: 0.16,
+      roughness: 0.88,
+      metalness: 0.04
+    });
+
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    // --- DYNAMIC NILE WATER ---
+    const waterGeo = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, 64, 64);
+    waterGeo.rotateX(-Math.PI / 2);
+
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x1d6875,
+      emissive: 0x09262e,
+      emissiveIntensity: 0.25,
+      normalMap: waterNormalTex,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.16,
+      metalness: 0.55,
+      transparent: true,
+      opacity: 0.86
+    });
+
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.position.y = state.currentWaterY;
+    scene.add(waterMesh);
+
+    // --- VEGETATION ---
+    const foliageGroup = new THREE.Group();
+    scene.add(foliageGroup);
+
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4c2e, roughness: 0.9 });
+    const frondMat = new THREE.MeshStandardMaterial({ color: 0x3b6e28, roughness: 0.65, side: THREE.DoubleSide });
+    const reedMat = new THREE.MeshStandardMaterial({ color: 0x568736, roughness: 0.6 });
+
+    function createDatePalm(x, y, z, scale = 1) {
+      const palm = new THREE.Group();
+      palm.position.set(x, y, z);
+      palm.scale.setScalar(scale);
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 2.2, 6), trunkMat);
+      trunk.position.y = 1.1;
+      trunk.rotation.z = (Math.random() - 0.5) * 0.14;
+      trunk.castShadow = true;
+      palm.add(trunk);
+
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.35, 4), frondMat);
+        frond.position.set(Math.cos(angle) * 0.45, 2.15, Math.sin(angle) * 0.45);
+        frond.rotation.z = -Math.PI * 0.36;
+        frond.rotation.y = -angle;
+        frond.castShadow = true;
+        palm.add(frond);
+      }
+      foliageGroup.add(palm);
+    }
+
+    const papyrusClusters = [];
+    function createPapyrusCluster(x, y, z) {
+      const cluster = new THREE.Group();
+      cluster.position.set(x, y, z);
+      for (let i = 0; i < 5; i++) {
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.85, 4), reedMat);
+        stalk.position.set((Math.random() - 0.5) * 0.3, 0.42, (Math.random() - 0.5) * 0.3);
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.08, 5, 4), frondMat);
+        tuft.position.y = 0.85;
+        tuft.scale.set(1.3, 0.6, 1.3);
+        stalk.add(tuft);
+        cluster.add(stalk);
+      }
+      foliageGroup.add(cluster);
+      papyrusClusters.push(cluster);
+    }
+
+    for (let i = 0; i < 65; i++) {
+      const z = (Math.random() - 0.45) * 38;
+      const cx = getNileCenterX(z);
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const x = cx + side * (5.6 + Math.random() * 2.4);
+      const geo = sampleGeography(x, z);
+      if (geo.zone === 'levee') createDatePalm(x, geo.y - 0.05, z, 0.78 + Math.random() * 0.42);
+    }
+
+    for (let i = 0; i < 75; i++) {
+      const z = (Math.random() - 0.45) * 38;
+      const cx = getNileCenterX(z);
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const x = cx + side * (1.85 + Math.random() * 1.2);
+      const geo = sampleGeography(x, z);
+      if (geo.zone === 'floodplain') createPapyrusCluster(x, geo.y - 0.04, z);
+    }
+
+    // --- STRUCTURES & FELUCCAS ---
+    const GRID_SIZE = 2.0;
+    const placedStructures = new Map();
+    const structuresGroup = new THREE.Group();
+    scene.add(structuresGroup);
+
+    function worldToGrid(x, z) {
+      const gx = Math.round(x / GRID_SIZE);
+      const gz = Math.round(z / GRID_SIZE);
+      return { gx, gz, wx: gx * GRID_SIZE, wz: gz * GRID_SIZE };
+    }
+
+    const villageWallMat = new THREE.MeshStandardMaterial({ map: mudbrickTex, roughness: 0.85 });
+    const villageFloodedMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
+    const farmSoilMat = new THREE.MeshStandardMaterial({ color: 0x2a2015, roughness: 0.92 });
+    const cropGreenMat = new THREE.MeshStandardMaterial({ color: 0x558b2f, roughness: 0.7 });
+    const cropGoldMat = new THREE.MeshStandardMaterial({ color: 0xe6b84c, roughness: 0.65 });
+    const canalWaterMat = new THREE.MeshStandardMaterial({ color: 0x268294, roughness: 0.2, metalness: 0.4 });
+    const granaryMat = new THREE.MeshStandardMaterial({ map: mudbrickTex, color: 0xd9b382, roughness: 0.78 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c532c, roughness: 0.85 });
+
+    function buildStructureMesh(type, y) {
+      const g = new THREE.Group();
+      g.position.y = y;
+
+      if (type === 'village') {
+        const h1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.68, 0.75), villageWallMat);
+        h1.position.set(-0.28, 0.34, -0.15);
+        h1.castShadow = true;
+        h1.receiveShadow = true;
+        g.add(h1);
+
+        const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.52, 0.65), villageWallMat);
+        h2.position.set(0.38, 0.26, 0.25);
+        h2.castShadow = true;
+        h2.receiveShadow = true;
+        g.add(h2);
+
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.8), woodMat);
+        roof.position.set(-0.28, 0.7, -0.15);
+        g.add(roof);
+      } else if (type === 'farm') {
+        const plot = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.12, 1.75), farmSoilMat);
+        plot.position.y = 0.06;
+        plot.receiveShadow = true;
+        g.add(plot);
+
+        const cropsGroup = new THREE.Group();
+        cropsGroup.name = 'crops';
+        for (let r = -0.6; r <= 0.61; r += 0.3) {
+          const row = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.24, 0.14), cropGreenMat);
+          row.position.set(0, 0.2, r);
+          row.castShadow = true;
+          cropsGroup.add(row);
+        }
+        g.add(cropsGroup);
+      } else if (type === 'canal') {
+        const bank = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 1.8), farmSoilMat);
+        bank.position.y = 0.05;
+        g.add(bank);
+
+        const waterStrip = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.16, 0.75), canalWaterMat);
+        waterStrip.position.y = 0.07;
+        g.add(waterStrip);
+      } else if (type === 'granary') {
+        for (let i = -1; i <= 1; i += 2) {
+          const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.85, 12), granaryMat);
+          silo.position.set(i * 0.42, 0.42, 0);
+          silo.castShadow = true;
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), granaryMat);
+          dome.position.set(i * 0.42, 0.84, 0);
+          dome.castShadow = true;
+          g.add(silo, dome);
+        }
+      } else if (type === 'dock') {
+        const jetty = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.65), woodMat);
+        jetty.position.set(0, 0.25, 0);
+        jetty.castShadow = true;
+        g.add(jetty);
+
+        for (const px of [-0.65, 0.65]) {
+          for (const pz of [-0.25, 0.25]) {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 6), woodMat);
+            post.position.set(px, 0.1, pz);
+            g.add(post);
+          }
+        }
+      }
+
+      return g;
+    }
+
+    const boats = [];
+    const sailMat = new THREE.MeshStandardMaterial({ color: 0xfaf0dc, roughness: 0.75, side: THREE.DoubleSide });
+
+    function spawnFelucca(zStart, dir = 1) {
+      const boat = new THREE.Group();
+      const hull = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.35, 5), woodMat);
+      hull.rotation.x = Math.PI / 2;
+      hull.scale.set(1, 1, 0.55);
+      hull.castShadow = true;
+      boat.add(hull);
+
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.25, 5), woodMat);
+      mast.position.y = 0.62;
+      boat.add(mast);
+
+      const sailGeo = new THREE.BufferGeometry();
+      const verts = new Float32Array([
+        0, 1.2, 0,
+        0, 0.35, 0.65,
+        0, 0.28, -0.35
+      ]);
+      sailGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      sailGeo.computeVertexNormals();
+      const sail = new THREE.Mesh(sailGeo, sailMat);
+      sail.castShadow = true;
+      boat.add(sail);
+
+      boat.position.set(getNileCenterX(zStart), state.currentWaterY + 0.08, zStart);
+      scene.add(boat);
+      boats.push({ mesh: boat, z: zStart, dir, speed: 1.1 + Math.random() * 0.5 });
+    }
+
+    spawnFelucca(10, -1);
+    spawnFelucca(-8, 1);
+
+    const cursorGeo = new THREE.RingGeometry(0.65, 0.92, 4);
+    cursorGeo.rotateX(-Math.PI / 2);
+    cursorGeo.rotateY(Math.PI / 4);
+    const cursorMat = new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+    const cursorMesh = new THREE.Mesh(cursorGeo, cursorMat);
+    cursorMesh.visible = false;
+    scene.add(cursorMesh);
+
+    function evaluatePlacement(tool, wx, wz) {
+      const geo = sampleGeography(wx, wz);
+      const key = `${Math.round(wx / GRID_SIZE)},${Math.round(wz / GRID_SIZE)}`;
+      const existing = placedStructures.get(key);
+
+      if (tool === 'inspect') {
+        return {
+          status: 'info',
+          title: geo.zoneLabel,
+          msg: existing
+            ? `Contains: ${existing.type.toUpperCase()} (${existing.flooded ? '⚠️ Flood-damaged!' : 'Active & healthy'})`
+            : getZoneHint(geo.zone)
+        };
+      }
+
+      if (tool === 'clear') {
+        if (!existing) return { status: 'invalid', title: 'Empty Land', msg: 'Nothing built on this tile to clear.' };
+        return { status: 'valid', title: `Clear ${existing.type}`, msg: 'Click to remove this structure.' };
+      }
+
+      if (existing) {
+        return { status: 'invalid', title: 'Tile Occupied', msg: 'Clear this tile first or choose an open spot.' };
+      }
+
+      if (geo.zone === 'sea') {
+        return { status: 'invalid', title: 'Mediterranean Sea', msg: 'Cannot build structures in open sea water.' };
+      }
+
+      if (tool === 'village') {
+        if (geo.zone === 'river') return { status: 'invalid', title: 'Deep Nile Channel', msg: 'Cannot build homes in deep river water!' };
+        if (geo.zone === 'levee') return { status: 'valid', title: 'Ideal Village Site (Natural Levee)', msg: 'Elevated above Akhet floods and close to water & farms!' };
+        if (geo.zone === 'floodplain') return { status: 'risky', title: '⚠️ Flood Risk (Low Floodplain)', msg: 'Mudbrick homes here will flood when the Nile rises in Akhet!' };
+        return { status: 'risky', title: '⚠️ Arid Desert Plateau', msg: 'Safe from floods, but far from drinking water and fertile soil.' };
+      }
+
+      if (tool === 'farm') {
+        if (geo.zone === 'floodplain') return { status: 'valid', title: 'Prime Alluvial Soil (Kemet)', msg: 'Rich Nile silt produces high yields of emmer wheat & flax!' };
+        if (geo.zone === 'levee') return { status: 'risky', title: 'Moderate Soil (Natural Levee)', msg: 'Higher ground gets less silt than the low floodplain.' };
+        return { status: 'invalid', title: 'Unsuitable Terrain', msg: 'Crops cannot grow in deep river water or barren desert sand.' };
+      }
+
+      if (tool === 'canal') {
+        if (geo.zone === 'floodplain' || geo.zone === 'levee') return { status: 'valid', title: 'Irrigation Canal Route', msg: 'Channels Nile water to crops and boosts Shemu harvest yield by +25%!' };
+        return { status: 'invalid', title: 'Cannot Dig Canal Here', msg: 'Place canals across the floodplain or riverbank levees.' };
+      }
+
+      if (tool === 'granary') {
+        if (geo.zone === 'levee') return { status: 'valid', title: 'Safe Granary Site (Natural Levee)', msg: 'Keeps harvested grain dry (+90 storage cap) above seasonal floodwaters!' };
+        if (geo.zone === 'floodplain') return { status: 'risky', title: '⚠️ Damp Floodplain Risk', msg: 'Stored grain could flood if Akhet water reaches this tile.' };
+        return { status: 'invalid', title: 'Unsuitable Terrain', msg: 'Place granaries on elevated riverbanks near villages.' };
+      }
+
+      if (tool === 'dock') {
+        if ((geo.zone === 'floodplain' || geo.zone === 'levee') && geo.distToRiver < 5.5) {
+          return { status: 'valid', title: 'Nile River Landing', msg: 'Unlocks felucca river transport along the Nile highway!' };
+        }
+        return { status: 'invalid', title: 'Too Far From River', msg: 'Place river docks right beside the Nile channel.' };
+      }
+
+      return { status: 'info', title: geo.zoneLabel, msg: '' };
+    }
+
+    function getZoneHint(zone) {
+      switch (zone) {
+        case 'river': return 'The Nile flows north to the Mediterranean—used for water, fishing, and boat travel.';
+        case 'floodplain': return 'Alluvial floodplain: Floods in Akhet, leaving rich black silt for farms in Peret.';
+        case 'levee': return 'Natural levee: Elevated bank ridge ideal for safe mudbrick villages and granaries.';
+        case 'desert': return 'Sahara / Arabian Desert: Dry sand & rock—too arid for farming, but protects Egypt.';
+        default: return 'Mediterranean coastline at the northern edge of the Nile Delta.';
+      }
+    }
+
+    function recalculateStorageCapacity() {
+      let granaries = 0;
+      placedStructures.forEach((item) => {
+        if (item.type === 'granary') granaries++;
+      });
+      state.maxStorage = 120 + granaries * 90;
+      state.food = Math.min(state.food, state.maxStorage);
+    }
+
+    function placeStructure(type, wx, wz, silent = false) {
+      const { gx, gz, wx: snapX, wz: snapZ } = worldToGrid(wx, wz);
+      const key = `${gx},${gz}`;
+      const geo = sampleGeography(snapX, snapZ);
+
+      const mesh = buildStructureMesh(type, geo.y);
+      mesh.position.set(snapX, geo.y, snapZ);
+      structuresGroup.add(mesh);
+
+      placedStructures.set(key, {
+        type,
+        mesh,
+        zone: geo.zone,
+        x: snapX,
+        z: snapZ,
+        y: geo.y,
+        flooded: false
+      });
+
+      recalculateStorageCapacity();
+
+      if (!silent) {
+        appendFieldLog(`Yr ${state.year}: Built ${type} on ${geo.zone}.`);
+        updateStatsUI();
+        handleEducationalTriggers(type, geo.zone);
+      }
+    }
+
+    placeStructure('village', 6, -4, true);
+    placeStructure('farm', 4, -2, true);
+
+    // --- TOASTS & EVIDENCE ---
+    let toastTimeout = null;
+    function showToast(title, body) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      box.classList.remove('opacity-0', 'translate-y-1');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-1');
+      }, 4200);
+    }
+
+    function unlockEvidence(id, toastTitle, toastMsg) {
+      const item = EVIDENCE_ITEMS.find(e => e.id === id);
+      if (item && !item.unlocked) {
+        item.unlocked = true;
+        state.score += 25;
+        updateStatsUI();
+        showToast(toastTitle, toastMsg);
+      }
+    }
+
+    function handleEducationalTriggers(type, zone) {
+      if (type === 'village' && zone === 'levee') {
+        state.population += 15;
+        state.score += 15;
+        unlockEvidence('ev_levee', 'Field Log: Safe Levee!', 'Mudbrick homes on elevated levees stay safe during Akhet floods.');
+      } else if (type === 'village' && zone === 'floodplain') {
+        state.population += 10;
+        showToast('⚠️ Low Floodplain Warning', 'Homes in low floodplains risk flooding during Akhet!');
+      } else if (type === 'farm' && zone === 'floodplain') {
+        state.score += 15;
+        unlockEvidence('ev_farm', 'Field Log: Alluvial Silt!', 'Crops planted in Kemet benefit from rich seasonal Nile silt.');
+      } else if (type === 'dock') {
+        state.score += 20;
+        spawnFelucca((Math.random() - 0.5) * 20, Math.random() > 0.5 ? 1 : -1);
+        unlockEvidence('ev_dock', 'Field Log: Nile Highway!', 'A new felucca sailboat now travels along the Nile.');
+      } else if (type === 'canal') {
+        state.score += 15;
+        unlockEvidence('ev_dock', 'Field Log: Irrigation!', 'Canals carry Nile water to fields for stronger Shemu harvests.');
+      } else if (type === 'granary') {
+        state.score += 15;
+        showToast('Granary Built!', 'Grain storage capacity increased by +90.');
+      }
+      updateStatsUI();
+    }
+
+    // --- GAME OBJECTIVES EVALUATOR ---
+    function evaluateObjectives() {
+      let leveeVillages = 0;
+      let floodedCount = 0;
+      let farmCount = 0;
+      let canalOrDockCount = 0;
+
+      placedStructures.forEach((item) => {
+        if (item.type === 'village' && item.zone === 'levee') leveeVillages++;
+        if (item.flooded) floodedCount++;
+        if (item.type === 'farm') farmCount++;
+        if (item.type === 'canal' || item.type === 'dock') canalOrDockCount++;
+      });
+
+      const unlockedEvidence = EVIDENCE_ITEMS.filter(e => e.unlocked).length;
+
+      return [
+        {
+          id: 'obj_levee',
+          label: 'Safe Levee Villages (2+)',
+          progress: `${Math.min(2, leveeVillages)}/2`,
+          done: leveeVillages >= 2
+        },
+        {
+          id: 'obj_harvest',
+          label: 'Grain Surplus (90+ stored)',
+          progress: `${Math.min(90, state.food)}/90`,
+          done: state.food >= 90
+        },
+        {
+          id: 'obj_water',
+          label: 'Canals / Docks & Farms',
+          progress: `${Math.min(1, canalOrDockCount) + Math.min(1, farmCount)}/2`,
+          done: canalOrDockCount >= 1 && farmCount >= 1 && floodedCount === 0
+        },
+        {
+          id: 'obj_evidence',
+          label: 'Field Evidence (3/5)',
+          progress: `${Math.min(3, unlockedEvidence)}/3`,
+          done: unlockedEvidence >= 3
+        }
+      ];
+    }
+
+    function renderObjectivesPanel() {
+      const objs = evaluateObjectives();
+      const completedCount = objs.filter(o => o.done).length;
+      document.getElementById('objectives-counter').textContent = `${completedCount}/${objs.length} Complete`;
+
+      const list = document.getElementById('objectives-list');
+      list.innerHTML = '';
+      objs.forEach((o) => {
+        const li = document.createElement('li');
+        li.className = o.done
+          ? 'flex items-center justify-between gap-2 px-2 py-1 rounded-xl bg-emerald-950/65 border border-emerald-400/40 text-emerald-200'
+          : 'flex items-center justify-between gap-2 px-2 py-1 rounded-xl bg-amber-950/45 border border-amber-500/20 text-amber-100/90';
+        li.innerHTML = `
+          <span class="flex items-center gap-1.5 truncate">
+            <span>${o.done ? '✅' : '⬜'}</span>
+            <span class="truncate">${o.label}</span>
+          </span>
+          <span class="font-bold shrink-0 ${o.done ? 'text-emerald-300' : 'text-amber-300'}">${o.progress}</span>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    // --- SEASONAL SIMULATION ---
+    function applySeasonEffects(season) {
+      let farmCount = 0;
+      let canalCount = 0;
+      let floodedVillages = 0;
+
+      placedStructures.forEach((item) => {
+        if (item.type === 'farm') farmCount++;
+        if (item.type === 'canal') canalCount++;
+      });
+
+      recalculateStorageCapacity();
+
+      if (season.id === 'akhet') {
+        state.siltFertility = Math.min(100, state.siltFertility + 28);
+        unlockEvidence('ev_akhet', 'Field Log: Akhet Inundation!', 'Seasonal floodwaters renewed valley silt fertility.');
+
+        placedStructures.forEach((item) => {
+          if ((item.type === 'village' || item.type === 'granary') && item.y < season.waterLevel) {
+            item.flooded = true;
+            floodedVillages++;
+            item.mesh.children.forEach(c => {
+              if (c.material) c.material = villageFloodedMat;
+            });
+          } else if (item.type === 'village') {
+            item.flooded = false;
+            item.mesh.children.forEach((c, idx) => {
+              if (c.material && idx < 2) c.material = villageWallMat;
+            });
+          }
+        });
+
+        if (floodedVillages > 0) {
+          state.population = Math.max(15, state.population - floodedVillages * 8);
+          appendFieldLog(`Yr ${state.year} • Akhet: ${floodedVillages} low building(s) flooded!`);
+          showToast('🌊 Akhet Flood Damage!', `${floodedVillages} low-lying building(s) flooded! Build on higher levees.`);
+        } else {
+          appendFieldLog(`Yr ${state.year} • Akhet: Levees safe; silt fertility now ${state.siltFertility}%.`);
+        }
+      } else if (season.id === 'peret') {
+        placedStructures.forEach((item) => {
+          if (item.type === 'farm') {
+            const crops = item.mesh.getObjectByName('crops');
+            if (crops) crops.children.forEach(r => (r.material = cropGreenMat));
+          }
+        });
+        appendFieldLog(`Yr ${state.year} • Peret: Crops sprouting on fertile silt.`);
+      } else if (season.id === 'shemu') {
+        placedStructures.forEach((item) => {
+          if (item.type === 'farm') {
+            const crops = item.mesh.getObjectByName('crops');
+            if (crops) crops.children.forEach(r => (r.material = cropGoldMat));
+          }
+        });
+
+        const irrigationBonus = 1 + canalCount * 0.25;
+        const harvest = Math.round(farmCount * 18 * (state.siltFertility / 100) * irrigationBonus);
+        const consumed = Math.round(state.population * 0.35);
+
+        state.food = THREE.MathUtils.clamp(state.food + harvest - consumed, 0, state.maxStorage);
+        state.siltFertility = Math.max(40, state.siltFertility - 18);
+
+        appendFieldLog(`Yr ${state.year} • Shemu: Harvested +${harvest} grain (net after -${consumed} used).`);
+        if (farmCount > 0) {
+          showToast('🌾 Shemu Harvest!', `Harvested +${harvest} grain! Canals boost yield; granaries raise cap.`);
+        }
+      }
+
+      updateStatsUI();
+    }
+
+    function setSeason(index) {
+      if (index >= SEASONS.length) {
+        index = 0;
+        state.year++;
+      }
+      state.seasonIndex = index;
+      state.seasonTimer = 0;
+      const s = SEASONS[index];
+      state.targetWaterY = s.waterLevel;
+
+      document.getElementById('season-icon').textContent = s.icon;
+      document.getElementById('season-year').textContent = state.year;
+      document.getElementById('season-name').textContent = s.name;
+      document.getElementById('season-desc').textContent = s.desc;
+
+      ['pill-akhet', 'pill-peret', 'pill-shemu'].forEach((pid, idx) => {
+        const el = document.getElementById(pid);
+        el.className = idx === index
+          ? 'px-2 py-0.5 rounded-full bg-sky-600/85 text-white border border-sky-300/60'
+          : 'px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-200/70';
+      });
+
+      applySeasonEffects(s);
+    }
+
+    function updateStatsUI() {
+      document.getElementById('stat-pop').textContent = state.population;
+      document.getElementById('stat-food').textContent = `${state.food}/${state.maxStorage}`;
+      document.getElementById('stat-silt').textContent = `${state.siltFertility}%`;
+      document.getElementById('stat-score').textContent = `${state.score} pts`;
+
+      const unlockedCount = EVIDENCE_ITEMS.filter(e => e.unlocked).length;
+      document.getElementById('badge-log-count').textContent = unlockedCount;
+      renderObjectivesPanel();
+    }
+
+    // --- RAYCASTING ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function updatePointerNDC(clientX, clientY) {
+      pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+    }
+
+    function handleTerrainHover(clientX, clientY) {
+      updatePointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(terrainMesh);
+
+      const hoverBox = document.getElementById('hover-feedback');
+      if (hits.length === 0) {
+        cursorMesh.visible = false;
+        hoverBox.classList.add('opacity-0');
+        return;
+      }
+
+      const pt = hits[0].point;
+      const { wx, wz } = worldToGrid(pt.x, pt.z);
+      const geo = sampleGeography(wx, wz);
+
+      cursorMesh.visible = true;
+      cursorMesh.position.set(wx, Math.max(geo.y, state.currentWaterY) + 0.06, wz);
+
+      const evalRes = evaluatePlacement(state.selectedTool, wx, wz);
+      const dot = document.getElementById('hover-status-dot');
+
+      if (evalRes.status === 'valid') {
+        cursorMat.color.setHex(0x34d399);
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else if (evalRes.status === 'risky') {
+        cursorMat.color.setHex(0xfbbf24);
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      } else if (evalRes.status === 'invalid') {
+        cursorMat.color.setHex(0xf87171);
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+      } else {
+        cursorMat.color.setHex(0x38bdf8);
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+      }
+
+      document.getElementById('hover-zone-title').textContent = evalRes.title;
+      document.getElementById('hover-zone-msg').textContent = evalRes.msg;
+      hoverBox.classList.remove('opacity-0');
+    }
+
+    function handleTerrainClick(clientX, clientY) {
+      updatePointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(terrainMesh);
+      if (hits.length === 0) return;
+
+      const pt = hits[0].point;
+      const { gx, gz, wx, wz } = worldToGrid(pt.x, pt.z);
+      const key = `${gx},${gz}`;
+
+      if (state.selectedTool === 'inspect') {
+        handleTerrainHover(clientX, clientY);
+        return;
+      }
+
+      if (state.selectedTool === 'clear') {
+        const existing = placedStructures.get(key);
+        if (existing) {
+          structuresGroup.remove(existing.mesh);
+          placedStructures.delete(key);
+          recalculateStorageCapacity();
+          updateStatsUI();
+          appendFieldLog(`Yr ${state.year}: Cleared ${existing.type}.`);
+          showToast('Tile Cleared', 'The land is open for new planning.');
+        }
+        return;
+      }
+
+      const evalRes = evaluatePlacement(state.selectedTool, wx, wz);
+      if (evalRes.status === 'invalid') {
+        showToast('Cannot Build Here', evalRes.msg);
+        return;
+      }
+
+      placeStructure(state.selectedTool, wx, wz, false);
+    }
+
+    renderer.domElement.addEventListener('pointermove', (e) => handleTerrainHover(e.clientX, e.clientY));
+    renderer.domElement.addEventListener('pointerdown', (e) => { pointerDownPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 6) {
+        handleTerrainClick(e.clientX, e.clientY);
+      }
+    });
+
+    // --- HOTSPOTS ---
+    const hotspotLayer = document.getElementById('hotspot-layer');
+    const pinElements = HOTSPOTS.map((hs) => {
+      const btn = document.createElement('button');
+      btn.className = 'hotspot-pin pointer-events-auto px-2 py-0.5 rounded-full sandstone-glass border border-amber-300/70 text-[10px] font-bold text-amber-100 flex items-center gap-1 pin-pulse shadow-lg';
+      btn.innerHTML = `<span class="text-amber-300">📍</span><span>${hs.title.split(' (')[0]}</span>`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openHotspotModal(hs);
+      });
+      hotspotLayer.appendChild(btn);
+      return { hs, btn };
+    });
+
+    function updateHotspotPins() {
+      const projVec = new THREE.Vector3();
+      pinElements.forEach(({ hs, btn }) => {
+        projVec.copy(hs.pos);
+        projVec.project(camera);
+
+        if (projVec.z > 1) {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+          return;
+        }
+
+        const x = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+
+        // Keep pins clear of left objectives column (330px), right field log column (330px), top bar (72px), and bottom toolbar (88px)
+        const inLeftSafe = x > 335;
+        const inRightSafe = x < window.innerWidth - 335;
+        const inVertSafe = y > 76 && y < window.innerHeight - 92;
+
+        if (!inVertSafe || (!inLeftSafe && !inRightSafe)) {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+        } else {
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+          btn.style.left = `${x}px`;
+          btn.style.top = `${y}px`;
+        }
+      });
+    }
+
+    function openHotspotModal(hs) {
+      state.activeHotspotId = hs.id;
+      document.getElementById('hm-tag').textContent = hs.tag;
+      document.getElementById('hm-title').textContent = hs.title;
+      document.getElementById('hm-body').textContent = hs.body;
+      document.getElementById('hm-settlement').textContent = hs.settlement;
+      const modal = document.getElementById('hotspot-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHotspotModal() {
+      const modal = document.getElementById('hotspot-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('close-hotspot-modal').addEventListener('click', closeHotspotModal);
+    document.getElementById('hm-ack-btn').addEventListener('click', () => {
+      state.score += 10;
+      appendFieldLog(`Noted landmark: ${document.getElementById('hm-title').textContent}`);
+      updateStatsUI();
+      showToast('Geographic Note Saved!', 'Added to your Nile investigation.');
+      closeHotspotModal();
+    });
+
+    // --- CONTROLS & MODALS ---
+    document.querySelectorAll('.tool-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tool-btn').forEach((b) => {
+          b.classList.remove('border-amber-400/60', 'bg-amber-500/25');
+          b.classList.add('border-amber-400/20', 'bg-amber-950/50');
+        });
+        btn.classList.remove('border-amber-400/20', 'bg-amber-950/50');
+        btn.classList.add('border-amber-400/60', 'bg-amber-500/25');
+        state.selectedTool = btn.dataset.tool;
+      });
+    });
+
+    document.getElementById('btn-next-season').addEventListener('click', () => setSeason(state.seasonIndex + 1));
+
+    document.getElementById('btn-auto-season').addEventListener('click', (e) => {
+      state.autoSeason = !state.autoSeason;
+      e.currentTarget.textContent = state.autoSeason ? '⏸ Auto' : '▶️ Paused';
+    });
+
+    document.getElementById('btn-camera-view').addEventListener('click', () => {
+      state.eyeView = !state.eyeView;
+      const label = document.getElementById('label-camera-view');
+      if (state.eyeView) {
+        camera.position.set(7.2, 3.2, 6.5);
+        controls.target.set(-1.5, 1.2, -4.0);
+        label.textContent = 'Valley View';
+        showToast('Ground Eye-View', 'Compare natural levee elevation with low floodplains and desert cliffs.');
+      } else {
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultCamTarget);
+        label.textContent = 'Eye-View';
+      }
+      controls.update();
+    });
+
+    document.getElementById('btn-quality').addEventListener('click', () => {
+      state.quality = state.quality === 'high' ? 'balanced' : 'high';
+      document.getElementById('label-quality').textContent = state.quality === 'high' ? 'High' : 'Balanced';
+      if (state.quality === 'high') {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        sunLight.castShadow = true;
+        foliageGroup.visible = true;
+      } else {
+        renderer.setPixelRatio(1);
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
+      }
+    });
+
+    document.getElementById('btn-africa-map').addEventListener('click', () => {
+      const m = document.getElementById('africa-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+    ['close-africa-modal', 'close-africa-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        const m = document.getElementById('africa-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+    });
+
+    const shuffledSentences = [...PARAGRAPH_SENTENCES].sort(() => Math.random() - 0.5);
+
+    function renderFieldLogModal() {
+      const unlocked = EVIDENCE_ITEMS.filter(e => e.unlocked).length;
+      document.getElementById('log-progress-text').textContent = `${unlocked}/${EVIDENCE_ITEMS.length}`;
+
+      const evList = document.getElementById('evidence-list');
+      evList.innerHTML = '';
+      EVIDENCE_ITEMS.forEach((ev) => {
+        const card = document.createElement('div');
+        card.className = ev.unlocked
+          ? 'p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/40 text-xs text-emerald-100 flex items-start gap-2'
+          : 'p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/20 text-xs text-amber-200/50 flex items-start gap-2';
+        card.innerHTML = `<span>${ev.unlocked ? '✅' : '🔒'}</span><span>${ev.text}</span>`;
+        evList.appendChild(card);
+      });
+
+      const pool = document.getElementById('para-pool');
+      pool.innerHTML = '';
+      shuffledSentences.forEach((s) => {
+        const isPicked = state.selectedParagraphIds.includes(s.id);
+        const btn = document.createElement('button');
+        btn.disabled = isPicked;
+        btn.className = isPicked
+          ? 'w-full text-left p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/15 text-xs text-amber-200/35 cursor-not-allowed'
+          : 'w-full text-left p-2.5 rounded-xl bg-amber-900/55 hover:bg-amber-800/70 border border-amber-400/35 text-xs text-amber-50 transition';
+        btn.textContent = s.text;
+        btn.addEventListener('click', () => {
+          state.selectedParagraphIds.push(s.id);
+          renderFieldLogModal();
+        });
+        pool.appendChild(btn);
+      });
+
+      const draftEl = document.getElementById('para-draft');
+      if (state.selectedParagraphIds.length === 0) {
+        draftEl.textContent = 'Click the sentence cards above to build your Introduction, Supporting Evidence, and Conclusion...';
+        draftEl.classList.add('italic');
+      } else {
+        draftEl.classList.remove('italic');
+        draftEl.textContent = state.selectedParagraphIds
+          .map(id => PARAGRAPH_SENTENCES.find(item => item.id === id).text)
+          .join(' ');
+      }
+    }
+
+    function openFullLogModal() {
+      document.getElementById('para-feedback').textContent = '';
+      renderFieldLogModal();
+      const m = document.getElementById('log-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('btn-field-log').addEventListener('click', openFullLogModal);
+    document.getElementById('btn-open-log-from-strip').addEventListener('click', openFullLogModal);
+
+    document.getElementById('close-log-modal').addEventListener('click', () => {
+      const m = document.getElementById('log-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    document.getElementById('btn-reset-para').addEventListener('click', () => {
+      state.selectedParagraphIds = [];
+      document.getElementById('para-feedback').textContent = '';
+      renderFieldLogModal();
+    });
+
+    document.getElementById('btn-check-para').addEventListener('click', () => {
+      const fb = document.getElementById('para-feedback');
+      if (state.selectedParagraphIds.length < 4) {
+        fb.className = 'text-xs font-semibold text-amber-300';
+        fb.textContent = 'Select all 4 sentences first!';
+        return;
+      }
+      const correctOrder = ['intro', 'ev1', 'ev2', 'conc'];
+      if (state.selectedParagraphIds.every((id, idx) => id === correctOrder[idx])) {
+        fb.className = 'text-xs font-bold text-emerald-300';
+        fb.textContent = '🌟 Excellent! Logical order: Intro → Evidence → Conclusion (+50 pts)';
+        state.score += 50;
+        updateStatsUI();
+      } else {
+        fb.className = 'text-xs font-semibold text-rose-300';
+        fb.textContent = 'Not quite—start with the main topic sentence and end with "Therefore..."';
+      }
+    });
+
+    // --- ANIMATION LOOP ---
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const elapsed = clock.getElapsedTime();
+
+      if (state.autoSeason) {
+        state.seasonTimer += dt;
+        const pct = Math.min(100, (state.seasonTimer / state.seasonDuration) * 100);
+        document.getElementById('season-progress').style.width = `${pct}%`;
+        if (state.seasonTimer >= state.seasonDuration) {
+          setSeason(state.seasonIndex + 1);
+        }
+      }
+
+      state.currentWaterY = THREE.MathUtils.lerp(state.currentWaterY, state.targetWaterY, dt * 1.4);
+      waterMesh.position.y = state.currentWaterY + Math.sin(elapsed * 1.8) * 0.015;
+
+      waterNormalTex.offset.y -= dt * 0.08;
+      waterNormalTex.offset.x = Math.sin(elapsed * 0.3) * 0.03;
+
+      if (state.seasonIndex === 0) {
+        waterMat.color.lerp(new THREE.Color(0x4e5b43), dt * 1.5);
+      } else {
+        waterMat.color.lerp(new THREE.Color(0x1b6d7c), dt * 1.5);
+      }
+
+      papyrusClusters.forEach((cluster, i) => {
+        cluster.rotation.z = Math.sin(elapsed * 1.7 + i) * 0.06;
+      });
+
+      boats.forEach((b) => {
+        b.z += b.dir * b.speed * dt;
+        if (b.z < -19) b.z = 19;
+        if (b.z > 19) b.z = -19;
+        const nx = getNileCenterX(b.z) + (b.dir > 0 ? 0.45 : -0.45);
+        const nextZ = b.z + b.dir * 0.5;
+        const nextX = getNileCenterX(nextZ) + (b.dir > 0 ? 0.45 : -0.45);
+        b.mesh.position.set(nx, state.currentWaterY + 0.06 + Math.sin(elapsed * 3 + b.z) * 0.015, b.z);
+        b.mesh.lookAt(nextX, b.mesh.position.y, nextZ);
+      });
+
+      controls.update();
+      updateHotspotPins();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = function () {
+      renderLiveFieldLog();
+      updateStatsUI();
+      animate();
+    };
+  </script>
+</body>
+</html>

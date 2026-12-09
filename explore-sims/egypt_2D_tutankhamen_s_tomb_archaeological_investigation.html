@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutankhamen's Tomb: 2D Archaeological Investigation & Discovery Timeline (Weeks 7–8)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Cinzel, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --papyrus: #FBF7F0;
+      --sandstone: #E8DEC8;
+      --lapis: #162B4D;
+      --gold: #B8860B;
+      --gold-bright: #D4A017;
+      --terracotta: #9E472A;
+      --ink: #1E160E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--papyrus);
+      color: var(--ink);
+      margin: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(212, 160, 23, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(158, 71, 42, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(22, 43, 77, 0.06) 0%, transparent 45%);
+    }
+
+    .font-editorial {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE5D1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(184, 134, 11, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(158, 71, 42, 0.75);
+    }
+
+    /* Museum & Fieldwork Surfaces */
+    .lapis-header {
+      background: linear-gradient(135deg, #162B4D 0%, #0F1E36 65%, #231910 100%);
+      color: #FBF7F0;
+    }
+
+    .field-card {
+      background-color: #FFFDF9;
+      border: 1px solid rgba(184, 134, 11, 0.28);
+      box-shadow: 0 6px 20px rgba(30, 22, 14, 0.06);
+    }
+
+    .sandstone-panel {
+      background: linear-gradient(180deg, #F6EFE0 0%, #ECE1CA 100%);
+      border: 1px solid rgba(158, 71, 42, 0.25);
+    }
+
+    /* Interactive 2D Loupe / Magnifier */
+    .loupe-stage {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .loupe-lens {
+      position: absolute;
+      width: 136px;
+      height: 136px;
+      border-radius: 9999px;
+      border: 3px solid #D4A017;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(251, 247, 240, 0.75);
+      pointer-events: none;
+      display: none;
+      z-index: 20;
+      background-repeat: no-repeat;
+    }
+
+    @keyframes softPing {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.22); opacity: 0.45; }
+    }
+    .hotspot-ring {
+      animation: softPing 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 1. TOP NAVIGATION & PROGRESS HUD -->
+  <header class="lapis-header sticky top-0 z-40 border-b-2 border-amber-500/50 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Topic Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 text-stone-950 flex items-center justify-center shadow-lg shrink-0 font-display font-extrabold text-lg">
+            KV62
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                Grade 5 Social Science • Weeks 7–8
+              </span>
+              <span class="text-[11px] text-amber-100/75 hidden sm:inline">2D Tomb Investigation &amp; Discovery Timeline</span>
+            </div>
+            <h1 class="font-editorial text-base sm:text-xl md:text-2xl font-bold text-amber-200 truncate">
+              Tutankhamen’s Tomb: Archaeological Investigation
+            </h1>
+          </div>
+        </div>
+
+        <!-- Progress Meter, Review Links Button & Sound Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="bg-white/10 backdrop-blur-sm border border-amber-300/25 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/80 font-bold">Investigation Progress</div>
+              <div class="text-xs sm:text-sm font-mono-code font-bold text-amber-300">
+                <span id="hud-progress-pct">0</span>% • <span id="hud-clues-logged">0</span>/<span id="hud-clues-total">6</span> Clues
+              </div>
+            </div>
+            <div class="w-16 sm:w-24 h-2.5 rounded-full bg-stone-950/60 overflow-hidden border border-amber-300/25">
+              <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 w-0 transition-all duration-500"></div>
+            </div>
+          </div>
+
+          <button
+            id="open-links-drawer-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <span>🔗</span>
+            <span>Review Links</span>
+          </button>
+
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            title="Toggle subtle Web Audio sound effects"
+            class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/25 text-amber-200 transition cursor-pointer shrink-0"
+            aria-label="Toggle sound effects"
+          >
+            <span id="sound-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Main View Switcher Tabs -->
+      <nav aria-label="Investigation Sections" class="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
+        <button
+          data-view="tomb-gallery"
+          class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-stone-950 shadow flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <span>🗺️</span>
+          <span>1. 2D Tomb Map &amp; Gallery</span>
+        </button>
+        <button
+          data-view="timeline"
+          class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-amber-100 border border-amber-300/20 flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <span>⏳</span>
+          <span>2. Discovery Timeline (1922–1932)</span>
+        </button>
+        <button
+          data-view="mystery"
+          class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-amber-100 border border-amber-300/20 flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <span>🔎</span>
+          <span>3. Junior Archaeologist Mystery</span>
+        </button>
+        <button
+          data-view="evidence-lab"
+          class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-amber-100 border border-amber-300/20 flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <span>✍️</span>
+          <span>4. Evidence &amp; Paragraph Lab</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: 2D TOMB MAP (KV62) & REAL-PHOTO ARTIFACT GALLERY              -->
+    <!-- ===================================================================== -->
+    <section id="view-tomb-gallery" class="view-panel space-y-6">
+      <!-- Interactive 2D KV62 Architectural Floorplan -->
+      <div class="field-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+              Architectural Plan • Tomb KV62 (Valley of the Kings)
+            </span>
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+              Interactive 2D Excavation Chamber Map
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-700 mt-0.5">
+              Click any chamber or glowing object marker on the 2D floorplan to inspect chamber context, filter artifacts, or open detailed fieldwork notes.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="highlight-all-chambers-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold transition cursor-pointer"
+            >
+              Show All Chambers
+            </button>
+            <button
+              id="jump-review-links-inline-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-sky-900 hover:bg-sky-800 text-amber-200 text-xs font-bold transition cursor-pointer"
+            >
+              📚 Historical Review Links
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- 2D Floorplan SVG -->
+          <div class="lg:col-span-7 rounded-2xl bg-[#F4EAD5] border-2 border-amber-800/35 p-3 shadow-inner overflow-x-auto">
+            <svg id="tomb-floorplan-svg" viewBox="0 0 760 410" class="w-full min-w-[540px] h-auto block select-none" role="img" aria-label="2D Floorplan of Tutankhamen's Tomb KV62">
+              <!-- Sandstone Background Grid -->
+              <defs>
+                <pattern id="sandGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(158, 71, 42, 0.08)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="760" height="410" fill="url(#sandGrid)" rx="14" />
+
+              <!-- Compass & Scale -->
+              <text x="24" y="28" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#162B4D">
+                KV62 FLOORPLAN • SCALE ~1:65 (SCHEMATIC)
+              </text>
+              <circle cx="712" cy="42" r="18" fill="#FFFDF9" stroke="#B8860B" stroke-width="2" />
+              <text x="712" y="39" text-anchor="middle" font-family="Cinzel, serif" font-size="11" font-weight="800" fill="#9E472A">N</text>
+              <line x1="712" y1="44" x2="712" y2="54" stroke="#162B4D" stroke-width="2" />
+
+              <!-- 1. Staircase & Descending Corridor -->
+              <g class="chamber-node cursor-pointer" data-chamber="entrance">
+                <rect x="26" y="150" width="155" height="110" rx="8" fill="#E8DEC8" stroke="#162B4D" stroke-width="2.5" />
+                <!-- Steps -->
+                <line x1="42" y1="162" x2="42" y2="248" stroke="#9E472A" stroke-width="2" stroke-dasharray="4 3" />
+                <line x1="56" y1="162" x2="56" y2="248" stroke="#9E472A" stroke-width="2" stroke-dasharray="4 3" />
+                <line x1="70" y1="162" x2="70" y2="248" stroke="#9E472A" stroke-width="2" stroke-dasharray="4 3" />
+                <line x1="84" y1="162" x2="84" y2="248" stroke="#9E472A" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="103" y="176" text-anchor="middle" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#162B4D">
+                  STAIRCASE &amp; ENTRY
+                </text>
+                <text x="103" y="236" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#5C4024">
+                  Nov 1922 Discovery
+                </text>
+              </g>
+
+              <!-- Passageway Entry -> Antechamber -->
+              <rect x="181" y="182" width="38" height="46" fill="#FAF4E8" stroke="#162B4D" stroke-width="2" />
+
+              <!-- 2. Antechamber (Main Treasure Hall) -->
+              <g class="chamber-node cursor-pointer" data-chamber="antechamber">
+                <rect x="219" y="112" width="195" height="186" rx="10" fill="#FFF8E7" stroke="#B8860B" stroke-width="3" />
+                <text x="316" y="136" text-anchor="middle" font-family="Cinzel, serif" font-size="13" font-weight="800" fill="#162B4D">
+                  ANTECHAMBER
+                </text>
+                <text x="316" y="152" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#6E4B26">
+                  Chariots, Chests, Thrones &amp; Ledger
+                </text>
+              </g>
+
+              <!-- Passageway Antechamber -> Burial Chamber -->
+              <rect x="414" y="182" width="36" height="46" fill="#FAF4E8" stroke="#162B4D" stroke-width="2" />
+
+              <!-- 3. Burial Chamber (Shrine, Mask & Wall Murals) -->
+              <g class="chamber-node cursor-pointer" data-chamber="burial">
+                <rect x="450" y="96" width="205" height="218" rx="10" fill="#FDF3DC" stroke="#9E472A" stroke-width="3" />
+                <!-- Top Mural Strip Indicator -->
+                <rect x="462" y="106" width="181" height="16" rx="4" fill="#162B4D" />
+                <text x="552" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#F2C94C">
+                  PAINTED BURIAL WALL MURALS
+                </text>
+                <text x="552" y="142" text-anchor="middle" font-family="Cinzel, serif" font-size="13" font-weight="800" fill="#9E472A">
+                  BURIAL CHAMBER
+                </text>
+                <text x="552" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#5C4024">
+                  Gilded Shrines &amp; Golden Mask
+                </text>
+              </g>
+
+              <!-- Doorway Burial Chamber -> Treasury -->
+              <rect x="655" y="182" width="32" height="46" fill="#FAF4E8" stroke="#162B4D" stroke-width="2" />
+
+              <!-- 4. Treasury (Canopic Shrine & Ushabtis) -->
+              <g class="chamber-node cursor-pointer" data-chamber="treasury">
+                <rect x="687" y="116" width="58" height="178" rx="8" fill="#EEF4FB" stroke="#162B4D" stroke-width="2.5" />
+                <text x="716" y="142" text-anchor="middle" font-family="Cinzel, serif" font-size="10" font-weight="800" fill="#162B4D">
+                  TREAS-
+                </text>
+                <text x="716" y="154" text-anchor="middle" font-family="Cinzel, serif" font-size="10" font-weight="800" fill="#162B4D">
+                  URY
+                </text>
+                <text x="716" y="274" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#162B4D">
+                  Canopic &amp;
+                </text>
+                <text x="716" y="285" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#162B4D">
+                  Ushabtis
+                </text>
+              </g>
+
+              <!-- 5. Annexe (Lower Side Storage) -->
+              <g class="chamber-node cursor-pointer" data-chamber="annexe">
+                <rect x="242" y="318" width="150" height="72" rx="8" fill="#F2E6D0" stroke="#7A5229" stroke-width="2" />
+                <text x="317" y="346" text-anchor="middle" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#5C3B1A">
+                  ANNEXE CHAMBER
+                </text>
+                <text x="317" y="364" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#6E4B26">
+                  Jars, Furniture &amp; Vessels
+                </text>
+              </g>
+
+              <!-- Clickable Artifact Markers on 2D Plan -->
+              <g id="floorplan-hotspots"></g>
+
+              <!-- Legend Footer inside SVG -->
+              <text x="24" y="392" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="600" fill="#3B2A18">
+                ● Glowing markers = clickable artifacts &amp; primary sources • Click any chamber to inspect role
+              </text>
+            </svg>
+          </div>
+
+          <!-- Chamber Inspector Card -->
+          <div class="lg:col-span-5 sandstone-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="chamber-code-badge" class="font-mono-code text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300">
+                CHAMBER • ANTECHAMBER
+              </span>
+              <span class="text-xs font-bold text-amber-900">KV62 Layout</span>
+            </div>
+            <h3 id="chamber-title" class="font-editorial text-lg sm:text-xl font-bold text-slate-900">
+              Antechamber (First Sealed Room Beyond Corridor)
+            </h3>
+            <p id="chamber-summary" class="text-xs sm:text-sm text-stone-800 leading-relaxed">
+              Entered after clearing the staircase and passage in November 1922, the Antechamber held dismantled chariots, carved chests, alabaster vessels, and royal furnishings that immediately showed the scale of Tutankhamen’s burial.
+            </p>
+            <div class="rounded-xl bg-white/85 border border-amber-800/20 p-3 text-xs text-stone-800 space-y-1">
+              <div class="font-bold text-amber-950 uppercase tracking-wider text-[11px]">Archaeological Significance</div>
+              <p id="chamber-significance">
+                Carter’s team mapped and photographed objects in place before removing them so researchers could trace where items were stored.
+              </p>
+            </div>
+            <div class="pt-1 flex flex-wrap gap-2">
+              <button
+                id="filter-by-chamber-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition cursor-pointer"
+              >
+                Filter Gallery to This Chamber
+              </button>
+              <button
+                id="show-all-artifacts-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-stone-900 border border-amber-900/25 text-xs font-bold transition cursor-pointer"
+              >
+                Show All 6 Sources
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar & 2D Real-Photo Artifact + Wall-Scene Gallery -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+              Primary Objects, Murals &amp; 1922 Records
+            </span>
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900">
+              2D Artifact &amp; Wall-Scene Gallery
+            </h2>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="gallery-filter-pills">
+            <button data-filter="all" class="gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-amber-300 transition cursor-pointer">
+              All (6)
+            </button>
+            <button data-filter="royal" class="gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-900/20 transition cursor-pointer">
+              Royal Life &amp; Regalia
+            </button>
+            <button data-filter="afterlife" class="gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-900/20 transition cursor-pointer">
+              Afterlife &amp; Murals
+            </button>
+            <button data-filter="records" class="gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-900/20 transition cursor-pointer">
+              1922 Excavation Records
+            </button>
+          </div>
+        </div>
+
+        <!-- Gallery Cards Grid -->
+        <div id="artifact-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DISCOVERY TIMELINE (1922–1932) & SEQUENCE CHALLENGE           -->
+    <!-- ===================================================================== -->
+    <section id="view-timeline" class="view-panel hidden space-y-6">
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+              Chronological Investigation • Valley of the Kings (KV62)
+            </span>
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900">
+              Discovery &amp; Excavation Timeline (1922–1932)
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-700 mt-0.5">
+              Scrub across the discovery milestones or step backward/forward to trace how Howard Carter, Lord Carnarvon, and the expedition team uncovered and recorded the tomb over ten years.
+            </p>
+          </div>
+
+          <!-- Step Controls -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="timeline-prev-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold transition cursor-pointer"
+            >
+              ← Prev Step
+            </button>
+            <span id="timeline-step-indicator" class="font-mono-code text-xs font-bold px-3 py-2 rounded-xl bg-slate-900 text-amber-300">
+              1 / 7
+            </span>
+            <button
+              id="timeline-next-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition cursor-pointer"
+            >
+              Next Step →
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Range Scrubber -->
+        <div class="sandstone-panel rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-xs font-bold text-stone-800 mb-1.5">
+            <span>Nov 1–4, 1922 (First Step)</span>
+            <span id="timeline-scrubber-date" class="font-mono-code text-amber-950 bg-amber-300/70 px-2.5 py-0.5 rounded-full">
+              Nov 1–4, 1922
+            </span>
+            <span>1930–1932 (Completion)</span>
+          </div>
+          <input
+            id="timeline-scrubber"
+            type="range"
+            min="0"
+            max="6"
+            value="0"
+            class="w-full accent-amber-700 cursor-pointer"
+            aria-label="Timeline date scrubber"
+          />
+          <div id="timeline-pill-strip" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Featured Timeline Milestone Spotlight -->
+        <div id="timeline-spotlight" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"></div>
+      </div>
+
+      <!-- Mini Sequence Game: Order Key Discovery Milestones -->
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+              Chronology Challenge • Cause &amp; Sequence
+            </span>
+            <h3 class="font-editorial text-lg sm:text-xl font-bold text-slate-900">
+              Order the Discovery Milestones (Earliest to Latest)
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-700">
+              Click milestones from the bank in chronological order (1st to 4th) to test your understanding of how the investigation unfolded.
+            </p>
+          </div>
+          <button
+            id="reset-sequence-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold transition cursor-pointer shrink-0"
+          >
+            ↺ Reset Sequence
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-900/20 p-3.5 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-950">Jumbled Event Bank</div>
+            <div id="sequence-bank" class="space-y-2"></div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-900/15 p-3.5 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-900">Your Chronological Order (1 → 4)</div>
+            <div id="sequence-slots" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="check-sequence-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+          >
+            Check Chronological Order
+          </button>
+          <div id="sequence-feedback" class="hidden flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: JUNIOR ARCHAEOLOGIST MYSTERY (FIELD LOG + 6-CLUE MATCHER)     -->
+    <!-- ===================================================================== -->
+    <section id="view-mystery" class="view-panel hidden space-y-6">
+      <!-- Mystery Case Header & Progress -->
+      <div class="field-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+              Gamified Investigation • Royal Life &amp; Afterlife Beliefs
+            </span>
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900">
+              Junior Archaeologist Mystery: Piecing Together Clues
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-700 mt-0.5">
+              Log <strong>Who</strong> found/made each source, <strong>When</strong>, and <strong>Why it matters</strong>, then match all 6 clues to uncover what the tomb reveals about royal life and beliefs.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="rounded-2xl bg-amber-100 border border-amber-700/30 px-3.5 py-2 text-center">
+              <div class="text-[10px] font-bold uppercase text-amber-900">Clues Matched</div>
+              <div id="mystery-matched-count" class="font-mono-code text-base font-bold text-slate-900">0 / 6</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-100 border border-emerald-700/30 px-3.5 py-2 text-center">
+              <div class="text-[10px] font-bold uppercase text-emerald-900">Field Logs Saved</div>
+              <div id="mystery-logged-count" class="font-mono-code text-base font-bold text-slate-900">0 / 6</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part A: 6-Clue Mystery Matcher Game -->
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-editorial text-lg sm:text-xl font-bold text-slate-900">
+              Clue Matcher: Pair Each Tomb Source With Its Historical Insight
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-700">
+              Select an <strong>Artifact / Source Clue</strong> on the left, then click the matching <strong>Historical Meaning</strong> on the right.
+            </p>
+          </div>
+          <button
+            id="reset-clue-matcher-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold transition cursor-pointer shrink-0"
+          >
+            ↺ Reset Matches
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: Clue Sources -->
+          <div class="lg:col-span-5 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900">1. Select a Source Clue</div>
+            <div id="matcher-sources-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Right: Historical Meanings -->
+          <div class="lg:col-span-7 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-900">2. Match to Historical Meaning</div>
+            <div id="matcher-meanings-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div id="matcher-feedback" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-semibold"></div>
+
+        <!-- Mystery Case Solved Banner -->
+        <div id="mystery-solved-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-200 border-2 border-amber-700/50 p-4 sm:p-5">
+          <div class="font-display text-base sm:text-lg font-bold text-slate-950">
+            🏆 Mystery Solved: Royal Authority, Sacred Beliefs &amp; Evidence
+          </div>
+          <p class="text-xs sm:text-sm text-stone-900 mt-1 leading-relaxed">
+            You pieced together all six clues! Tutankhamen’s burial goods and wall paintings reflect both <strong>royal power and craftsmanship</strong> (chariots, chests, golden regalia) and <strong>deep beliefs about protecting the spirit and preparing for the afterlife</strong> (golden mask, canopic shrine, ushabtis, offering murals), while <strong>Carter’s 1922 records</strong> help archaeologists trace context—though historians always weigh what a source can and cannot prove.
+          </p>
+        </div>
+      </div>
+
+      <!-- Part B: Quick Field Log Cards (Who, When, Why It Matters) -->
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div>
+          <h3 class="font-editorial text-lg sm:text-xl font-bold text-slate-900">
+            Archaeologist Field Log: Who Found/Made It, When &amp; Why It Matters
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-700">
+            Open any source in the 2D Loupe Inspector to log or edit your notes, or review your saved entries below.
+          </p>
+        </div>
+        <div id="mystery-log-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: EVIDENCE & STRUCTURED PARAGRAPH LAB                         -->
+    <!-- ===================================================================== -->
+    <section id="view-evidence-lab" class="view-panel hidden space-y-6">
+      <!-- 1. Source Type Classifier (Primary vs Secondary vs Legend/Misconception) -->
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+            Skill 1 • Investigating Where Information Comes From
+          </span>
+          <h2 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900">
+            Source Origin Detective: Primary, Secondary, or Legend/Misconception?
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-700 mt-0.5">
+            Before using a claim in a discussion or paragraph, check where it comes from and whether it is a later legend or exaggeration.
+          </p>
+        </div>
+        <div id="source-classifier-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- 2. Weighing Evidence in Discussions -->
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+            Skill 2 • Weighing Evidence in Discussions
+          </span>
+          <h3 class="font-editorial text-lg sm:text-xl font-bold text-slate-900">
+            Discussion &amp; Evidence-Weighing Studio
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-700 mt-0.5">
+            Compare two interpretations of the tomb, pick the claim better supported by direct evidence, and compose a careful discussion reply.
+          </p>
+        </div>
+
+        <div id="debate-cards-container" class="space-y-3.5"></div>
+
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-900/20 p-4 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-950">
+            Practice Weighing Evidence in Class Discussion
+          </div>
+          <p class="text-xs sm:text-sm text-stone-800">
+            <strong>Prompt:</strong> A classmate says, <em>“Because Tutankhamen’s tomb had gold and chariots, every ancient Egyptian lived in a palace with golden masks.”</em> How do you respond using evidence?
+          </p>
+          <div class="flex flex-wrap gap-1.5" id="discussion-starter-chips"></div>
+          <textarea
+            id="discussion-note-input"
+            rows="2"
+            placeholder="Write your discussion response explaining what the tomb shows about pharaonic royalty vs. everyday life..."
+            class="w-full rounded-xl bg-white border border-amber-900/25 p-3 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-amber-700"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- 3. Grade 5 Structured Historical Paragraph Builder -->
+      <div class="field-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-800">
+              Skill 3 • Writing a Structured Historical Paragraph
+            </span>
+            <h3 class="font-editorial text-lg sm:text-xl font-bold text-slate-900">
+              Structured Historical Paragraph Builder
+            </h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="fill-sample-paragraph-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-800/25 text-xs font-bold transition cursor-pointer"
+            >
+              ✨ Load Grade 5 Model
+            </button>
+            <button
+              id="reset-paragraph-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold transition cursor-pointer"
+            >
+              Clear Draft
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-3">
+            <div>
+              <label for="p-topic" class="block text-xs font-bold text-slate-900 mb-1">
+                1. Topic Sentence (Clear Claim About Royal Life, Beliefs, or Discovery)
+              </label>
+              <input
+                id="p-topic"
+                type="text"
+                placeholder="e.g., Objects, murals, and 1922 records from Tutankhamen’s tomb reveal royal status and afterlife beliefs."
+                class="w-full rounded-xl bg-amber-50/40 border border-amber-900/25 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              />
+            </div>
+
+            <div>
+              <label for="p-evidence" class="block text-xs font-bold text-slate-900 mb-1">
+                2. Specific Evidence (Name an Artifact, Wall Scene, or 1922 Timeline Record)
+              </label>
+              <textarea
+                id="p-evidence"
+                rows="2"
+                placeholder="e.g., For example, the golden funerary mask, canopic shrine, ushabtis, burial wall murals, and Howard Carter’s November 1922 notes..."
+                class="w-full rounded-xl bg-amber-50/40 border border-amber-900/25 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="p-reasoning" class="block text-xs font-bold text-slate-900 mb-1">
+                3. Explanation &amp; Evidence Weighing (What It Means &amp; Limits of the Source)
+              </label>
+              <textarea
+                id="p-reasoning"
+                rows="2"
+                placeholder="e.g., These show royal wealth and afterlife protection, while we weigh carefully because tomb art often idealizes the pharaoh."
+                class="w-full rounded-xl bg-amber-50/40 border border-amber-900/25 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="p-conclusion" class="block text-xs font-bold text-slate-900 mb-1">
+                4. Concluding Sentence (Summarize Your Historical Finding)
+              </label>
+              <input
+                id="p-conclusion"
+                type="text"
+                placeholder="e.g., Therefore, combining tomb objects with careful source checks helps historians understand ancient Egypt reliably."
+                class="w-full rounded-xl bg-amber-50/40 border border-amber-900/25 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              />
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between gap-3.5">
+            <div class="sandstone-panel rounded-2xl p-4 flex-1 space-y-3">
+              <div class="flex items-center justify-between border-b border-amber-900/20 pb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-950">Live Paragraph Preview</span>
+                <span id="p-word-count" class="font-mono-code text-xs font-bold text-stone-700">0 words</span>
+              </div>
+              <p id="p-live-preview" class="font-editorial text-sm text-slate-900 leading-relaxed min-h-[110px]">
+                Your structured historical paragraph will appear here as you write...
+              </p>
+
+              <div class="pt-2.5 border-t border-amber-900/20 space-y-1.5 text-xs">
+                <div class="font-bold uppercase tracking-wider text-amber-950">Grade 5 Paragraph Checklist</div>
+                <div id="rule-topic" class="flex items-center gap-2 text-stone-600"><span>☐</span> <span>States a clear historical topic sentence</span></div>
+                <div id="rule-evidence" class="flex items-center gap-2 text-stone-600"><span>☐</span> <span>Includes specific artifact, mural, or 1922 evidence</span></div>
+                <div id="rule-reasoning" class="flex items-center gap-2 text-stone-600"><span>☐</span> <span>Explains meaning &amp; weighs evidence/limits</span></div>
+                <div id="rule-conclusion" class="flex items-center gap-2 text-stone-600"><span>☐</span> <span>Ends with a clear concluding sentence</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="copy-report-btn"
+                type="button"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer"
+              >
+                📋 Copy Full Report
+              </button>
+              <button
+                id="download-report-btn"
+                type="button"
+                class="py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                ⬇ Save .TXT
+              </button>
+            </div>
+            <div id="report-action-msg" class="hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ARTIFACT / WALL-SCENE 2D LOUPE & FIELD LOG INSPECTOR MODAL            -->
+  <!-- ===================================================================== -->
+  <div id="artifact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm overflow-y-auto">
+    <div class="field-card w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl border-2 border-amber-500/60 my-auto">
+      <div class="lapis-header px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modal-catalog-code" class="font-mono-code text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 shrink-0">
+            KV62-01
+          </span>
+          <h3 id="modal-artifact-title" class="font-editorial text-base sm:text-xl font-bold text-amber-200 truncate">
+            Artifact Title
+          </h3>
+        </div>
+        <button
+          id="close-artifact-modal-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 flex items-center justify-center font-bold transition cursor-pointer shrink-0"
+          aria-label="Close artifact inspector"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 max-h-[82vh] overflow-y-auto">
+        <!-- Left Column: Real Photo + Fallback Canvas + 2D Loupe & Layer Toggle -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900">2D Magnifying Loupe &amp; Layer View</span>
+            <div class="inline-flex rounded-lg bg-stone-200 p-0.5 text-[11px] font-bold">
+              <button id="layer-photo-btn" type="button" class="px-2.5 py-1 rounded-md bg-slate-900 text-amber-300 cursor-pointer">
+                Photo / Plate
+              </button>
+              <button id="layer-analysis-btn" type="button" class="px-2.5 py-1 rounded-md text-stone-800 cursor-pointer">
+                Material &amp; Clue Map
+              </button>
+            </div>
+          </div>
+
+          <div id="modal-loupe-stage" class="loupe-stage rounded-2xl border-2 border-amber-800/35 bg-stone-900 h-60 sm:h-64 flex items-center justify-center relative">
+            <img
+              id="modal-photo-img"
+              src=""
+              alt=""
+              class="w-full h-full object-cover"
+            />
+            <canvas
+              id="modal-fallback-canvas"
+              width="600"
+              height="400"
+              class="hidden w-full h-full object-cover"
+            ></canvas>
+            <div id="modal-analysis-overlay" class="hidden absolute inset-0 bg-slate-950/80 text-amber-100 p-4 flex flex-col justify-between text-xs">
+              <div>
+                <div class="font-mono-code font-bold text-amber-300 uppercase">Archaeological Material &amp; Context Breakdown</div>
+                <p id="modal-materials-text" class="mt-1.5 leading-relaxed text-amber-50"></p>
+              </div>
+              <div class="rounded-xl bg-amber-400/15 border border-amber-300/30 p-2.5">
+                <span class="font-bold text-amber-300">Source Caution:</span>
+                <span id="modal-caution-text"></span>
+              </div>
+            </div>
+            <div id="modal-loupe-lens" class="loupe-lens"></div>
+          </div>
+
+          <p id="modal-photo-caption" class="text-[11px] text-stone-600 leading-snug"></p>
+
+          <div class="sandstone-panel rounded-2xl p-3.5 text-xs text-stone-800 space-y-1">
+            <div class="font-bold uppercase tracking-wider text-amber-950">Investigation Summary</div>
+            <p id="modal-artifact-summary" class="font-editorial text-sm text-slate-900 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Right Column: Field Log Form (Who, When, Why It Matters) -->
+        <div class="lg:col-span-7 space-y-3.5">
+          <div class="rounded-2xl bg-amber-50/75 border border-amber-900/20 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-950">
+                📓 Archaeologist Field Log Entry
+              </span>
+              <span id="modal-save-status" class="text-xs font-bold text-amber-800">Unsaved / Draft</span>
+            </div>
+
+            <div>
+              <label for="m-log-who" class="block text-xs font-bold text-slate-900 mb-1">
+                Who Found or Created It? (People, Team, or Ancient Makers)
+              </label>
+              <input
+                id="m-log-who"
+                type="text"
+                class="w-full rounded-xl bg-white border border-amber-900/25 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              />
+            </div>
+
+            <div>
+              <label for="m-log-when" class="block text-xs font-bold text-slate-900 mb-1">
+                When Was It Made or Discovered? (Ancient Era &amp; 1922–1932 Timeline)
+              </label>
+              <input
+                id="m-log-when"
+                type="text"
+                class="w-full rounded-xl bg-white border border-amber-900/25 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              />
+            </div>
+
+            <div>
+              <label for="m-log-why" class="block text-xs font-bold text-slate-900 mb-1">
+                Why Does It Matter for Royal Life, Afterlife Beliefs, or Evidence?
+              </label>
+              <textarea
+                id="m-log-why"
+                rows="3"
+                class="w-full rounded-xl bg-white border border-amber-900/25 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-700"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                id="m-guided-notes-btn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-bold transition cursor-pointer"
+              >
+                💡 Load Guided Field Notes
+              </button>
+              <button
+                id="m-save-log-btn"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+              >
+                ✓ Save to Field Log
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CURATED HISTORICAL DISCOVERY & TOMB REVIEW LINKS MODAL/DRAWER         -->
+  <!-- ===================================================================== -->
+  <div id="links-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm overflow-y-auto">
+    <div class="field-card w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl border-2 border-amber-500/60 my-auto">
+      <div class="lapis-header px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-amber-300">
+            Curated Archives &amp; Museum Collections
+          </span>
+          <h3 class="font-editorial text-lg sm:text-xl font-bold text-amber-100">
+            Tutankhamen’s Tomb &amp; Discovery Review Links
+          </h3>
+        </div>
+        <button
+          id="close-links-modal-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 flex items-center justify-center font-bold transition cursor-pointer"
+          aria-label="Close review links window"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <p class="text-xs sm:text-sm text-stone-700">
+          Use these verified historical archives, museum portals, and image collections in a new tab to review primary excavation records, photographs, and artifacts from KV62:
+        </p>
+
+        <div id="curated-links-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="lapis-header border-t border-amber-400/35 py-3.5 px-4 sm:px-6 text-center text-xs text-amber-100/80">
+    Grade 5 Social Science • Weeks 7–8: Tutankhamen’s Tomb Archaeological Investigation • Interactive 2D Fieldwork &amp; Timeline Lab
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                              -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =======================================================================
+     * TUTANKHAMEN'S TOMB: 2D ARCHAEOLOGICAL INVESTIGATION & DISCOVERY TIMELINE
+     * Self-contained 2D interactive application for Grade 5 Social Science
+     * =======================================================================
+     */
+
+    // --- 1. GENTLE WEB AUDIO SYNTHESIZER ---
+    const Sound2D = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtor();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.12, type = 'triangle', vol = 0.07) {
+        if (!enabled) return;
+        try {
+          const c = ensureCtx();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(vol, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start();
+          osc.stop(c.currentTime + dur);
+        } catch (_) {
+          // Ignore audio restrictions
+        }
+      }
+
+      return {
+        click: () => tone(540, 0.08, 'sine', 0.055),
+        step: () => tone(440, 0.1, 'triangle', 0.055),
+        success: () => {
+          tone(523.25, 0.11, 'triangle', 0.075);
+          setTimeout(() => tone(659.25, 0.11, 'triangle', 0.075), 85);
+          setTimeout(() => tone(783.99, 0.2, 'sine', 0.085), 170);
+        },
+        nudge: () => tone(250, 0.16, 'sawtooth', 0.04),
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) tone(600, 0.09, 'sine', 0.055);
+          return enabled;
+        },
+        isEnabled: () => enabled
+      };
+    })();
+
+    // --- 2. CURRICULUM DATA (CHAMBERS, ARTIFACTS, TIMELINE, CLUES, EVIDENCE) ---
+    const CHAMBERS = {
+      entrance: {
+        code: 'CHAMBER • ENTRYWAY',
+        title: 'Staircase & Sealed Corridor (Valley of the Kings)',
+        summary:
+          'Cut into the desert limestone floor of the Valley of the Kings, this descending staircase and blocked passage led archaeologists to the intact entrance of Tomb KV62 in November 1922.',
+        significance:
+          'Examining plaster seals and doorway blocks helped Carter and his team see that the tomb had been sealed in antiquity and only partly disturbed earlier.'
+      },
+      antechamber: {
+        code: 'CHAMBER • ANTECHAMBER',
+        title: 'Antechamber (First Main Chamber)',
+        summary:
+          'Packed with dismantled chariots, inlaid wooden chests, alabaster jars, and royal furnishings, the Antechamber gave the November 1922 expedition its first breathtaking view of royal tomb goods.',
+        significance:
+          'Because dozens of objects were piled together, carefully numbering and photographing items before moving them was essential to preserve context.'
+      },
+      burial: {
+        code: 'CHAMBER • BURIAL CHAMBER',
+        title: 'Burial Chamber (Shrines, Golden Mask & Wall Murals)',
+        summary:
+          'Housing the nested gilded shrines, stone sarcophagus, nested coffins, golden funerary mask, and vivid painted wall scenes, this room centered on protecting Pharaoh Tutankhamen for the afterlife.',
+        significance:
+          'Unlike many New Kingdom royal tombs filled with long text walls, KV62’s burial chamber relies heavily on painted scenes of rituals, deities, and royal passage.'
+      },
+      treasury: {
+        code: 'CHAMBER • TREASURY',
+        title: 'Treasury (Canopic Shrine & Ushabtis)',
+        summary:
+          'Opening off the burial chamber, the Treasury held the gilded canopic shrine with alabaster compartments, ushabti figurines, protective shrines, and ceremonial items.',
+        significance:
+          'Provides rich primary evidence of ancient Egyptian afterlife beliefs about safeguarding vital organs and afterlife helpers.'
+      },
+      annexe: {
+        code: 'CHAMBER • ANNEXE',
+        title: 'Annexe (Lower Side Storage Room)',
+        summary:
+          'A smaller lower chamber crowded with oils, ointments, vessels, baskets, and furniture stacked tightly during the burial.',
+        significance:
+          'Shows how carefully prepared ancient Egyptian burials included everyday supplies and luxuries alongside sacred funerary objects.'
+      }
+    };
+
+    const ARTIFACTS_2D = [
+      {
+        id: 'mask-front',
+        code: 'KV62-01',
+        name: 'Golden Funerary Mask of Tutankhamen',
+        chamber: 'burial',
+        category: 'afterlife',
+        mapCoords: [525, 225],
+        photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/2d/Tutmask.jpg',
+        photoCaption: 'Wikimedia Commons: Funerary mask of Pharaoh Tutankhamen (18th Dynasty, New Kingdom).',
+        sourceLabel: 'Primary Archaeological Artifact (c. 1323 BCE)',
+        summary:
+          'Crafted from beaten gold inlaid with lapis lazuli, turquoise, carnelian, and quartz eyes, bearing royal uraeus (cobra) and vulture emblems and a protective spell on the back.',
+        materials:
+          'Solid gold sheet over resin/core, lapis lazuli glass/stone inlays, quartz & obsidian eyes, royal cobra & vulture insignia.',
+        caution:
+          'Shows ideal royal youth and divine kingship rather than a candid photograph of daily court life.',
+        guidedLog: {
+          who: 'Ancient royal goldsmiths of the 18th Dynasty; uncovered in the tomb by Howard Carter’s team.',
+          when: 'Made c. 1323 BCE; examined during the tomb excavation in 1925.',
+          why: 'Demonstrates supreme royal wealth and craftsmanship while serving as a sacred spiritual anchor for the pharaoh’s spirit in the afterlife.'
+        }
+      },
+      {
+        id: 'mask-back-spell',
+        code: 'KV62-02',
+        name: 'Mask Back & Shoulder Hieroglyphic Spell',
+        chamber: 'burial',
+        category: 'afterlife',
+        mapCoords: [585, 225],
+        photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/76/King_Tut_Mask_front_and_back.jpg',
+        photoCaption: 'Wikimedia Commons: Front and back view showing protective hieroglyphic inscription on the mask.',
+        sourceLabel: 'Primary Inscription & Funerary Object (c. 1323 BCE)',
+        summary:
+          'Across the back and shoulders of the golden mask runs a funerary spell in hieroglyphs protecting the king’s limbs and linking him with the god Osiris and the afterlife.',
+        materials:
+          'Engraved gold surface with sacred hieroglyphic text from ancient Egyptian funerary tradition.',
+        caution:
+          'Requires translation by Egyptologists; written spells reflect religious belief rather than historical news reports.',
+        guidedLog: {
+          who: 'Ancient Egyptian scribes and royal artisans; studied by epigraphers and Carter’s expedition.',
+          when: 'New Kingdom burial (c. 1323 BCE); documented in the 1920s.',
+          why: 'Shows how written spells and sacred symbols worked together to protect the pharaoh’s journey into the afterlife.'
+        }
+      },
+      {
+        id: 'carter-archive',
+        code: 'KV62-03',
+        name: 'Howard Carter & 1922 Excavation Record',
+        chamber: 'entrance',
+        category: 'records',
+        mapCoords: [110, 205],
+        photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Howard_carter.jpg',
+        photoCaption: 'Wikimedia Commons: Archaeologist Howard Carter, leader of the KV62 excavation team.',
+        sourceLabel: '1922–1932 Expedition Records & Historical Context',
+        summary:
+          'Led by archaeologist Howard Carter and funded by Lord Carnarvon, the expedition’s diaries, object cards, and photographs recorded where artifacts were found from November 1922 onward.',
+        materials:
+          'Expedition field notebooks, numbered object catalogue cards, plans, and Harry Burton’s excavation photographs.',
+        caution:
+          'A primary record of the 1922 excavation—not an ancient Egyptian text—so historians still check context and interpretation.',
+        guidedLog: {
+          who: 'Howard Carter, Lord Carnarvon, Harry Burton, Arthur Callender, and Egyptian workmen/specialists.',
+          when: 'Discovered November 1922; catalogued and cleared through the 1920s into 1932.',
+          why: 'Crucial for knowing where each object lay in the tomb and how archaeological evidence was gathered and documented.'
+        }
+      },
+      {
+        id: 'chariot-chests',
+        code: 'KV62-04',
+        name: 'Royal Chariots & Painted Wooden Chests',
+        chamber: 'antechamber',
+        category: 'royal',
+        mapCoords: [285, 195],
+        photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/2d/Tutmask.jpg',
+        photoCaption: '2D Fieldwork Plate: Royal Antechamber regalia, painted chests, and chariot craftsmanship.',
+        sourceLabel: 'Primary Royal Tomb Goods (Antechamber, KV62)',
+        summary:
+          'In the Antechamber stood light wooden chariots and painted chests decorated with scenes of royal authority, hunting, and courtly splendor.',
+        materials:
+          'Bentwood, gesso, gilded trim, and painted scenes showing pharaonic power and royal workshops.',
+        caution:
+          'Scenes celebrating victory or hunting were symbolic royal imagery and do not prove a literal weekly schedule.',
+        guidedLog: {
+          who: 'Royal woodworkers and artists of the pharaoh’s court; recorded by Carter’s team in late 1922.',
+          when: 'c. 1323 BCE; excavated starting November–December 1922.',
+          why: 'Reveals how pharaohs displayed military/hunting prestige, royal wealth, and skilled court craftsmanship.'
+        }
+      },
+      {
+        id: 'burial-murals',
+        code: 'KV62-05',
+        name: 'Burial Chamber Painted Wall Scenes',
+        chamber: 'burial',
+        category: 'afterlife',
+        mapCoords: [552, 114],
+        photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/76/King_Tut_Mask_front_and_back.jpg',
+        photoCaption: '2D Mural Plate: Painted burial chamber scenes of sacred ritual and afterlife passage.',
+        sourceLabel: 'Primary Wall Paintings (Burial Chamber, KV62)',
+        summary:
+          'Painted directly on the plaster walls of the burial chamber, these scenes depict Tutankhamen’s funerary journey, ritual ceremonies, and welcoming deities.',
+        materials:
+          'Mineral pigments (ochre, Egyptian blue, malachite green, lampblack) on lime/gypsum plaster.',
+        caution:
+          'Rushed or stylized brushwork in parts of the chamber reminds historians to examine style and context carefully.',
+        guidedLog: {
+          who: 'Ancient tomb painters working for the royal burial; photographed by Harry Burton in 1923.',
+          when: 'Painted c. 1323 BCE; opened and documented in February 1923.',
+          why: 'Gives direct visual evidence of afterlife beliefs and ritual steps without relying on a later retelling.'
+        }
+      },
+      {
+        id: 'canopic-ushabtis',
+        code: 'KV62-06',
+        name: 'Canopic Shrine, Alabaster Jars & Ushabtis',
+        chamber: 'treasury',
+        category: 'afterlife',
+        mapCoords: [716, 205],
+        photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Howard_carter.jpg',
+        photoCaption: '2D Treasury Plate: Canopic shrine, alabaster vessels, and ushabti afterlife helpers.',
+        sourceLabel: 'Primary Funerary Equipment (Treasury & Annexe, KV62)',
+        summary:
+          'The gilded canopic shrine held four alabaster stoppered compartments for protected organs, while ushabti figures were placed to serve the king in the afterlife.',
+        materials:
+          'Egyptian alabaster (calcite), gilded wood, faience, and carved stone/wood figurines.',
+        caution:
+          'Show funerary customs and spiritual beliefs rather than everyday household tools used by ordinary citizens.',
+        guidedLog: {
+          who: 'Ancient funerary craftsmen; catalogued by Carter’s team during the KV62 clearance.',
+          when: 'c. 1323 BCE; excavated during the 1922–1927 campaign.',
+          why: 'Helps learners see how ancient Egyptians connected body protection and afterlife helpers to surviving beyond death.'
+        }
+      }
+    ];
+
+    const TIMELINE_EVENTS = [
+      {
+        date: 'Nov 1–4, 1922',
+        title: 'First Step Uncovered in the Valley of the Kings',
+        chamberTag: 'Staircase & Entry',
+        summary:
+          'Resuming work in the Valley of the Kings after earlier seasons, Howard Carter’s crew uncovered the first step of a rock-cut staircase leading down beneath debris near Tomb KV6.',
+        quote: '“By nightfall we had uncovered the first step of a staircase cut in the rock...” — Adapted from Carter’s November 1922 field notes',
+        whyItMatters: 'Shows how patient excavation and digging in the right spot—not luck alone—uncovered the tomb entrance.'
+      },
+      {
+        date: 'Nov 24–25, 1922',
+        title: 'Sealed Doorway Reached & Telegraph Sent to Lord Carnarvon',
+        chamberTag: 'Sealed Corridor',
+        summary:
+          'Clearing the staircase and descending passage brought the team to a plastered, sealed doorway bearing royal necropolis seals. Carter halted major entry and sent for his sponsor, Lord Carnarvon.',
+        quote: '“I have made a wonderful discovery in Valley...” — Historical summary of Carter’s cable to Lord Carnarvon',
+        whyItMatters: 'Demonstrates careful archaeological discipline: pausing to bring the expedition sponsor and record seals before breaking through.'
+      },
+      {
+        date: 'Nov 26, 1922',
+        title: 'Candle Breach & “Wonderful Things” in the Antechamber',
+        chamberTag: 'Antechamber',
+        summary:
+          'Carter made a small opening in the upper corner of the doorway and peered inside by candlelight as warm air escaped, glimpsing gold, statues, chariots, and chests in the Antechamber.',
+        quote: 'When asked what he could see, Carter replied that he saw “wonderful things.”',
+        whyItMatters: 'A famous moment in archaeology, followed immediately by careful guarding, lighting, and object-by-object recording.'
+      },
+      {
+        date: 'Feb 16–17, 1923',
+        title: 'Opening the Sealed Wall Into the Burial Chamber',
+        chamberTag: 'Burial Chamber',
+        summary:
+          'After months of cataloguing and removing items from the Antechamber, the team unsealed the wall between the Antechamber and Burial Chamber, revealing the giant gilded shrine and painted murals.',
+        quote: 'Unlike many royal tombs lined with text, the burial chamber walls displayed vivid painted scenes.',
+        whyItMatters: 'Marked the move from the Antechamber into the sacred burial chamber where the king’s shrines and murals stood.'
+      },
+      {
+        date: '1924–1925',
+        title: 'Dismantling Shrines, Sarcophagus & Uncovering the Golden Mask',
+        chamberTag: 'Burial Chamber',
+        summary:
+          'Over 1924 and into autumn 1925, specialists carefully dismantled the nested shrines, opened the stone sarcophagus and nested coffins, and revealed Tutankhamen’s famous solid gold funerary mask.',
+        quote: 'Each nested layer had to be measured, photographed, and lifted with extreme care to prevent damage.',
+        whyItMatters: 'Shows that excavating a tomb takes years of slow conservation work—not a single afternoon.'
+      },
+      {
+        date: '1926–1927',
+        title: 'Clearing the Treasury & Annexe Objects',
+        chamberTag: 'Treasury & Annexe',
+        summary:
+          'The expedition systematically documented and removed objects from the Treasury—including the gilded canopic shrine and ushabtis—as well as crowded items from the Annexe.',
+        quote: 'Hundreds of numbered object cards built a record of what was found in each room.',
+        whyItMatters: 'Helps historians compare items across different rooms of KV62 instead of treating the tomb as one pile.'
+      },
+      {
+        date: '1930–1932',
+        title: 'Final Clearance & Completion of the Fieldwork Campaign',
+        chamberTag: 'KV62 Complete',
+        summary:
+          'By 1930–1932, the remaining tomb elements and documentation work were completed, concluding a decade-long archaeological investigation that still inspires study today.',
+        quote: 'Archaeological work continues long after digging ends as scholars study records, materials, and meanings.',
+        whyItMatters: 'Reminds learners that archaeology is a long-term process of recording, preserving, and interpreting evidence.'
+      }
+    ];
+
+    const SEQUENCE_ITEMS = [
+      { id: 's1', order: 1, label: 'Nov 1922: Staircase & sealed doorway found in the Valley of the Kings' },
+      { id: 's2', order: 2, label: 'Feb 1923: Sealed wall opened into the painted Burial Chamber' },
+      { id: 's3', order: 3, label: '1924–1925: Nested shrines & coffins examined; golden mask revealed' },
+      { id: 's4', order: 4, label: '1926–1932: Treasury & Annexe cleared and expedition work completed' }
+    ];
+
+    const CLUE_MATCHES = [
+      {
+        id: 'm1',
+        source: 'Golden Funerary Mask & Back Spell',
+        meaning: 'Combines royal emblems with spiritual protection so the king’s spirit can recognize his likeness in the afterlife.',
+        categoryTag: 'Afterlife & Royal Status'
+      },
+      {
+        id: 'm2',
+        source: 'Painted Chests & Royal Chariots',
+        meaning: 'Show pharaonic power, hunting/military prestige, and skilled royal workshops—though scenes can be symbolic.',
+        categoryTag: 'Royal Life & Power'
+      },
+      {
+        id: 'm3',
+        source: 'Canopic Shrine & Ushabti Figurines',
+        meaning: 'Reflect beliefs in protecting vital organs and having spirit-helpers assist the deceased in the afterlife.',
+        categoryTag: 'Afterlife Beliefs'
+      },
+      {
+        id: 'm4',
+        source: 'Burial Chamber Painted Wall Murals',
+        meaning: 'Offer primary visual evidence of sacred rituals and the pharaoh’s journey into the afterlife.',
+        categoryTag: 'Primary Visual Source'
+      },
+      {
+        id: 'm5',
+        source: 'Carter’s Nov 1922 Excavation Notes & Cards',
+        meaning: 'Help trace where objects were found and how the discovery unfolded, while still requiring source checks.',
+        categoryTag: 'Archaeological Record'
+      },
+      {
+        id: 'm6',
+        source: 'Crowded Antechamber & Annexe Goods',
+        meaning: 'Show abundant royal possessions and storage context, requiring careful mapping before removal.',
+        categoryTag: 'Royal Wealth & Context'
+      }
+    ];
+
+    const SOURCE_CLASSIFIER_ITEMS = [
+      {
+        id: 'sc1',
+        text: '“The painted burial chamber walls inside KV62 (c. 1323 BCE).”',
+        answer: 'primary',
+        why: 'Primary source: created at the time of the ancient burial itself.'
+      },
+      {
+        id: 'sc2',
+        text: '“A modern Grade 5 worksheet summarizing how Carter’s team recorded objects.”',
+        answer: 'secondary',
+        why: 'Secondary source: created later to explain and teach historical events.'
+      },
+      {
+        id: 'sc3',
+        text: '“A rumor claiming Tutankhamen’s golden mask could predict tomorrow’s weather.”',
+        answer: 'legend',
+        why: 'Legend / misconception: not supported by archaeological or historical evidence.'
+      },
+      {
+        id: 'sc4',
+        text: '“Carter’s November 1922 excavation journal entry describing the sealed doorway.”',
+        answer: 'primary',
+        why: 'Primary excavation record: written during the 1922 investigation (though we still note its perspective).'
+      }
+    ];
+
+    const DEBATE_ROUNDS = [
+      {
+        id: 'd1',
+        title: 'Weighing Claims About Tomb Wall Scenes',
+        aText: '“The burial chamber wall murals provide direct ancient visual clues about sacred afterlife beliefs and rituals.”',
+        bText: '“A painted mural in a royal tomb proves that every Egyptian citizen held the exact same daily job as the pharaoh.”',
+        aStronger: true,
+        explanation: 'Claim A stays closely tied to the primary burial murals. Claim B leaps far beyond the evidence from a royal tomb.'
+      },
+      {
+        id: 'd2',
+        title: 'Weighing Claims About the 1922 Excavation',
+        aText: '“Carter’s 1922 notes and object cards help historians trace where items were found, even though we still check how notes were written.”',
+        bText: '“Because Carter wrote notes in 1922, we never need to ask questions about context or compare different sources.”',
+        aStronger: true,
+        explanation: 'Good historians value excavation records for context while still asking critical questions about evidence.'
+      }
+    ];
+
+    const CURATED_LINKS = [
+      {
+        title: 'The Griffith Institute — Tutankhamun: Anatomy of an Excavation',
+        org: 'University of Oxford Archive',
+        url: 'https://www.griffith.ox.ac.uk/tutankhamun/',
+        desc: 'Primary archival resource featuring Howard Carter’s excavation diaries, object cards, plans, and Harry Burton’s photographs.'
+      },
+      {
+        title: 'Griffith Institute — Discovering Tutankhamun in Colour',
+        org: 'University of Oxford Digital Feature',
+        url: 'https://www.griffith.ox.ac.uk/discoveringTut/burton5/burtoncolour.html',
+        desc: 'Explore colorized archival photographs and historical context from the KV62 expedition.'
+      },
+      {
+        title: 'Grand Egyptian Museum (GEM) — Official Portal',
+        org: 'Arab Republic of Egypt Museum',
+        url: 'https://visit-gem.com/',
+        desc: 'Official museum portal for the Grand Egyptian Museum, home to the complete Tutankhamun collection.'
+      },
+      {
+        title: 'Wikimedia Commons — Tutankhamun Category',
+        org: 'Open Educational Media Repository',
+        url: 'https://commons.wikimedia.org/wiki/Category:Tutankhamun',
+        desc: 'Browse open-licensed photographs of the funerary mask, shrines, coffins, and archaeological history.'
+      }
+    ];
+
+    const DISCUSSION_CHIPS = [
+      'The tomb shows pharaonic wealth and beliefs, whereas...',
+      'Stronger evidence supports... because...',
+      'We should be careful not to overclaim since...'
+    ];
+
+    // --- 3. APPLICATION STATE ---
+    const state = {
+      activeView: 'tomb-gallery',
+      selectedChamber: 'antechamber',
+      galleryFilter: 'all',
+      timelineIndex: 0,
+      sequencePicked: [], // array of sequence item ids in order picked
+      sequenceChecked: null,
+      loggedClues: {}, // artifactId -> { who, when, why }
+      selectedMatcherSourceId: null,
+      matchedPairs: {}, // sourceId -> true/false
+      sourceClassifierChoice: {}, // scId -> 'primary' | 'secondary' | 'legend'
+      debateChoice: {}, // roundId -> 'A' | 'B'
+      modalArtifactId: null,
+      modalAnalysisMode: false
+    };
+
+    // --- 4. PROCEDURAL 2D CANVAS FALLBACK GENERATOR ---
+    function drawFallbackPlate(canvas, art) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Museum backdrop
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#162B4D');
+      bg.addColorStop(1, '#2C1D10');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Gold border
+      ctx.strokeStyle = '#D4A017';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(16, 16, w - 32, h - 32);
+
+      // Decorative emblem in center
+      ctx.save();
+      ctx.translate(w / 2, h / 2 - 12);
+      ctx.fillStyle = '#E5B324';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 72, 92, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#162B4D';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Eyes & emblem motif
+      [-26, 26].forEach((dx) => {
+        ctx.fillStyle = '#FBF7F0';
+        ctx.beginPath();
+        ctx.ellipse(dx, -12, 15, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#162B4D';
+        ctx.beginPath();
+        ctx.arc(dx, -12, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      ctx.fillStyle = '#FBF7F0';
+      ctx.font = 'bold 20px "Playfair Display", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(art.name, w / 2, h - 54);
+
+      ctx.fillStyle = '#F2C94C';
+      ctx.font = '600 13px "JetBrains Mono", monospace';
+      ctx.fillText(`${art.code} • 2D ARCHIVAL ILLUSTRATION PLATE`, w / 2, h - 28);
+    }
+
+    // --- 5. FLOORPLAN & GALLERY RENDERING ---
+    function renderFloorplanHotspots() {
+      const group = document.getElementById('floorplan-hotspots');
+      if (!group) return;
+      group.innerHTML = '';
+
+      ARTIFACTS_2D.forEach((art, idx) => {
+        const [x, y] = art.mapCoords;
+        const isLogged = Boolean(state.loggedClues[art.id]);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer');
+        g.setAttribute('transform', `translate(${x}, ${y})`);
+
+        const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        pulse.setAttribute('r', '15');
+        pulse.setAttribute('fill', isLogged ? 'rgba(16, 185, 129, 0.28)' : 'rgba(212, 160, 23, 0.35)');
+        pulse.setAttribute('class', 'hotspot-ring');
+
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '10');
+        dot.setAttribute('fill', isLogged ? '#059669' : '#B8860B');
+        dot.setAttribute('stroke', '#FBF7F0');
+        dot.setAttribute('stroke-width', '2');
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('y', '3.5');
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-family', 'JetBrains Mono, monospace');
+        label.setAttribute('font-size', '9.5');
+        label.setAttribute('font-weight', '700');
+        label.setAttribute('fill', '#FFFFFF');
+        label.textContent = String(idx + 1);
+
+        const titleTag = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        titleTag.textContent = `${art.name} (${art.code}) — Click to inspect`;
+
+        g.appendChild(pulse);
+        g.appendChild(dot);
+        g.appendChild(label);
+        g.appendChild(titleTag);
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openArtifactModal(art.id);
+        });
+
+        group.appendChild(g);
+      });
+    }
+
+    function selectChamber(chamberKey) {
+      Sound2D.click();
+      state.selectedChamber = chamberKey;
+      const ch = CHAMBERS[chamberKey];
+      if (!ch) return;
+
+      document.getElementById('chamber-code-badge').textContent = ch.code;
+      document.getElementById('chamber-title').textContent = ch.title;
+      document.getElementById('chamber-summary').textContent = ch.summary;
+      document.getElementById('chamber-significance').textContent = ch.significance;
+
+      document.querySelectorAll('.chamber-node rect').forEach((r) => {
+        r.classList.remove('ring-4');
+      });
+    }
+
+    function renderArtifactGallery() {
+      const grid = document.getElementById('artifact-gallery-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const filtered = ARTIFACTS_2D.filter((item) => {
+        if (state.galleryFilter === 'all') return true;
+        if (state.galleryFilter.startsWith('chamber:')) {
+          return item.chamber === state.galleryFilter.split(':')[1];
+        }
+        return item.category === state.galleryFilter;
+      });
+
+      filtered.forEach((art) => {
+        const logged = Boolean(state.loggedClues[art.id]);
+        const card = document.createElement('article');
+        card.className = 'field-card rounded-2xl overflow-hidden flex flex-col justify-between transition hover:border-amber-600/60';
+
+        const imgId = `thumb-img-${art.id}`;
+        const fbId = `thumb-fb-${art.id}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="relative h-48 bg-stone-900 overflow-hidden border-b border-amber-900/15">
+              <img
+                id="${imgId}"
+                src="${art.photoUrl}"
+                alt="${escapeAttr(art.name)}"
+                class="w-full h-full object-cover transition duration-300 hover:scale-105"
+              />
+              <canvas
+                id="${fbId}"
+                width="600"
+                height="400"
+                class="hidden w-full h-full object-cover"
+              ></canvas>
+              <span class="absolute top-2.5 left-2.5 font-mono-code text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-950/85 text-amber-300 border border-amber-400/30">
+                ${art.code} • ${art.chamber.toUpperCase()}
+              </span>
+              <span class="absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                logged
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-amber-100/95 text-amber-950'
+              }">
+                ${logged ? '✓ Logged' : 'Inspect'}
+              </span>
+            </div>
+
+            <div class="p-4 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">${art.sourceLabel}</div>
+              <h3 class="font-editorial text-lg font-bold text-slate-900 leading-snug">${art.name}</h3>
+              <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${art.summary}</p>
+            </div>
+          </div>
+
+          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-amber-900/10">
+            <span class="text-[11px] text-stone-500 italic">Includes 2D Loupe &amp; Field Log</span>
+            <button
+              type="button"
+              data-open-art="${art.id}"
+              class="open-art-btn px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition cursor-pointer"
+            >
+              🔍 Loupe &amp; Log
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        // Attach graceful photo -> canvas fallback handler
+        const imgEl = document.getElementById(imgId);
+        const fbEl = document.getElementById(fbId);
+        imgEl.addEventListener('error', () => {
+          imgEl.classList.add('hidden');
+          fbEl.classList.remove('hidden');
+          drawFallbackPlate(fbEl, art);
+        });
+
+        card.querySelector('.open-art-btn').addEventListener('click', () => {
+          openArtifactModal(art.id);
+        });
+      });
+    }
+
+    // --- 6. TIMELINE (1922–1932) & CHRONOLOGY SEQUENCE GAME ---
+    function renderTimelineView() {
+      const idx = state.timelineIndex;
+      const ev = TIMELINE_EVENTS[idx];
+      if (!ev) return;
+
+      document.getElementById('timeline-step-indicator').textContent = `${idx + 1} / ${TIMELINE_EVENTS.length}`;
+      document.getElementById('timeline-scrubber').value = String(idx);
+      document.getElementById('timeline-scrubber-date').textContent = ev.date;
+
+      // Pill strip
+      const strip = document.getElementById('timeline-pill-strip');
+      strip.innerHTML = '';
+      TIMELINE_EVENTS.forEach((item, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-2.5 py-1 rounded-lg font-mono-code text-[11px] font-bold shrink-0 transition cursor-pointer ${
+          i === idx
+            ? 'bg-slate-900 text-amber-300 shadow'
+            : 'bg-white/80 hover:bg-white text-stone-800 border border-amber-900/20'
+        }`;
+        b.textContent = item.date;
+        b.addEventListener('click', () => {
+          Sound2D.step();
+          state.timelineIndex = i;
+          renderTimelineView();
+        });
+        strip.appendChild(b);
+      });
+
+      // Spotlight card
+      const spot = document.getElementById('timeline-spotlight');
+      spot.innerHTML = `
+        <div class="lg:col-span-7 sandstone-panel rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-slate-900 text-amber-300">
+                ${ev.date}
+              </span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 border border-amber-800/20">
+                ${ev.chamberTag}
+              </span>
+            </div>
+            <h3 class="font-editorial text-xl sm:text-2xl font-bold text-slate-950 mt-3">
+              ${ev.title}
+            </h3>
+            <p class="text-sm text-stone-800 mt-2 leading-relaxed">
+              ${ev.summary}
+            </p>
+          </div>
+          <blockquote class="rounded-xl bg-white/85 border-l-4 border-amber-700 p-3.5 font-editorial italic text-xs sm:text-sm text-slate-900">
+            ${ev.quote}
+          </blockquote>
+        </div>
+
+        <div class="lg:col-span-5 field-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Why This Step Matters for Historians</div>
+            <p class="text-xs sm:text-sm text-stone-800 mt-2 leading-relaxed">
+              ${ev.whyItMatters}
+            </p>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-900/15 p-3 text-xs text-stone-700 space-y-1">
+            <div class="font-bold text-slate-900">Source Check Tip:</div>
+            <p>Notice how the KV62 discovery took years of careful digging, recording, and conservation—not a single day.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSequenceGame() {
+      const bank = document.getElementById('sequence-bank');
+      const slots = document.getElementById('sequence-slots');
+      bank.innerHTML = '';
+      slots.innerHTML = '';
+
+      const available = SEQUENCE_ITEMS.filter((item) => !state.sequencePicked.includes(item.id));
+      if (available.length === 0) {
+        bank.innerHTML = '<p class="text-xs text-stone-600 italic p-2">All 4 milestones placed in order slots.</p>';
+      } else {
+        available.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'w-full text-left px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-900/25 text-xs sm:text-sm font-medium text-slate-900 transition cursor-pointer';
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            if (state.sequencePicked.length >= 4) return;
+            Sound2D.click();
+            state.sequencePicked.push(item.id);
+            state.sequenceChecked = null;
+            renderSequenceGame();
+          });
+          bank.appendChild(btn);
+        });
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const pickedId = state.sequencePicked[i];
+        const pickedObj = pickedId ? SEQUENCE_ITEMS.find((x) => x.id === pickedId) : null;
+
+        const slot = document.createElement('div');
+        slot.className =
+          'rounded-xl bg-white border border-slate-900/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm';
+
+        if (pickedObj) {
+          const isRightPos = state.sequenceChecked && pickedObj.order === i + 1;
+          const isWrongPos = state.sequenceChecked && pickedObj.order !== i + 1;
+          slot.className = `rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm ${
+            isRightPos
+              ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold'
+              : isWrongPos
+              ? 'bg-rose-50 border-rose-400 text-rose-950'
+              : 'bg-white border-slate-900/20 text-slate-900'
+          }`;
+          slot.innerHTML = `
+            <div><strong class="font-mono-code mr-1.5">#${i + 1}</strong> ${pickedObj.label}</div>
+            <button type="button" data-remove-idx="${i}" class="text-xs font-bold text-stone-500 hover:text-rose-700 cursor-pointer" title="Remove">✕</button>
+          `;
+          slot.querySelector('button').addEventListener('click', () => {
+            Sound2D.click();
+            state.sequencePicked.splice(i, 1);
+            state.sequenceChecked = null;
+            renderSequenceGame();
+          });
+        } else {
+          slot.innerHTML = `<span class="text-stone-400 italic"><strong class="font-mono-code mr-1.5">#${i + 1}</strong> Click an event on the left to place here</span>`;
+        }
+        slots.appendChild(slot);
+      }
+
+      const fb = document.getElementById('sequence-feedback');
+      if (state.sequenceChecked) {
+        fb.classList.remove('hidden');
+        if (state.sequenceChecked.allCorrect) {
+          fb.className = 'flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-400';
+          fb.textContent = '✓ Exact chronological sequence! You traced the discovery from Nov 1922 through the 1920s–1932 clearance.';
+        } else {
+          fb.className = 'flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+          fb.textContent = `↻ ${state.sequenceChecked.correctCount} of 4 in exact order. Check the dates: Nov 1922 entry → Feb 1923 burial chamber → 1924–1925 shrines/mask → 1926–1932 clearance.`;
+        }
+      } else {
+        fb.classList.add('hidden');
+      }
+    }
+
+    // --- 7. JUNIOR ARCHAEOLOGIST MYSTERY (MATCHER + FIELD LOG SUMMARY) ---
+    function renderMysteryView() {
+      const matchedCount = Object.values(state.matchedPairs).filter(Boolean).length;
+      const loggedCount = Object.keys(state.loggedClues).length;
+
+      document.getElementById('mystery-matched-count').textContent = `${matchedCount} / ${CLUE_MATCHES.length}`;
+      document.getElementById('mystery-logged-count').textContent = `${loggedCount} / ${ARTIFACTS_2D.length}`;
+      document.getElementById('mystery-solved-banner').classList.toggle('hidden', matchedCount < CLUE_MATCHES.length);
+
+      const srcList = document.getElementById('matcher-sources-list');
+      const meanList = document.getElementById('matcher-meanings-list');
+      srcList.innerHTML = '';
+      meanList.innerHTML = '';
+
+      CLUE_MATCHES.forEach((item) => {
+        const alreadyMatched = Boolean(state.matchedPairs[item.id]);
+        const isSelected = state.selectedMatcherSourceId === item.id;
+
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.className = `w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${
+          alreadyMatched
+            ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold'
+            : isSelected
+            ? 'bg-amber-200 border-amber-700 text-slate-950 font-bold ring-2 ring-amber-500/50'
+            : 'bg-white hover:bg-amber-50 border-amber-900/20 text-slate-900'
+        }`;
+        sBtn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span>${item.source}</span>
+            <span class="font-mono-code text-[11px] font-bold">${alreadyMatched ? '✓ Matched' : isSelected ? 'Selected' : 'Pick'}</span>
+          </div>
+          <div class="text-[11px] text-stone-600 mt-0.5">${item.categoryTag}</div>
+        `;
+        sBtn.addEventListener('click', () => {
+          if (alreadyMatched) return;
+          Sound2D.click();
+          state.selectedMatcherSourceId = item.id;
+          renderMysteryView();
+        });
+        srcList.appendChild(sBtn);
+      });
+
+      CLUE_MATCHES.forEach((item) => {
+        const isMatched = Boolean(state.matchedPairs[item.id]);
+        const mBtn = document.createElement('button');
+        mBtn.type = 'button';
+        mBtn.className = `w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${
+          isMatched
+            ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-medium'
+            : 'bg-white hover:bg-sky-50 border-slate-900/15 text-slate-900'
+        }`;
+        mBtn.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span>${item.meaning}</span>
+            ${isMatched ? '<span class="text-xs font-bold text-emerald-700 shrink-0">✓</span>' : ''}
+          </div>
+        `;
+
+        mBtn.addEventListener('click', () => {
+          const fb = document.getElementById('matcher-feedback');
+          if (!state.selectedMatcherSourceId) {
+            Sound2D.nudge();
+            fb.classList.remove('hidden');
+            fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+            fb.textContent = 'Select a Source Clue on the left first, then click its matching Historical Meaning.';
+            return;
+          }
+
+          if (state.selectedMatcherSourceId === item.id) {
+            Sound2D.success();
+            state.matchedPairs[item.id] = true;
+            state.selectedMatcherSourceId = null;
+            fb.classList.remove('hidden');
+            fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-400';
+            fb.textContent = `✓ Clue linked: "${item.source}" pairs with that historical insight.`;
+          } else {
+            Sound2D.nudge();
+            fb.classList.remove('hidden');
+            fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+            fb.textContent = '↻ Not quite that match—re-read the clue’s purpose or role and try another meaning.';
+          }
+
+          updateHUD();
+          renderMysteryView();
+        });
+        meanList.appendChild(mBtn);
+      });
+
+      // Field Log Summary Grid
+      const logGrid = document.getElementById('mystery-log-summary-grid');
+      logGrid.innerHTML = '';
+
+      ARTIFACTS_2D.forEach((art) => {
+        const entry = state.loggedClues[art.id];
+        const card = document.createElement('div');
+        card.className = 'sandstone-panel rounded-2xl p-4 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-code text-xs font-bold text-slate-900">${art.code}</span>
+              <span class="text-xs font-bold ${entry ? 'text-emerald-700' : 'text-amber-900'}">
+                ${entry ? '✓ Logged' : 'Needs Log'}
+              </span>
+            </div>
+            <h4 class="font-editorial text-base font-bold text-slate-950">${art.name}</h4>
+            ${
+              entry
+                ? `<div class="text-xs text-stone-800 space-y-1 pt-1">
+                    <div><strong>Who/Makers:</strong> ${escapeHtml(entry.who)}</div>
+                    <div><strong>When:</strong> ${escapeHtml(entry.when)}</div>
+                    <div><strong>Why It Matters:</strong> ${escapeHtml(entry.why)}</div>
+                   </div>`
+                : `<p class="text-xs text-stone-600 italic">No field entry saved yet. Open the Loupe Inspector to log Who, When, and Why It Matters.</p>`
+            }
+          </div>
+          <button
+            type="button"
+            data-log-open="${art.id}"
+            class="w-full py-2 px-3 rounded-xl bg-white hover:bg-amber-50 border border-amber-900/25 text-slate-900 text-xs font-bold transition cursor-pointer"
+          >
+            ${entry ? 'Edit Field Log' : 'Inspect & Log Entry'}
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => openArtifactModal(art.id));
+        logGrid.appendChild(card);
+      });
+    }
+
+    // --- 8. EVIDENCE & STRUCTURED PARAGRAPH LAB ---
+    function renderEvidenceLab() {
+      // Source Classifier
+      const scGrid = document.getElementById('source-classifier-grid');
+      scGrid.innerHTML = '';
+
+      SOURCE_CLASSIFIER_ITEMS.forEach((item) => {
+        const picked = state.sourceClassifierChoice[item.id];
+        const box = document.createElement('div');
+        box.className = 'sandstone-panel rounded-2xl p-4 flex flex-col justify-between gap-3';
+        box.innerHTML = `
+          <p class="font-editorial text-sm text-slate-950 font-medium leading-relaxed">${item.text}</p>
+          <div class="space-y-2">
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[
+                ['primary', 'Primary'],
+                ['secondary', 'Secondary'],
+                ['legend', 'Legend / Myth']
+              ]
+                .map(([val, lbl]) => {
+                  const active = picked === val;
+                  const right = active && val === item.answer;
+                  const wrong = active && val !== item.answer;
+                  return `<button type="button" data-sc="${item.id}" data-val="${val}" class="sc-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    right
+                      ? 'bg-emerald-600 text-white border-emerald-700'
+                      : wrong
+                      ? 'bg-rose-600 text-white border-rose-700'
+                      : 'bg-white hover:bg-amber-50 text-slate-900 border-amber-900/20'
+                  }">${lbl}</button>`;
+                })
+                .join('')}
+            </div>
+            ${
+              picked
+                ? `<p class="text-xs font-medium ${
+                    picked === item.answer ? 'text-emerald-800' : 'text-amber-950'
+                  }">${picked === item.answer ? '✓ ' : '↻ '}${item.why}</p>`
+                : ''
+            }
+          </div>
+        `;
+        scGrid.appendChild(box);
+      });
+
+      scGrid.querySelectorAll('.sc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-sc');
+          const val = btn.getAttribute('data-val');
+          const target = SOURCE_CLASSIFIER_ITEMS.find((x) => x.id === id);
+          state.sourceClassifierChoice[id] = val;
+          if (target && target.answer === val) Sound2D.success();
+          else Sound2D.nudge();
+          renderEvidenceLab();
+        });
+      });
+
+      // Evidence Weighing Cards
+      const debContainer = document.getElementById('debate-cards-container');
+      debContainer.innerHTML = '';
+
+      DEBATE_ROUNDS.forEach((r) => {
+        const picked = state.debateChoice[r.id];
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-amber-50/50 border border-amber-900/20 p-4 space-y-2.5';
+        card.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-900">${r.title}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <button type="button" data-deb="${r.id}" data-side="A" class="deb-btn text-left p-3 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${
+              picked === 'A' ? 'bg-amber-200 border-amber-700 font-semibold text-slate-950' : 'bg-white hover:bg-amber-50 border-amber-900/20 text-slate-900'
+            }">
+              <span class="font-mono-code text-xs font-bold block text-amber-900 mb-0.5">Claim A</span>
+              ${r.aText}
+            </button>
+            <button type="button" data-deb="${r.id}" data-side="B" class="deb-btn text-left p-3 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${
+              picked === 'B' ? 'bg-amber-200 border-amber-700 font-semibold text-slate-950' : 'bg-white hover:bg-amber-50 border-amber-900/20 text-slate-900'
+            }">
+              <span class="font-mono-code text-xs font-bold block text-amber-900 mb-0.5">Claim B</span>
+              ${r.bText}
+            </button>
+          </div>
+          ${
+            picked
+              ? `<div class="rounded-xl p-2.5 text-xs font-semibold ${
+                  picked === 'A' ? 'bg-emerald-100 text-emerald-950' : 'bg-amber-100 text-amber-950'
+                }">${picked === 'A' ? '✓ Stronger evidence support: ' : '↻ Weigh again: '}${r.explanation}</div>`
+              : ''
+          }
+        `;
+        debContainer.appendChild(card);
+      });
+
+      debContainer.querySelectorAll('.deb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rId = btn.getAttribute('data-deb');
+          const side = btn.getAttribute('data-side');
+          state.debateChoice[rId] = side;
+          if (side === 'A') Sound2D.success();
+          else Sound2D.nudge();
+          renderEvidenceLab();
+        });
+      });
+
+      // Discussion starter chips
+      const chipsBar = document.getElementById('discussion-starter-chips');
+      chipsBar.innerHTML = '';
+      DISCUSSION_CHIPS.forEach((txt) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-900/25 text-xs font-semibold text-amber-950 transition cursor-pointer';
+        chip.textContent = `+ ${txt}`;
+        chip.addEventListener('click', () => {
+          Sound2D.click();
+          const ta = document.getElementById('discussion-note-input');
+          ta.value = ta.value.trim() ? `${ta.value.trim()} ${txt}` : txt;
+          ta.focus();
+        });
+        chipsBar.appendChild(chip);
+      });
+    }
+
+    function refreshParagraphPreview() {
+      const topic = document.getElementById('p-topic').value.trim();
+      const evidence = document.getElementById('p-evidence').value.trim();
+      const reasoning = document.getElementById('p-reasoning').value.trim();
+      const conclusion = document.getElementById('p-conclusion').value.trim();
+
+      const full = [topic, evidence, reasoning, conclusion].filter(Boolean).join(' ');
+      const preview = document.getElementById('p-live-preview');
+      preview.textContent = full || 'Your structured historical paragraph will appear here as you write...';
+
+      const words = full ? full.split(/\s+/).length : 0;
+      document.getElementById('p-word-count').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+
+      const mark = (id, ok) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = `flex items-center gap-2 ${ok ? 'text-emerald-900 font-bold' : 'text-stone-600'}`;
+        el.firstElementChild.textContent = ok ? '☑' : '☐';
+      };
+
+      mark('rule-topic', topic.length >= 12);
+      mark('rule-evidence', evidence.length >= 12);
+      mark('rule-reasoning', reasoning.length >= 12);
+      mark('rule-conclusion', conclusion.length >= 10);
+    }
+
+    // --- 9. ARTIFACT LOUPE MODAL & CURATED LINKS MODAL ---
+    function openArtifactModal(artifactId) {
+      const art = ARTIFACTS_2D.find((a) => a.id === artifactId);
+      if (!art) return;
+      state.modalArtifactId = artifactId;
+      state.modalAnalysisMode = false;
+      Sound2D.click();
+
+      document.getElementById('modal-catalog-code').textContent = art.code;
+      document.getElementById('modal-artifact-title').textContent = art.name;
+      document.getElementById('modal-photo-caption').textContent = art.photoCaption;
+      document.getElementById('modal-artifact-summary').textContent = art.summary;
+      document.getElementById('modal-materials-text').textContent = art.materials;
+      document.getElementById('modal-caution-text').textContent = art.caution;
+
+      const imgEl = document.getElementById('modal-photo-img');
+      const fbEl = document.getElementById('modal-fallback-canvas');
+      const lensEl = document.getElementById('modal-loupe-lens');
+
+      imgEl.classList.remove('hidden');
+      fbEl.classList.add('hidden');
+      imgEl.alt = art.name;
+      imgEl.src = art.photoUrl;
+      lensEl.style.backgroundImage = `url("${art.photoUrl}")`;
+
+      imgEl.onerror = () => {
+        imgEl.classList.add('hidden');
+        fbEl.classList.remove('hidden');
+        drawFallbackPlate(fbEl, art);
+        lensEl.style.backgroundImage = `url("${fbEl.toDataURL()}")`;
+      };
+
+      setModalLayerMode(false);
+
+      const saved = state.loggedClues[artifactId];
+      document.getElementById('m-log-who').value = saved ? saved.who : '';
+      document.getElementById('m-log-when').value = saved ? saved.when : '';
+      document.getElementById('m-log-why').value = saved ? saved.why : '';
+      document.getElementById('modal-save-status').textContent = saved ? '✓ Saved in Field Log' : 'Unsaved / Draft';
+      document.getElementById('modal-save-status').className = `text-xs font-bold ${
+        saved ? 'text-emerald-700' : 'text-amber-800'
+      }`;
+
+      const modal = document.getElementById('artifact-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function setModalLayerMode(analysisOn) {
+      state.modalAnalysisMode = analysisOn;
+      const photoBtn = document.getElementById('layer-photo-btn');
+      const anaBtn = document.getElementById('layer-analysis-btn');
+      const overlay = document.getElementById('modal-analysis-overlay');
+
+      overlay.classList.toggle('hidden', !analysisOn);
+      if (analysisOn) {
+        anaBtn.className = 'px-2.5 py-1 rounded-md bg-slate-900 text-amber-300 cursor-pointer';
+        photoBtn.className = 'px-2.5 py-1 rounded-md text-stone-800 cursor-pointer';
+      } else {
+        photoBtn.className = 'px-2.5 py-1 rounded-md bg-slate-900 text-amber-300 cursor-pointer';
+        anaBtn.className = 'px-2.5 py-1 rounded-md text-stone-800 cursor-pointer';
+      }
+    }
+
+    function closeArtifactModal() {
+      const modal = document.getElementById('artifact-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('modal-loupe-lens').style.display = 'none';
+      state.modalArtifactId = null;
+    }
+
+    function renderCuratedLinks() {
+      const list = document.getElementById('curated-links-list');
+      list.innerHTML = '';
+
+      CURATED_LINKS.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'sandstone-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-[11px] font-mono-code font-bold uppercase text-amber-900">${item.org}</div>
+            <h4 class="font-editorial text-base font-bold text-slate-950">${item.title}</h4>
+            <p class="text-xs text-stone-700 leading-relaxed">${item.desc}</p>
+          </div>
+          <a
+            href="${item.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold whitespace-nowrap transition shrink-0 text-center"
+          >
+            Open Resource ↗
+          </a>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function openLinksModal() {
+      Sound2D.click();
+      renderCuratedLinks();
+      const m = document.getElementById('links-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeLinksModal() {
+      const m = document.getElementById('links-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function updateHUD() {
+      const loggedCount = Object.keys(state.loggedClues).length;
+      const matchedCount = Object.values(state.matchedPairs).filter(Boolean).length;
+      const totalSteps = ARTIFACTS_2D.length + CLUE_MATCHES.length;
+      const pct = Math.round(((loggedCount + matchedCount) / totalSteps) * 100);
+
+      document.getElementById('hud-clues-logged').textContent = loggedCount;
+      document.getElementById('hud-clues-total').textContent = ARTIFACTS_2D.length;
+      document.getElementById('hud-progress-pct').textContent = pct;
+      document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+    }
+
+    function buildFullReportText() {
+      const lines = [
+        "TUTANKHAMEN'S TOMB: 2D ARCHAEOLOGICAL INVESTIGATION & DISCOVERY TIMELINE",
+        '========================================================================',
+        `Clues Logged: ${Object.keys(state.loggedClues).length} / ${ARTIFACTS_2D.length}`,
+        `Clues Matched in Mystery: ${Object.values(state.matchedPairs).filter(Boolean).length} / ${CLUE_MATCHES.length}`,
+        '',
+        'FIELD LOG ENTRIES:'
+      ];
+
+      ARTIFACTS_2D.forEach((art) => {
+        const e = state.loggedClues[art.id];
+        lines.push(`${art.code} — ${art.name}`);
+        if (e) {
+          lines.push(`  Who/Makers: ${e.who}`);
+          lines.push(`  When: ${e.when}`);
+          lines.push(`  Why It Matters: ${e.why}`);
+        } else {
+          lines.push('  [Not logged yet]');
+        }
+      });
+
+      const disc = document.getElementById('discussion-note-input').value.trim();
+      if (disc) {
+        lines.push('', 'EVIDENCE DISCUSSION RESPONSE:', disc);
+      }
+
+      const para = [
+        document.getElementById('p-topic').value.trim(),
+        document.getElementById('p-evidence').value.trim(),
+        document.getElementById('p-reasoning').value.trim(),
+        document.getElementById('p-conclusion').value.trim()
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      lines.push('', 'STRUCTURED HISTORICAL PARAGRAPH:', para || '[Draft not completed yet]');
+      return lines.join('\n');
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/"/g, '&quot;');
+    }
+
+    // --- 10. EVENT LISTENERS ---
+    function bindAllEvents() {
+      // View tabs
+      document.querySelectorAll('.view-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound2D.click();
+          const v = btn.getAttribute('data-view');
+          state.activeView = v;
+
+          document.querySelectorAll('.view-tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-view') === v;
+            b.className = active
+              ? 'view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-stone-950 shadow flex items-center justify-center gap-1.5 transition cursor-pointer'
+              : 'view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-amber-100 border border-amber-300/20 flex items-center justify-center gap-1.5 transition cursor-pointer';
+          });
+
+          document.querySelectorAll('.view-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== `view-${v}`);
+          });
+        });
+      });
+
+      // Sound toggle
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        const on = Sound2D.toggle();
+        document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      });
+
+      // Links drawer triggers
+      document.getElementById('open-links-drawer-btn').addEventListener('click', openLinksModal);
+      document.getElementById('jump-review-links-inline-btn').addEventListener('click', openLinksModal);
+      document.getElementById('close-links-modal-btn').addEventListener('click', closeLinksModal);
+      document.getElementById('links-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'links-modal') closeLinksModal();
+      });
+
+      // Chamber floorplan clicks
+      document.querySelectorAll('.chamber-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          const chKey = node.getAttribute('data-chamber');
+          selectChamber(chKey);
+        });
+      });
+
+      document.getElementById('filter-by-chamber-btn').addEventListener('click', () => {
+        Sound2D.click();
+        state.galleryFilter = `chamber:${state.selectedChamber}`;
+        document.querySelectorAll('.gallery-filter-btn').forEach((b) => {
+          b.className = 'gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-900/20 transition cursor-pointer';
+        });
+        renderArtifactGallery();
+      });
+
+      document.getElementById('show-all-artifacts-btn').addEventListener('click', () => {
+        Sound2D.click();
+        state.galleryFilter = 'all';
+        document.querySelectorAll('.gallery-filter-btn').forEach((b) => {
+          const isAll = b.getAttribute('data-filter') === 'all';
+          b.className = isAll
+            ? 'gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-amber-300 transition cursor-pointer'
+            : 'gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-900/20 transition cursor-pointer';
+        });
+        renderArtifactGallery();
+      });
+
+      document.getElementById('highlight-all-chambers-btn').addEventListener('click', () => {
+        selectChamber('antechamber');
+        state.galleryFilter = 'all';
+        renderArtifactGallery();
+      });
+
+      // Gallery filter pills
+      document.querySelectorAll('.gallery-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound2D.click();
+          const f = btn.getAttribute('data-filter');
+          state.galleryFilter = f;
+          document.querySelectorAll('.gallery-filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-filter') === f;
+            b.className = active
+              ? 'gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-amber-300 transition cursor-pointer'
+              : 'gallery-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-900/20 transition cursor-pointer';
+          });
+          renderArtifactGallery();
+        });
+      });
+
+      // Timeline step & scrubber controls
+      document.getElementById('timeline-prev-btn').addEventListener('click', () => {
+        Sound2D.step();
+        state.timelineIndex = Math.max(0, state.timelineIndex - 1);
+        renderTimelineView();
+      });
+
+      document.getElementById('timeline-next-btn').addEventListener('click', () => {
+        Sound2D.step();
+        state.timelineIndex = Math.min(TIMELINE_EVENTS.length - 1, state.timelineIndex + 1);
+        renderTimelineView();
+      });
+
+      document.getElementById('timeline-scrubber').addEventListener('input', (e) => {
+        Sound2D.step();
+        state.timelineIndex = Number(e.target.value) || 0;
+        renderTimelineView();
+      });
+
+      // Sequence game buttons
+      document.getElementById('check-sequence-btn').addEventListener('click', () => {
+        if (state.sequencePicked.length < 4) {
+          Sound2D.nudge();
+          const fb = document.getElementById('sequence-feedback');
+          fb.classList.remove('hidden');
+          fb.className = 'flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+          fb.textContent = 'Place all 4 discovery events into slots #1 to #4 first, then check your order.';
+          return;
+        }
+        let correctCount = 0;
+        state.sequencePicked.forEach((id, idx) => {
+          const item = SEQUENCE_ITEMS.find((x) => x.id === id);
+          if (item && item.order === idx + 1) correctCount++;
+        });
+        state.sequenceChecked = {
+          correctCount,
+          allCorrect: correctCount === 4
+        };
+        if (correctCount === 4) Sound2D.success();
+        else Sound2D.nudge();
+        renderSequenceGame();
+      });
+
+      document.getElementById('reset-sequence-btn').addEventListener('click', () => {
+        Sound2D.click();
+        state.sequencePicked = [];
+        state.sequenceChecked = null;
+        renderSequenceGame();
+      });
+
+      // Reset clue matcher
+      document.getElementById('reset-clue-matcher-btn').addEventListener('click', () => {
+        Sound2D.click();
+        state.matchedPairs = {};
+        state.selectedMatcherSourceId = null;
+        document.getElementById('matcher-feedback').classList.add('hidden');
+        updateHUD();
+        renderMysteryView();
+      });
+
+      // Artifact modal events & 2D magnifying loupe
+      document.getElementById('close-artifact-modal-btn').addEventListener('click', closeArtifactModal);
+      document.getElementById('artifact-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'artifact-modal') closeArtifactModal();
+      });
+
+      document.getElementById('layer-photo-btn').addEventListener('click', () => {
+        Sound2D.click();
+        setModalLayerMode(false);
+      });
+
+      document.getElementById('layer-analysis-btn').addEventListener('click', () => {
+        Sound2D.click();
+        setModalLayerMode(true);
+      });
+
+      const loupeStage = document.getElementById('modal-loupe-stage');
+      const loupeLens = document.getElementById('modal-loupe-lens');
+
+      loupeStage.addEventListener('mousemove', (e) => {
+        if (state.modalAnalysisMode) {
+          loupeLens.style.display = 'none';
+          return;
+        }
+        const rect = loupeStage.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const lensHalf = 68;
+
+        loupeLens.style.display = 'block';
+        loupeLens.style.left = `${Math.max(0, Math.min(rect.width - lensHalf * 2, x - lensHalf))}px`;
+        loupeLens.style.top = `${Math.max(0, Math.min(rect.height - lensHalf * 2, y - lensHalf))}px`;
+
+        const zoom = 2.1;
+        const bgX = -(x * zoom - lensHalf);
+        const bgY = -(y * zoom - lensHalf);
+        loupeLens.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+        loupeLens.style.backgroundPosition = `${bgX}px ${bgY}px`;
+      });
+
+      loupeStage.addEventListener('mouseleave', () => {
+        loupeLens.style.display = 'none';
+      });
+
+      document.getElementById('m-guided-notes-btn').addEventListener('click', () => {
+        if (!state.modalArtifactId) return;
+        Sound2D.click();
+        const art = ARTIFACTS_2D.find((a) => a.id === state.modalArtifactId);
+        if (!art) return;
+        document.getElementById('m-log-who').value = art.guidedLog.who;
+        document.getElementById('m-log-when').value = art.guidedLog.when;
+        document.getElementById('m-log-why').value = art.guidedLog.why;
+      });
+
+      document.getElementById('m-save-log-btn').addEventListener('click', () => {
+        if (!state.modalArtifactId) return;
+        const who = document.getElementById('m-log-who').value.trim();
+        const when = document.getElementById('m-log-when').value.trim();
+        const why = document.getElementById('m-log-why').value.trim();
+
+        if (!who || !when || !why) {
+          Sound2D.nudge();
+          document.getElementById('m-log-who').focus();
+          return;
+        }
+
+        Sound2D.success();
+        state.loggedClues[state.modalArtifactId] = { who, when, why };
+        document.getElementById('modal-save-status').textContent = '✓ Saved in Field Log';
+        document.getElementById('modal-save-status').className = 'text-xs font-bold text-emerald-700';
+
+        updateHUD();
+        renderFloorplanHotspots();
+        renderArtifactGallery();
+        renderMysteryView();
+      });
+
+      // Paragraph inputs & controls
+      ['p-topic', 'p-evidence', 'p-reasoning', 'p-conclusion'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', refreshParagraphPreview);
+      });
+
+      document.getElementById('fill-sample-paragraph-btn').addEventListener('click', () => {
+        Sound2D.click();
+        document.getElementById('p-topic').value =
+          'Artifacts, wall scenes, and November 1922 excavation records from Tutankhamen’s tomb show both royal status and afterlife beliefs.';
+        document.getElementById('p-evidence').value =
+          'For example, the golden funerary mask, painted chests and chariots, canopic shrine, ushabtis, burial chamber murals, and Howard Carter’s 1922 records provide rich evidence.';
+        document.getElementById('p-reasoning').value =
+          'These reveal royal wealth and beliefs about protecting the spirit in the afterlife, while Carter’s records help trace context—though historians still check limits such as idealized or symbolic tomb imagery.';
+        document.getElementById('p-conclusion').value =
+          'Therefore, weighing primary tomb evidence alongside careful source checks helps historians build reliable conclusions.';
+        refreshParagraphPreview();
+      });
+
+      document.getElementById('reset-paragraph-btn').addEventListener('click', () => {
+        Sound2D.click();
+        ['p-topic', 'p-evidence', 'p-reasoning', 'p-conclusion'].forEach((id) => {
+          document.getElementById(id).value = '';
+        });
+        refreshParagraphPreview();
+      });
+
+      document.getElementById('copy-report-btn').addEventListener('click', () => {
+        const text = buildFullReportText();
+        const msg = document.getElementById('report-action-msg');
+        let ok = false;
+
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {
+          ok = false;
+        }
+
+        msg.classList.remove('hidden');
+        if (ok) {
+          Sound2D.success();
+          msg.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-400';
+          msg.textContent = '✓ Copied your full investigation report & paragraph to clipboard!';
+        } else {
+          Sound2D.click();
+          msg.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+          msg.textContent = 'Report ready—click "Save .TXT" to download your work.';
+        }
+      });
+
+      document.getElementById('download-report-btn').addEventListener('click', () => {
+        Sound2D.click();
+        const text = buildFullReportText();
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tutankhamen-2d-investigation-report.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    // --- 11. INITIALIZE APPLICATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      bindAllEvents();
+      selectChamber('antechamber');
+      renderFloorplanHotspots();
+      renderArtifactGallery();
+      renderTimelineView();
+      renderSequenceGame();
+      renderMysteryView();
+      renderEvidenceLab();
+      refreshParagraphPreview();
+      updateHUD();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Nile River &amp; Settlement Builder (Weeks 1–2)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fraunces, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --parchment: #FBF5E8;
+      --papyrus: #F4EAD5;
+      --nile-deep: #0D4F5C;
+      --nile-bright: #146C7E;
+      --alluvial-dark: #2E7D32;
+      --alluvial-light: #66BB6A;
+      --harvest-ochre: #C88A1E;
+      --harvest-gold: #F2B830;
+      --sandstone-light: #D89B52;
+      --sandstone-dark: #9E5A27;
+      --ink: #1E1710;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--parchment);
+      color: var(--ink);
+      margin: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 6%, rgba(20, 108, 126, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 90% 14%, rgba(200, 138, 30, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(46, 125, 50, 0.07) 0%, transparent 45%);
+    }
+
+    .font-display {
+      font-family: 'Fraunces', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE3CA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(20, 108, 126, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(158, 90, 39, 0.75);
+    }
+
+    .nile-header {
+      background: linear-gradient(135deg, #0D4F5C 0%, #146C7E 55%, #1F4E3D 100%);
+      color: #FBF5E8;
+    }
+
+    .papyrus-card {
+      background-color: #FFFDF8;
+      border: 1px solid rgba(158, 90, 39, 0.24);
+      box-shadow: 0 8px 24px rgba(30, 23, 16, 0.06);
+    }
+
+    .sandstone-box {
+      background: linear-gradient(180deg, #F7EFE0 0%, #EDE0C6 100%);
+      border: 1px solid rgba(158, 90, 39, 0.25);
+    }
+
+    /* 2D Canvas Container */
+    #valley-canvas-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 340px;
+      max-height: 620px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(13, 79, 92, 0.35);
+      background: #E8C992;
+      touch-action: none;
+    }
+
+    #valley-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Magnifying Loupe */
+    .loupe-container {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .loupe-glass {
+      position: absolute;
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      border: 3px solid #F2B830;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(251, 245, 232, 0.8);
+      pointer-events: none;
+      display: none;
+      z-index: 25;
+      background-repeat: no-repeat;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION & SEASON TELEMETRY BAR -->
+  <header class="nile-header sticky top-0 z-40 border-b-2 border-amber-400/60 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Grade 5 Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-700 text-stone-950 flex items-center justify-center font-display font-extrabold text-lg shadow-lg shrink-0">
+            ≈
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-mono-code font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200 border border-amber-200/30">
+                Grade 5 Social Science • Weeks 1–2
+              </span>
+              <span class="text-[11px] text-amber-100/80 hidden sm:inline">Flood &amp; Harvest Simulator • Cause &amp; Effect</span>
+            </div>
+            <h1 class="font-display text-base sm:text-xl md:text-2xl font-bold text-amber-100 truncate">
+              The Nile River &amp; Settlement Builder
+            </h1>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Pill & Sound Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="bg-black/25 backdrop-blur-sm border border-amber-200/25 rounded-xl px-3 py-1.5 flex items-center gap-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/80 font-bold">Season &amp; Cycle</div>
+              <div class="text-xs sm:text-sm font-mono-code font-bold text-amber-300">
+                <span id="hud-season-label">AKHET</span> • Yr <span id="hud-year-num">1</span>
+              </div>
+            </div>
+            <div class="h-6 w-px bg-amber-200/25"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/80 font-bold">Granary Food</div>
+              <div class="text-xs sm:text-sm font-mono-code font-bold text-emerald-300">
+                <span id="hud-granary">45</span> units
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            title="Toggle gentle Web Audio sound effects"
+            class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/30 text-amber-100 transition cursor-pointer shrink-0"
+            aria-label="Toggle sound effects"
+          >
+            <span id="sound-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Section Tabs -->
+      <nav aria-label="Nile Investigation Sections" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button
+          data-tab="simulator"
+          class="main-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-stone-950 shadow flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>🌊</span>
+          <span>1. 2D Valley &amp; Flood/Harvest Simulator</span>
+        </button>
+        <button
+          data-tab="source-lab"
+          class="main-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-amber-100 border border-amber-200/25 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>🔍</span>
+          <span>2. Cause &amp; Effect + Source Question Lab</span>
+        </button>
+        <button
+          data-tab="resources"
+          class="main-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-amber-100 border border-amber-200/25 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>📚</span>
+          <span>3. Curated Learning Resources &amp; Photos</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 2D VALLEY & FLOOD / HARVEST SIMULATOR                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-simulator" class="tab-panel space-y-5">
+      <!-- Seasonal Cycle Control Bar -->
+      <div class="papyrus-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="season-pill" class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-teal-900 text-amber-200">
+                AKHET (Flood / Inundation)
+              </span>
+              <span id="river-level-pill" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-950 border border-sky-300">
+                River Level: HIGH FLOOD
+              </span>
+              <span id="event-status-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-300">
+                Normal Seasonal Cycle
+              </span>
+            </div>
+            <p id="season-explanation-banner" class="text-xs sm:text-sm text-stone-800 leading-relaxed pt-0.5">
+              <strong>Akhet (Flood Season):</strong> The Nile swells with summer monsoon rains from the Ethiopian highlands, spreading rich black silt across the floodplain. Elevated levees stay safe while low riverbanks may flood!
+            </p>
+          </div>
+
+          <!-- Cycle & Event Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="advance-season-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-700 text-amber-100 font-bold text-xs sm:text-sm shadow transition cursor-pointer"
+            >
+              Advance Season →
+            </button>
+            <button
+              id="autoplay-cycle-btn"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer"
+            >
+              ▶ Auto-Play Cycle
+            </button>
+            <button
+              id="trigger-flood-surge-btn"
+              type="button"
+              class="px-3 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-400 font-bold text-xs transition cursor-pointer"
+            >
+              🌊 Trigger Flood Surge
+            </button>
+            <button
+              id="trigger-low-nile-btn"
+              type="button"
+              class="px-3 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-500 font-bold text-xs transition cursor-pointer"
+            >
+              ☀️ Trigger Low Nile
+            </button>
+            <button
+              id="reset-valley-btn"
+              type="button"
+              class="px-3 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 font-bold text-xs transition cursor-pointer"
+            >
+              ↺ Reset Valley
+            </button>
+          </div>
+        </div>
+
+        <!-- Placement & Management Tool Palette -->
+        <div class="pt-3 border-t border-amber-900/15 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="tool-palette">
+            <button
+              data-tool="inspect"
+              class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-amber-300 shadow transition cursor-pointer"
+            >
+              🔎 Inspect Tile / Zone
+            </button>
+            <button
+              data-tool="settlement"
+              class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-700/30 transition cursor-pointer"
+            >
+              🏘️ Place Mudbrick Settlement (15 clay/food)
+            </button>
+            <button
+              data-tool="canal"
+              class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-700/30 transition cursor-pointer"
+            >
+              💧 Dig Irrigation Canal / Shadoof (10 clay/food)
+            </button>
+            <button
+              data-tool="demolish"
+              class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-700/30 transition cursor-pointer"
+            >
+              🧹 Demolish / Clear (+8 refund)
+            </button>
+          </div>
+
+          <!-- Map Legend -->
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-stone-700">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#146C7E] inline-block"></span> Nile River</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#558B2F] inline-block"></span> Fertile Floodplain</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#C79A5B] inline-block"></span> Safe Levee / Terrace</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#D89B52] inline-block"></span> Arid Desert Margin</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split: Left 2D Valley Canvas + Right Settlement & Season Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left 8 Cols: 2D Animated Valley Canvas + Event Log -->
+        <div class="lg:col-span-8 space-y-4">
+          <div id="valley-canvas-box" class="shadow-lg">
+            <canvas id="valley-canvas"></canvas>
+          </div>
+
+          <!-- Live Cause-and-Effect Event Log -->
+          <div class="papyrus-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-teal-900">
+                Cause &amp; Effect Field Log
+              </span>
+              <span class="text-[11px] text-stone-500">Updates automatically with seasons, floods, &amp; building</span>
+            </div>
+            <div id="cause-effect-log" class="space-y-1.5 max-h-36 overflow-y-auto text-xs sm:text-sm text-stone-800"></div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Settlement Telemetry & Selected Tile Inspector -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Settlement Telemetry Card -->
+          <div class="papyrus-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-bold text-slate-900">Settlement Telemetry</h2>
+              <span id="settlement-safety-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
+                Safe &amp; Thriving
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="sandstone-box rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase text-stone-600">Population</div>
+                <div id="stat-population" class="font-mono-code text-lg font-bold text-slate-950 mt-0.5">60</div>
+              </div>
+              <div class="sandstone-box rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase text-stone-600">Mudbrick &amp; Clay</div>
+                <div id="stat-clay" class="font-mono-code text-lg font-bold text-amber-900 mt-0.5">50</div>
+              </div>
+              <div class="sandstone-box rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase text-stone-600">Settlements / Canals</div>
+                <div id="stat-structures" class="font-mono-code text-lg font-bold text-teal-900 mt-0.5">2 / 2</div>
+              </div>
+              <div class="sandstone-box rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase text-stone-600">Last Harvest Yield</div>
+                <div id="stat-harvest" class="font-mono-code text-lg font-bold text-emerald-800 mt-0.5">+0</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs font-bold text-stone-800">
+                <span>Community Safety &amp; Happiness</span>
+                <span id="stat-happiness-pct" class="font-mono-code">88%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-stone-200 overflow-hidden">
+                <div id="stat-happiness-bar" class="h-full bg-emerald-600 w-[88%] transition-all duration-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Tile / Zone Inspector Card -->
+          <div class="sandstone-box rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-amber-950">
+                Selected Zone Inspector
+              </span>
+              <span id="inspected-coords" class="font-mono-code text-xs font-bold text-stone-700">Col 6, Row 4</span>
+            </div>
+            <h3 id="inspected-zone-title" class="font-display text-lg font-bold text-slate-950">
+              Elevated Levee / River Terrace
+            </h3>
+            <p id="inspected-zone-desc" class="text-xs sm:text-sm text-stone-800 leading-relaxed">
+              High enough to stay dry during normal Akhet floods, yet close to fertile silt fields and river water—ideal for mudbrick homes and grain stores.
+            </p>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1">
+              <div class="bg-white/85 rounded-xl p-2 border border-amber-900/15">
+                <div class="text-[10px] text-stone-500 font-bold">Fertility</div>
+                <div id="inspected-fertility" class="font-mono-code font-bold text-emerald-800 mt-0.5">High</div>
+              </div>
+              <div class="bg-white/85 rounded-xl p-2 border border-amber-900/15">
+                <div class="text-[10px] text-stone-500 font-bold">Flood Risk</div>
+                <div id="inspected-risk" class="font-mono-code font-bold text-amber-900 mt-0.5">Low</div>
+              </div>
+              <div class="bg-white/85 rounded-xl p-2 border border-amber-900/15">
+                <div class="text-[10px] text-stone-500 font-bold">Structure</div>
+                <div id="inspected-structure" class="font-mono-code font-bold text-slate-900 mt-0.5">None</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CAUSE & EFFECT + SOURCE QUESTION LAB                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-source-lab" class="tab-panel hidden space-y-6">
+      <div class="papyrus-card rounded-3xl p-4 sm:p-6 space-y-2">
+        <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-teal-900">
+          Grade 5 Assessment Practice • Low- &amp; Middle-Order Source Questions
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-950">
+          Cause &amp; Effect + Primary Source Question Lab
+        </h2>
+        <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+          Inspect each real photograph or archaeological source below (use the 2D magnifying loupe to examine details), answer low- and middle-order questions about why people settled along the Nile, and generate a copyable learner summary.
+        </p>
+      </div>
+
+      <!-- Source Cards Grid -->
+      <div id="source-questions-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+
+      <!-- Learner Summary & Export Box -->
+      <div class="papyrus-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-950">
+              Learner Investigation &amp; Source Summary
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-700">
+              Add a short conclusion sentence explaining why early farming communities settled along the Nile rather than in the surrounding desert.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="fill-nile-model-btn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-700/30 text-xs font-bold transition cursor-pointer"
+            >
+              ✨ Load Grade 5 Example
+            </button>
+            <button
+              id="copy-nile-summary-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-amber-100 text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+            >
+              📋 Copy Summary
+            </button>
+            <button
+              id="print-nile-summary-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              🖨 Print / Save
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="learner-conclusion-input"
+          rows="3"
+          placeholder="Write your Grade 5 conclusion: Why did people settle along the Nile River, and how did Akhet, Peret, and Shemu shape their lives?"
+          class="w-full rounded-2xl bg-amber-50/50 border border-amber-900/25 p-3.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-teal-700"
+        ></textarea>
+
+        <div id="nile-summary-status" class="hidden rounded-xl px-3.5 py-2 text-xs font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CURATED LEARNING RESOURCES & PHOTO ARCHIVE                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-resources" class="tab-panel hidden space-y-6">
+      <div class="papyrus-card rounded-3xl p-4 sm:p-6 space-y-2">
+        <span class="text-xs font-mono-code font-bold uppercase tracking-wider text-teal-900">
+          Verified Educational Pages, Media &amp; Primary Photographs
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-950">
+          Curated Learning Resources on the Nile River &amp; Settlements
+        </h2>
+        <p class="text-xs sm:text-sm text-stone-700">
+          Explore these museum stories, encyclopedias, irrigation guides, and Wikimedia Commons photographs to review seasonal floods (Akhet, Peret, Shemu), mudbrick settlements, and Nile farming.
+        </p>
+      </div>
+
+      <div id="curated-resources-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="nile-header border-t border-amber-400/40 py-3.5 px-4 sm:px-6 text-center text-xs text-amber-100/85">
+    Grade 5 Social Science • Weeks 1–2: The Nile River &amp; Settlement Builder • Akhet • Peret • Shemu
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                              -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =======================================================================
+     * THE NILE RIVER & SETTLEMENT BUILDER (WEEKS 1–2)
+     * Interactive 2D Flood & Harvest Simulator + Source Question Lab
+     * =======================================================================
+     */
+
+    // --- 1. GENTLE WEB AUDIO SYNTHESIZER ---
+    const NileAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensure() {
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctor = window.AudioContext || window.webkitAudioContext;
+          ctx = new Ctor();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function play(freq, dur = 0.12, type = 'triangle', gainVal = 0.065) {
+        if (!enabled) return;
+        try {
+          const c = ensure();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(gainVal, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start();
+          osc.stop(c.currentTime + dur);
+        } catch (_) {
+          // Ignore audio restrictions
+        }
+      }
+
+      return {
+        click: () => play(520, 0.08, 'sine', 0.05),
+        build: () => {
+          play(360, 0.1, 'triangle', 0.07);
+          setTimeout(() => play(480, 0.12, 'triangle', 0.07), 70);
+        },
+        harvest: () => {
+          play(523.25, 0.11, 'triangle', 0.075);
+          setTimeout(() => play(659.25, 0.11, 'triangle', 0.075), 80);
+          setTimeout(() => play(783.99, 0.18, 'sine', 0.085), 160);
+        },
+        warn: () => play(240, 0.18, 'sawtooth', 0.045),
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) play(580, 0.09, 'sine', 0.05);
+          return enabled;
+        },
+        isEnabled: () => enabled
+      };
+    })();
+
+    // --- 2. SEASON DEFINITIONS & SOURCE QUESTIONS DATA ---
+    const SEASONS = ['akhet', 'peret', 'shemu'];
+
+    const SEASON_META = {
+      akhet: {
+        pill: 'AKHET (Flood / Inundation)',
+        banner:
+          '<strong>Akhet (Flood Season):</strong> The Nile rises over its banks, depositing rich black silt across the floodplain. Elevated levees stay safe, while low-lying riverbank spots can flood!'
+      },
+      peret: {
+        pill: 'PERET (Emergence / Planting & Growing)',
+        banner:
+          '<strong>Peret (Planting &amp; Growing Season):</strong> Floodwaters recede and expose moist, nutrient-rich silt. Farmers plant emmer wheat, barley, and flax, and canals/shadoofs help water crops.'
+      },
+      shemu: {
+        pill: 'SHEMU (Harvest Season)',
+        banner:
+          '<strong>Shemu (Harvest Season):</strong> Crops turn golden and are harvested to fill settlement granaries and supply clay/food before the next flood cycle begins.'
+      }
+    };
+
+    const SOURCE_CARDS = [
+      {
+        id: 'src-satellite',
+        badge: 'Primary Satellite View • Geography & Environment',
+        title: 'Nile River Ribbon Through the Desert',
+        photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nile_River_Valley,_Egypt_by_Planet_Labs.jpg',
+        caption: 'Wikimedia Commons: Satellite view of the green Nile River valley bordered by arid desert.',
+        sourceNote:
+          'Shows a sharp contrast between the narrow green band along the Nile and the dry desert on both sides.',
+        question:
+          'What does this satellite view help explain about why ancient settlements clustered along the Nile rather than far out in the desert?',
+        options: [
+          {
+            text: 'The Nile created a narrow green strip of water and fertile land in an otherwise dry desert region',
+            correct: true,
+            feedback: 'Correct! Fresh water and fertile land were concentrated along the river corridor.'
+          },
+          {
+            text: 'The surrounding desert had deep lakes and lush forests every few kilometers',
+            correct: false,
+            feedback: 'Look closely at the tan/brown desert areas—they are dry and barren compared to the green river valley.'
+          },
+          {
+            text: 'The Nile River flowed uphill from the Mediterranean Sea into the Sahara',
+            correct: false,
+            feedback: 'The Nile flows northward toward the Mediterranean Sea, carving a life-giving valley.'
+          }
+        ]
+      },
+      {
+        id: 'src-harvest',
+        badge: 'Primary Ancient Art • Farming & Shemu Harvest',
+        title: 'Ancient Egyptian Harvest Scene',
+        photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_harvest.jpg',
+        caption: 'Wikimedia Commons: Ancient Egyptian tomb painting depicting harvesting and grain work.',
+        sourceNote:
+          'Ancient wall paintings show agricultural work such as reaping grain and gathering crops.',
+        question:
+          'How does a harvest scene connect cause-and-effect across Akhet, Peret, and Shemu?',
+        options: [
+          {
+            text: 'Flood silt (Akhet) and growing crops (Peret) made a grain harvest (Shemu) possible',
+            correct: true,
+            feedback: 'Spot on! Seasonal flooding and planting led directly to the harvest.'
+          },
+          {
+            text: 'Crops were harvested in the middle of the barren desert without water or soil',
+            correct: false,
+            feedback: 'Farming depended on fertile river soil, flooding, and water management.'
+          },
+          {
+            text: 'Ancient Egyptians never stored or used harvested grain',
+            correct: false,
+            feedback: 'Harvested grain was vital food stored in granaries for settlements.'
+          }
+        ]
+      },
+      {
+        id: 'src-nilometer',
+        badge: 'Measurement Device • Flood & Water Levels',
+        title: 'Nilometer Water-Level Gauge',
+        photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nilometer_(8590204613).jpg',
+        caption: 'Wikimedia Commons: Nilometer structure used to measure Nile water levels.',
+        sourceNote:
+          'Nilometers were structures used to measure how high or low the Nile rose.',
+        question:
+          'Why did tracking whether the Nile’s flood was normal, too low, or unusually high matter to a Nile settlement?',
+        options: [
+          {
+            text: 'Too little flood meant less silt/harvests, while an extreme surge could flood low banks',
+            correct: true,
+            feedback: 'Great cause-and-effect reasoning! Both low floods and extreme surges affected settlements.'
+          },
+          {
+            text: 'Water levels had no effect on farming or riverbanks at all',
+            correct: false,
+            feedback: 'Flood height directly shaped silt spread, farming, and flood safety.'
+          },
+          {
+            text: 'Nilometers were built to launch rockets into space',
+            correct: false,
+            feedback: 'Nilometers were ancient water-level measuring structures along the Nile.'
+          }
+        ]
+      },
+      {
+        id: 'src-mudbrick',
+        badge: 'Archaeological Material • Early Settlements',
+        title: 'Sun-Dried Mudbrick Wall Remains (Luxor)',
+        photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Luxor_Mudbrick_Wall_R01.jpg',
+        caption: 'Wikimedia Commons: Mudbrick construction in Luxor, Egypt.',
+        sourceNote:
+          'Sun-dried mudbrick used river mud and straw—abundant near the Nile—and required safe ground above floodwaters.',
+        question:
+          'Why was placing a mudbrick settlement on elevated ground (like a levee or terrace) rather than right in floodwater important?',
+        options: [
+          {
+            text: 'Unprotected mudbrick can weaken or flood if soaked by high water, so elevated ground kept homes safer',
+            correct: true,
+            feedback: 'Exactly right! Elevated ground helped protect mudbrick homes while staying near fertile fields.'
+          },
+          {
+            text: 'Mudbrick melts into solid gold when placed underwater',
+            correct: false,
+            feedback: 'Mudbrick is made from river mud/clay, not gold.'
+          },
+          {
+            text: 'Mudbrick settlements could never use nearby river silt or canals',
+            correct: false,
+            feedback: 'Settlements near levees and canals could access fertile land and water safely.'
+          }
+        ]
+      }
+    ];
+
+    const CURATED_RESOURCES = [
+      {
+        title: 'Google Arts & Culture — Farming in the Nile Valley (British Museum)',
+        type: 'Interactive Museum Story',
+        url: 'https://artsandculture.google.com/story/farming-in-the-nile-valley-the-british-museum/kAWxk-YaOyfgJw?hl=en',
+        desc: 'Explore how ancient Egyptians farmed along the Nile, used seasonal floods, and depended on the river for life and food.'
+      },
+      {
+        title: 'Britannica Kids — Ancient Egypt',
+        type: 'Grade-Friendly Encyclopedia',
+        url: 'https://kids.britannica.com/kids/article/ancient-Egypt/353087',
+        desc: 'Clear overview of geography along the Nile River, settlements, farming, and daily life in ancient Egypt.'
+      },
+      {
+        title: 'MrDonn — Ancient Egypt Irrigation, Shadoofs & Nilometers',
+        type: 'Classroom Topic Guide',
+        url: 'https://egypt.mrdonn.org/irrigation.html',
+        desc: 'Review how canals, shadoofs, and Nilometers helped communities manage water and farming cycles.'
+      },
+      {
+        title: 'Wikimedia Commons — Nile River Valley Satellite Photo',
+        type: 'Primary Satellite Photograph',
+        url: 'https://commons.wikimedia.org/wiki/File:Nile_River_Valley,_Egypt_by_Planet_Labs.jpg',
+        desc: 'View the satellite photograph comparing the green Nile valley corridor with surrounding desert.'
+      },
+      {
+        title: 'Wikimedia Commons — Egyptian Harvest Scene',
+        type: 'Ancient Tomb Painting Source',
+        url: 'https://commons.wikimedia.org/wiki/File:Egyptian_harvest.jpg',
+        desc: 'Inspect ancient Egyptian harvest artwork showing agricultural labor and grain collection.'
+      },
+      {
+        title: 'Wikimedia Commons — Nilometer Photograph',
+        type: 'Historical Water Gauge Photo',
+        url: 'https://commons.wikimedia.org/wiki/File:Nilometer_(8590204613).jpg',
+        desc: 'Examine a real photograph of a Nilometer used to observe water levels.'
+      }
+    ];
+
+    // --- 3. 2D VALLEY GRID & SIMULATOR STATE ---
+    const COLS = 16;
+    const ROWS = 10;
+
+    // Terrain types: 'desert' | 'levee' | 'floodplain' | 'lowbank' | 'river'
+    function createInitialGrid() {
+      const grid = [];
+      for (let r = 0; r < ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < COLS; c++) {
+          // River winds gently around cols 7-8
+          const riverCenter = 7.5 + Math.sin(r * 0.55) * 0.9;
+          const distFromRiver = Math.abs(c - riverCenter);
+
+          let terrain = 'desert';
+          let elevation = 0.25; // 0 = low bank, 0.5 = floodplain, 0.78 = safe levee, 0.92 = desert
+          let fertility = 0.15;
+
+          if (distFromRiver < 1.15) {
+            terrain = 'river';
+            elevation = 0.0;
+            fertility = 0.0;
+          } else if (distFromRiver < 1.85) {
+            terrain = 'lowbank';
+            elevation = 0.22;
+            fertility = 0.75;
+          } else if (distFromRiver < 3.6) {
+            terrain = 'floodplain';
+            elevation = 0.45;
+            fertility = 0.85;
+          } else if (distFromRiver < 4.75) {
+            terrain = 'levee';
+            elevation = 0.76;
+            fertility = 0.62;
+          } else {
+            terrain = 'desert';
+            elevation = 0.92;
+            fertility = 0.12;
+          }
+
+          row.push({
+            col: c,
+            row: r,
+            terrain,
+            elevation,
+            fertility,
+            siltBoost: 0,
+            cropStage: 0, // 0 = none, 1 = sprouting (Peret), 2 = ripe golden (Shemu)
+            structure: null, // 'settlement' | 'canal'
+            flooded: false,
+            damaged: false
+          });
+        }
+        grid.push(row);
+      }
+
+      // Starter mudbrick settlements on safe levees & irrigation canals
+      grid[3][4].structure = 'settlement';
+      grid[6][11].structure = 'settlement';
+      grid[3][5].structure = 'canal';
+      grid[6][10].structure = 'canal';
+
+      return grid;
+    }
+
+    const simState = {
+      activeTab: 'simulator',
+      seasonIndex: 0, // 0 = akhet, 1 = peret, 2 = shemu
+      year: 1,
+      floodModifier: 'normal', // 'normal' | 'surge' | 'low'
+      tool: 'inspect', // 'inspect' | 'settlement' | 'canal' | 'demolish'
+      autoplay: false,
+      granary: 45,
+      clay: 50,
+      population: 60,
+      happiness: 88,
+      lastHarvest: 0,
+      selectedTile: { col: 4, row: 3 },
+      hoveredTile: null,
+      grid: createInitialGrid(),
+      eventLogs: [
+        'Year 1 • Akhet begins: The Nile rises over its banks, bringing fertile silt to floodplains and testing low riverbanks.'
+      ],
+      sourceAnswers: {}, // srcId -> { idx, correct }
+      animTime: 0
+    };
+
+    // --- 4. FALLBACK CANVAS ARTWORK FOR REAL PHOTOS ---
+    function drawSourceFallbackCanvas(canvas, card) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#0D4F5C');
+      grad.addColorStop(0.55, '#2E7D32');
+      grad.addColorStop(1, '#D89B52');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Stylized Nile & Valley motif
+      ctx.fillStyle = 'rgba(251, 245, 232, 0.9)';
+      ctx.fillRect(24, 24, w - 48, h - 48);
+
+      ctx.fillStyle = '#0D4F5C';
+      ctx.font = 'bold 20px "Fraunces", serif';
+      ctx.fillText(card.title, 44, 72);
+
+      ctx.fillStyle = '#5C4024';
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('2D Fieldwork Plate (Offline / Sandbox Fallback)', 44, 102);
+
+      // River ribbon
+      ctx.strokeStyle = '#146C7E';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, 130);
+      ctx.bezierCurveTo(w * 0.35, 190, w * 0.65, 240, w * 0.48, h - 48);
+      ctx.stroke();
+    }
+
+    // --- 5. SEASONAL CYCLE & CAUSE-AND-EFFECT ENGINE ---
+    function logEvent(msg) {
+      simState.eventLogs.unshift(msg);
+      if (simState.eventLogs.length > 18) simState.eventLogs.pop();
+      renderEventLog();
+    }
+
+    function getFloodWaterHeight() {
+      const season = SEASONS[simState.seasonIndex];
+      let base = 0.12;
+      if (season === 'akhet') base = 0.62;
+      else if (season === 'peret') base = 0.16;
+      else if (season === 'shemu') base = 0.08;
+
+      if (simState.floodModifier === 'surge' && season === 'akhet') base = 0.84;
+      if (simState.floodModifier === 'low') base = Math.max(0.05, base - 0.25);
+      return base;
+    }
+
+    function evaluateFloodAndCrops() {
+      const season = SEASONS[simState.seasonIndex];
+      const waterLevel = getFloodWaterHeight();
+
+      let floodedSettlements = 0;
+      let siltDepositedTiles = 0;
+      let harvestedTotal = 0;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const tile = simState.grid[r][c];
+          tile.damaged = false;
+
+          if (tile.terrain === 'river') {
+            tile.flooded = true;
+            continue;
+          }
+
+          tile.flooded = waterLevel > tile.elevation;
+
+          // Akhet: silt deposition & flood risk on low ground
+          if (season === 'akhet') {
+            tile.cropStage = 0;
+            if (tile.flooded && (tile.terrain === 'floodplain' || tile.terrain === 'lowbank')) {
+              const boost = simState.floodModifier === 'low' ? 0.12 : 0.32;
+              tile.siltBoost = Math.min(0.45, tile.siltBoost + boost);
+              siltDepositedTiles++;
+            }
+            if (tile.flooded && tile.structure === 'settlement') {
+              floodedSettlements++;
+              tile.damaged = true;
+            }
+          }
+
+          // Peret: crops sprout & grow using soil fertility + irrigation canals
+          if (season === 'peret') {
+            if (tile.terrain !== 'desert' && tile.structure !== 'settlement') {
+              const nearCanal = hasAdjacentCanal(c, r) || tile.structure === 'canal';
+              const effectiveFert = tile.fertility + tile.siltBoost + (nearCanal ? 0.2 : 0);
+              if (effectiveFert >= 0.45) {
+                tile.cropStage = 1;
+              }
+            }
+          }
+
+          // Shemu: harvest ripe crops
+          if (season === 'shemu') {
+            if (tile.cropStage >= 1) {
+              tile.cropStage = 2;
+              const nearCanal = hasAdjacentCanal(c, r);
+              const yieldAmt = Math.round((tile.fertility + tile.siltBoost) * 9 + (nearCanal ? 4 : 0));
+              harvestedTotal += yieldAmt;
+              // Reset crop after harvest
+              tile.cropStage = 0;
+            }
+          }
+        }
+      }
+
+      const settlementCount = countStructures('settlement');
+      simState.population = Math.max(20, settlementCount * 30);
+
+      if (season === 'akhet') {
+        if (floodedSettlements > 0) {
+          simState.happiness = Math.max(25, simState.happiness - floodedSettlements * 18);
+          simState.granary = Math.max(0, simState.granary - floodedSettlements * 6);
+          logEvent(
+            `Year ${simState.year} • Akhet: High water flooded ${floodedSettlements} low settlement(s)! Place mudbrick homes on higher levees to stay safe.`
+          );
+        } else {
+          simState.happiness = Math.min(100, simState.happiness + 4);
+          logEvent(
+            `Year ${simState.year} • Akhet: Nile waters spread fresh black silt across ${siltDepositedTiles} floodplain/bank tiles while levees stayed dry.`
+          );
+        }
+      } else if (season === 'peret') {
+        if (simState.floodModifier === 'low') {
+          simState.happiness = Math.max(30, simState.happiness - 8);
+          logEvent(
+            `Year ${simState.year} • Peret: Low Nile waters reduced natural moisture—irrigation canals & shadoofs help keep crops growing!`
+          );
+        } else {
+          logEvent(
+            `Year ${simState.year} • Peret: Floodwaters receded, leaving fertile silt where green crops sprouted across the valley.`
+          );
+        }
+      } else if (season === 'shemu') {
+        simState.lastHarvest = harvestedTotal;
+        simState.granary += harvestedTotal;
+        const foodNeeded = settlementCount * 8;
+        if (simState.granary >= foodNeeded) {
+          simState.granary -= foodNeeded;
+          simState.clay += Math.max(4, Math.round(harvestedTotal * 0.35));
+          simState.happiness = Math.min(100, simState.happiness + 6);
+          logEvent(
+            `Year ${simState.year} • Shemu: Harvest brought +${harvestedTotal} food! After feeding settlements (${foodNeeded}), granaries & clay grew.`
+          );
+        } else {
+          simState.happiness = Math.max(20, simState.happiness - 14);
+          logEvent(
+            `Year ${simState.year} • Shemu: Harvest was +${harvestedTotal}, below settlement food needs (${foodNeeded}). Build more fertile farms or canals!`
+          );
+        }
+      }
+
+      // Reset one-time event modifier after cycle step
+      simState.floodModifier = 'normal';
+      updateSimulatorHUD();
+      updateSelectedTileInspector();
+    }
+
+    function hasAdjacentCanal(col, row) {
+      const dirs = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+      ];
+      return dirs.some(([dc, dr]) => {
+        const nc = col + dc;
+        const nr = row + dr;
+        if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return false;
+        return simState.grid[nr][nc].structure === 'canal';
+      });
+    }
+
+    function countStructures(type) {
+      let n = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (simState.grid[r][c].structure === type) n++;
+        }
+      }
+      return n;
+    }
+
+    function advanceSeason() {
+      NileAudio.step();
+      simState.seasonIndex = (simState.seasonIndex + 1) % SEASONS.length;
+      if (simState.seasonIndex === 0) {
+        simState.year += 1;
+      }
+      evaluateFloodAndCrops();
+    }
+
+    // --- 6. TILE INTERACTION & PLACEMENT TOOLS ---
+    function handleTileAction(col, row) {
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+      simState.selectedTile = { col, row };
+      const tile = simState.grid[row][col];
+
+      if (simState.tool === 'inspect') {
+        NileAudio.click();
+        updateSelectedTileInspector();
+        return;
+      }
+
+      if (simState.tool === 'demolish') {
+        if (tile.structure) {
+          NileAudio.click();
+          tile.structure = null;
+          tile.damaged = false;
+          simState.clay += 8;
+          simState.population = Math.max(20, countStructures('settlement') * 30);
+          logEvent(`Cleared structure at (${col + 1}, ${row + 1}) and recovered +8 mudbrick/clay.`);
+        } else {
+          NileAudio.nudge();
+        }
+        updateSimulatorHUD();
+        updateSelectedTileInspector();
+        return;
+      }
+
+      if (simState.tool === 'settlement') {
+        if (tile.terrain === 'river') {
+          NileAudio.warn();
+          logEvent(`Cannot build mudbrick homes directly in the flowing Nile channel at (${col + 1}, ${row + 1}).`);
+          updateSelectedTileInspector();
+          return;
+        }
+        if (tile.structure) {
+          NileAudio.warn();
+          logEvent(`Tile (${col + 1}, ${row + 1}) already has a structure.`);
+          updateSelectedTileInspector();
+          return;
+        }
+        if (simState.clay < 15 || simState.granary < 10) {
+          NileAudio.warn();
+          logEvent('Need at least 15 clay and 10 granary food to build a new mudbrick settlement.');
+          updateSelectedTileInspector();
+          return;
+        }
+
+        simState.clay -= 15;
+        simState.granary -= 10;
+        tile.structure = 'settlement';
+        simState.population = Math.max(20, countStructures('settlement') * 30);
+
+        if (tile.terrain === 'desert') {
+          NileAudio.warn();
+          simState.happiness = Math.max(25, simState.happiness - 10);
+          logEvent(
+            `⚠️ Built mudbrick settlement on arid desert margin (${col + 1}, ${row + 1})—far from fertile silt and easy water!`
+          );
+        } else if (tile.terrain === 'lowbank') {
+          NileAudio.warn();
+          logEvent(
+            `⚠️ Built mudbrick settlement on low riverbank (${col + 1}, ${row + 1})—watch out during high Akhet floods!`
+          );
+        } else {
+          NileAudio.build();
+          simState.happiness = Math.min(100, simState.happiness + 4);
+          logEvent(
+            `✓ Built mudbrick settlement on safe ${tile.terrain} at (${col + 1}, ${row + 1}).`
+          );
+        }
+
+        updateSimulatorHUD();
+        updateSelectedTileInspector();
+        return;
+      }
+
+      if (simState.tool === 'canal') {
+        if (tile.terrain === 'river' || tile.terrain === 'desert') {
+          NileAudio.warn();
+          logEvent(
+            `Irrigation canals work best on fertile floodplains, levees, or banks—not open river or barren desert (${col + 1}, ${row + 1}).`
+          );
+          updateSelectedTileInspector();
+          return;
+        }
+        if (tile.structure) {
+          NileAudio.warn();
+          logEvent(`Tile (${col + 1}, ${row + 1}) already has a structure.`);
+          updateSelectedTileInspector();
+          return;
+        }
+        if (simState.clay < 10 || simState.granary < 5) {
+          NileAudio.warn();
+          logEvent('Need at least 10 clay and 5 granary food to dig an irrigation canal/shadoof.');
+          updateSelectedTileInspector();
+          return;
+        }
+
+        NileAudio.build();
+        simState.clay -= 10;
+        simState.granary -= 5;
+        tile.structure = 'canal';
+        logEvent(`✓ Dug irrigation canal / shadoof at (${col + 1}, ${row + 1}) to boost nearby crop growth.`);
+        updateSimulatorHUD();
+        updateSelectedTileInspector();
+      }
+    }
+
+    // --- 7. 2D HTML5 CANVAS RENDERER ---
+    let valleyCanvas, valleyCtx;
+
+    function initValleyCanvas() {
+      const box = document.getElementById('valley-canvas-box');
+      valleyCanvas = document.getElementById('valley-canvas');
+      valleyCtx = valleyCanvas.getContext('2d');
+
+      const resize = () => {
+        const w = box.clientWidth;
+        const h = box.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        valleyCanvas.width = Math.floor(w * dpr);
+        valleyCanvas.height = Math.floor(h * dpr);
+        valleyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      const getTileFromEvent = (e) => {
+        const rect = valleyCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const col = Math.floor((x / rect.width) * COLS);
+        const row = Math.floor((y / rect.height) * ROWS);
+        return { col, row };
+      };
+
+      valleyCanvas.addEventListener('pointermove', (e) => {
+        const { col, row } = getTileFromEvent(e);
+        if (col >= 0 && col < COLS && row >= 0 && row < ROWS) {
+          simState.hoveredTile = { col, row };
+        } else {
+          simState.hoveredTile = null;
+        }
+      });
+
+      valleyCanvas.addEventListener('pointerleave', () => {
+        simState.hoveredTile = null;
+      });
+
+      valleyCanvas.addEventListener('click', (e) => {
+        const { col, row } = getTileFromEvent(e);
+        handleTileAction(col, row);
+      });
+
+      requestAnimationFrame(renderValleyLoop);
+    }
+
+    function renderValleyLoop(now) {
+      simState.animTime = (now || 0) * 0.001;
+      drawValleyScene();
+      requestAnimationFrame(renderValleyLoop);
+    }
+
+    function drawValleyScene() {
+      if (!valleyCanvas || !valleyCtx) return;
+      const w = valleyCanvas.clientWidth;
+      const h = valleyCanvas.clientHeight;
+      const tileW = w / COLS;
+      const tileH = h / ROWS;
+      const season = SEASONS[simState.seasonIndex];
+      const waterLevel = getFloodWaterHeight();
+
+      valleyCtx.clearRect(0, 0, w, h);
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const tile = simState.grid[r][c];
+          const x = c * tileW;
+          const y = r * tileH;
+
+          // Base terrain color
+          let fill = '#D89B52'; // desert
+          if (tile.terrain === 'river') {
+            fill = '#146C7E';
+          } else if (tile.terrain === 'lowbank') {
+            fill = tile.siltBoost > 0.15 ? '#3E6B27' : '#8A7946';
+          } else if (tile.terrain === 'floodplain') {
+            fill =
+              season === 'shemu'
+                ? '#D9A738'
+                : tile.siltBoost > 0.15
+                ? '#4A7C2C'
+                : '#66BB6A';
+          } else if (tile.terrain === 'levee') {
+            fill = '#C79A5B';
+          }
+
+          valleyCtx.fillStyle = fill;
+          valleyCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
+
+          // Subtle grid outline
+          valleyCtx.strokeStyle = 'rgba(30, 23, 16, 0.12)';
+          valleyCtx.lineWidth = 1;
+          valleyCtx.strokeRect(x, y, tileW, tileH);
+
+          // Animated river ripples
+          if (tile.terrain === 'river') {
+            valleyCtx.strokeStyle = 'rgba(224, 247, 250, 0.35)';
+            valleyCtx.lineWidth = 1.5;
+            const waveOffset = Math.sin(simState.animTime * 2.5 + r * 0.9 + c) * 4;
+            valleyCtx.beginPath();
+            valleyCtx.moveTo(x + tileW * 0.25 + waveOffset, y + tileH * 0.35);
+            valleyCtx.lineTo(x + tileW * 0.75 + waveOffset, y + tileH * 0.35);
+            valleyCtx.stroke();
+          }
+
+          // Floodwater overlay during Akhet or surges
+          if (tile.flooded && tile.terrain !== 'river') {
+            const alpha = Math.min(0.62, 0.25 + (waterLevel - tile.elevation) * 0.65);
+            valleyCtx.fillStyle = `rgba(20, 108, 126, ${alpha.toFixed(2)})`;
+            valleyCtx.fillRect(x, y, tileW, tileH);
+          }
+
+          // Crops during Peret (green sprouts) or Shemu (golden grain)
+          if (tile.cropStage > 0 && !tile.flooded) {
+            const cx = x + tileW * 0.5;
+            const cy = y + tileH * 0.55;
+            valleyCtx.fillStyle = tile.cropStage === 2 ? '#E6A817' : '#2E7D32';
+            for (let k = -1; k <= 1; k++) {
+              valleyCtx.beginPath();
+              valleyCtx.arc(cx + k * (tileW * 0.2), cy + Math.sin(simState.animTime * 3 + k) * 1.5, Math.max(2.5, tileW * 0.08), 0, Math.PI * 2);
+              valleyCtx.fill();
+            }
+          }
+
+          // Irrigation canal
+          if (tile.structure === 'canal') {
+            valleyCtx.strokeStyle = '#0288D1';
+            valleyCtx.lineWidth = Math.max(2.5, tileW * 0.11);
+            valleyCtx.beginPath();
+            valleyCtx.moveTo(x + 4, y + tileH * 0.5);
+            valleyCtx.lineTo(x + tileW - 4, y + tileH * 0.5);
+            valleyCtx.stroke();
+          }
+
+          // Mudbrick settlement
+          if (tile.structure === 'settlement') {
+            const padX = tileW * 0.18;
+            const padY = tileH * 0.22;
+            const bw = tileW - padX * 2;
+            const bh = tileH - padY * 2;
+
+            valleyCtx.fillStyle = tile.damaged ? '#C62828' : '#A85A28';
+            valleyCtx.fillRect(x + padX, y + padY, bw, bh);
+            valleyCtx.strokeStyle = tile.damaged ? '#FFCDD2' : '#FBF5E8';
+            valleyCtx.lineWidth = 1.5;
+            valleyCtx.strokeRect(x + padX, y + padY, bw, bh);
+
+            // Small roof highlight
+            valleyCtx.fillStyle = '#D89B52';
+            valleyCtx.fillRect(x + padX + 2, y + padY + 2, bw - 4, bh * 0.42);
+          }
+        }
+      }
+
+      // Highlight hovered tile
+      if (simState.hoveredTile) {
+        const { col, row } = simState.hoveredTile;
+        valleyCtx.strokeStyle = '#FFFDF8';
+        valleyCtx.lineWidth = 2;
+        valleyCtx.strokeRect(col * tileW + 1, row * tileH + 1, tileW - 2, tileH - 2);
+      }
+
+      // Highlight selected tile
+      if (simState.selectedTile) {
+        const { col, row } = simState.selectedTile;
+        valleyCtx.strokeStyle = '#F2B830';
+        valleyCtx.lineWidth = 3;
+        valleyCtx.strokeRect(col * tileW + 1.5, row * tileH + 1.5, tileW - 3, tileH - 3);
+      }
+
+      // Corner water-level gauge badge inside canvas
+      valleyCtx.fillStyle = 'rgba(13, 79, 92, 0.88)';
+      valleyCtx.fillRect(10, 10, 195, 28);
+      valleyCtx.fillStyle = '#FBF5E8';
+      valleyCtx.font = 'bold 11px "JetBrains Mono", monospace';
+      valleyCtx.fillText(`NILE WATER: ${Math.round(waterLevel * 100)}% • ${season.toUpperCase()}`, 18, 28);
+    }
+
+    // --- 8. UI UPDATES (HUD, INSPECTOR, LOG, SOURCE CARDS, RESOURCES) ---
+    function updateSimulatorHUD() {
+      const season = SEASONS[simState.seasonIndex];
+      const meta = SEASON_META[season];
+      const waterLevel = getFloodWaterHeight();
+
+      document.getElementById('hud-season-label').textContent = season.toUpperCase();
+      document.getElementById('hud-year-num').textContent = String(simState.year);
+      document.getElementById('hud-granary').textContent = String(simState.granary);
+
+      document.getElementById('season-pill').textContent = meta.pill;
+      document.getElementById('season-explanation-banner').innerHTML = meta.banner;
+
+      const levelLabel =
+        waterLevel >= 0.72
+          ? 'River Level: FLOOD SURGE'
+          : waterLevel >= 0.45
+          ? 'River Level: HIGH FLOOD'
+          : waterLevel <= 0.14
+          ? 'River Level: LOW / RECEDED'
+          : 'River Level: MODERATE';
+      document.getElementById('river-level-pill').textContent = levelLabel;
+
+      const evPill = document.getElementById('event-status-pill');
+      evPill.textContent =
+        simState.floodModifier === 'surge'
+          ? 'Event: Flood Surge Queued'
+          : simState.floodModifier === 'low'
+          ? 'Event: Low Nile Queued'
+          : 'Event: Normal Cycle';
+
+      document.getElementById('stat-population').textContent = String(simState.population);
+      document.getElementById('stat-clay').textContent = String(simState.clay);
+      document.getElementById('stat-structures').textContent = `${countStructures('settlement')} / ${countStructures('canal')}`;
+      document.getElementById('stat-harvest').textContent = `+${simState.lastHarvest}`;
+      document.getElementById('stat-happiness-pct').textContent = `${simState.happiness}%`;
+      document.getElementById('stat-happiness-bar').style.width = `${simState.happiness}%`;
+
+      const safetyBadge = document.getElementById('settlement-safety-badge');
+      if (simState.happiness >= 70) {
+        safetyBadge.textContent = 'Safe & Thriving';
+        safetyBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300';
+      } else if (simState.happiness >= 45) {
+        safetyBadge.textContent = 'Watch Risks';
+        safetyBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400';
+      } else {
+        safetyBadge.textContent = 'Flood / Food Stress';
+        safetyBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300';
+      }
+    }
+
+    function updateSelectedTileInspector() {
+      const { col, row } = simState.selectedTile;
+      const tile = simState.grid[row][col];
+
+      const labels = {
+        river: {
+          title: 'Nile River Main Channel',
+          desc: 'Deep flowing water of the Nile. Essential for drinking, transport, and seasonal flooding, but not dry land for mudbrick houses.',
+          fert: 'River',
+          risk: 'Water'
+        },
+        lowbank: {
+          title: 'Low Riverbank Margin',
+          desc: 'Right beside the water: receives rich silt quickly, but floods easily during high Akhet waters or surges.',
+          fert: 'High Silt',
+          risk: 'High Flood'
+        },
+        floodplain: {
+          title: 'Fertile Alluvial Floodplain',
+          desc: 'Prime farming soil renewed by seasonal Nile silt—ideal for growing crops in Peret and harvesting in Shemu.',
+          fert: 'Very High',
+          risk: 'Seasonal'
+        },
+        levee: {
+          title: 'Elevated Levee / River Terrace',
+          desc: 'Higher, safer ground near the valley: protects mudbrick homes and granaries during normal floods while staying close to farmland.',
+          fert: 'Good',
+          risk: 'Low'
+        },
+        desert: {
+          title: 'Arid Desert Margin',
+          desc: 'Dry sandstone and sand away from the river’s regular reach. Poor natural crop fertility and harder water access.',
+          fert: 'Low',
+          risk: 'Arid / Dry'
+        }
+      };
+
+      const info = labels[tile.terrain];
+      document.getElementById('inspected-coords').textContent = `Col ${col + 1}, Row ${row + 1}`;
+      document.getElementById('inspected-zone-title').textContent = info.title;
+      document.getElementById('inspected-zone-desc').textContent = info.desc;
+      document.getElementById('inspected-fertility').textContent = info.fert;
+      document.getElementById('inspected-risk').textContent = tile.damaged ? 'FLOODED!' : info.risk;
+      document.getElementById('inspected-structure').textContent = tile.structure
+        ? tile.structure === 'settlement'
+          ? 'Mudbrick Home'
+          : 'Canal / Shadoof'
+        : 'None';
+    }
+
+    function renderEventLog() {
+      const box = document.getElementById('cause-effect-log');
+      box.innerHTML = '';
+      simState.eventLogs.forEach((line, idx) => {
+        const p = document.createElement('div');
+        p.className = `px-3 py-1.5 rounded-xl ${
+          idx === 0 ? 'bg-amber-100/80 text-slate-950 font-semibold border border-amber-700/20' : 'text-stone-700'
+        }`;
+        p.textContent = line;
+        box.appendChild(p);
+      });
+    }
+
+    function renderSourceQuestionLab() {
+      const grid = document.getElementById('source-questions-grid');
+      grid.innerHTML = '';
+
+      SOURCE_CARDS.forEach((card) => {
+        const prior = simState.sourceAnswers[card.id];
+        const imgId = `src-img-${card.id}`;
+        const fbId = `src-fb-${card.id}`;
+        const stageId = `src-stage-${card.id}`;
+        const lensId = `src-lens-${card.id}`;
+
+        const el = document.createElement('article');
+        el.className = 'papyrus-card rounded-3xl overflow-hidden flex flex-col justify-between';
+        el.innerHTML = `
+          <div>
+            <div id="${stageId}" class="loupe-container relative h-52 bg-stone-900 border-b border-amber-900/15">
+              <img id="${imgId}" src="${card.photoUrl}" alt="${escapeAttr(card.title)}" class="w-full h-full object-cover" />
+              <canvas id="${fbId}" width="640" height="360" class="hidden w-full h-full object-cover"></canvas>
+              <div id="${lensId}" class="loupe-glass"></div>
+              <span class="absolute bottom-2 right-2 text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-black/70 text-amber-200 pointer-events-none">
+                Hover for 2D Loupe
+              </span>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-2.5">
+              <div class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-teal-900">${card.badge}</div>
+              <h3 class="font-display text-lg font-bold text-slate-950">${card.title}</h3>
+              <p class="text-[11px] text-stone-500">${card.caption}</p>
+              <p class="text-xs sm:text-sm text-stone-800 bg-amber-50/80 rounded-xl p-2.5 border border-amber-900/15">
+                <strong>Source Note:</strong> ${card.sourceNote}
+              </p>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 pt-1">${card.question}</p>
+            </div>
+          </div>
+
+          <div class="px-4 sm:px-5 pb-4 sm:pb-5 space-y-2">
+            ${card.options
+              .map((opt, idx) => {
+                const picked = prior && prior.idx === idx;
+                return `<button type="button" data-src="${card.id}" data-opt="${idx}" class="src-opt-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${
+                  picked
+                    ? opt.correct
+                      ? 'bg-emerald-100 border-emerald-600 text-emerald-950 font-bold'
+                      : 'bg-rose-100 border-rose-500 text-rose-950'
+                    : 'bg-white hover:bg-amber-50 border-amber-900/20 text-slate-900'
+                }">${opt.text}</button>`;
+              })
+              .join('')}
+
+            ${
+              prior
+                ? `<div class="mt-2 rounded-xl p-3 text-xs font-semibold ${
+                    prior.correct ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'
+                  }">${prior.correct ? '✓ ' : '↻ '}${card.options[prior.idx].feedback}</div>`
+                : ''
+            }
+          </div>
+        `;
+
+        grid.appendChild(el);
+
+        const imgEl = document.getElementById(imgId);
+        const fbEl = document.getElementById(fbId);
+        const stageEl = document.getElementById(stageId);
+        const lensEl = document.getElementById(lensId);
+
+        lensEl.style.backgroundImage = `url("${card.photoUrl}")`;
+
+        imgEl.addEventListener('error', () => {
+          imgEl.classList.add('hidden');
+          fbEl.classList.remove('hidden');
+          drawSourceFallbackCanvas(fbEl, card);
+          lensEl.style.backgroundImage = `url("${fbEl.toDataURL()}")`;
+        });
+
+        stageEl.addEventListener('mousemove', (e) => {
+          const rect = stageEl.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          const half = 66;
+          lensEl.style.display = 'block';
+          lensEl.style.left = `${Math.max(0, Math.min(rect.width - half * 2, mx - half))}px`;
+          lensEl.style.top = `${Math.max(0, Math.min(rect.height - half * 2, my - half))}px`;
+
+          const zoom = 2.0;
+          lensEl.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+          lensEl.style.backgroundPosition = `${-(mx * zoom - half)}px ${-(my * zoom - half)}px`;
+        });
+
+        stageEl.addEventListener('mouseleave', () => {
+          lensEl.style.display = 'none';
+        });
+      });
+
+      grid.querySelectorAll('.src-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const srcId = btn.getAttribute('data-src');
+          const optIdx = Number(btn.getAttribute('data-opt'));
+          const card = SOURCE_CARDS.find((c) => c.id === srcId);
+          if (!card) return;
+          const chosen = card.options[optIdx];
+          simState.sourceAnswers[srcId] = { idx: optIdx, correct: chosen.correct };
+          if (chosen.correct) NileAudio.harvest();
+          else NileAudio.warn();
+          renderSourceQuestionLab();
+        });
+      });
+    }
+
+    function renderCuratedResources() {
+      const list = document.getElementById('curated-resources-list');
+      list.innerHTML = '';
+
+      CURATED_RESOURCES.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'papyrus-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div class="space-y-1.5">
+            <span class="font-mono-code text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-900/10 text-teal-950 border border-teal-900/20">
+              ${item.type}
+            </span>
+            <h3 class="font-display text-base sm:text-lg font-bold text-slate-950">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${item.desc}</p>
+          </div>
+          <div>
+            <a
+              href="${item.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-amber-100 text-xs font-bold transition"
+            >
+              <span>Open Resource</span>
+              <span>↗</span>
+            </a>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // --- 9. BINDINGS & INITIALIZATION ---
+    function bindEvents() {
+      // Main tabs
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          NileAudio.click();
+          const tab = btn.getAttribute('data-tab');
+          simState.activeTab = tab;
+
+          document.querySelectorAll('.main-tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-tab') === tab;
+            b.className = active
+              ? 'main-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-stone-950 shadow flex items-center justify-center gap-2 transition cursor-pointer'
+              : 'main-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-amber-100 border border-amber-200/25 flex items-center justify-center gap-2 transition cursor-pointer';
+          });
+
+          document.querySelectorAll('.tab-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+          });
+        });
+      });
+
+      // Sound toggle
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        const on = NileAudio.toggle();
+        document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      });
+
+      // Season & flood buttons
+      document.getElementById('advance-season-btn').addEventListener('click', advanceSeason);
+
+      let autoplayTimer = null;
+      document.getElementById('autoplay-cycle-btn').addEventListener('click', (e) => {
+        NileAudio.click();
+        simState.autoplay = !simState.autoplay;
+        if (simState.autoplay) {
+          e.target.textContent = '⏸ Pause Cycle';
+          autoplayTimer = setInterval(advanceSeason, 2600);
+        } else {
+          e.target.textContent = '▶ Auto-Play Cycle';
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      });
+
+      document.getElementById('trigger-flood-surge-btn').addEventListener('click', () => {
+        NileAudio.warn();
+        simState.floodModifier = 'surge';
+        logEvent('🌊 Flood Surge queued! Advance into Akhet to see extreme high water test low riverbanks.');
+        updateSimulatorHUD();
+      });
+
+      document.getElementById('trigger-low-nile-btn').addEventListener('click', () => {
+        NileAudio.click();
+        simState.floodModifier = 'low';
+        logEvent('☀️ Low Nile queued! Advance to see how reduced flooding affects silt and crop moisture.');
+        updateSimulatorHUD();
+      });
+
+      document.getElementById('reset-valley-btn').addEventListener('click', () => {
+        NileAudio.click();
+        simState.seasonIndex = 0;
+        simState.year = 1;
+        simState.floodModifier = 'normal';
+        simState.granary = 45;
+        simState.clay = 50;
+        simState.population = 60;
+        simState.happiness = 88;
+        simState.lastHarvest = 0;
+        simState.grid = createInitialGrid();
+        simState.eventLogs = ['Valley reset to Year 1 • Akhet. Build mudbrick settlements on safe levees and canals on fertile land!'];
+        renderEventLog();
+        updateSimulatorHUD();
+        updateSelectedTileInspector();
+      });
+
+      // Tool palette
+      document.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          NileAudio.click();
+          const tool = btn.getAttribute('data-tool');
+          simState.tool = tool;
+          document.querySelectorAll('.tool-btn').forEach((b) => {
+            const active = b.getAttribute('data-tool') === tool;
+            b.className = active
+              ? 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-amber-300 shadow transition cursor-pointer'
+              : 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-700/30 transition cursor-pointer';
+          });
+        });
+      });
+
+      // Summary helper buttons
+      document.getElementById('fill-nile-model-btn').addEventListener('click', () => {
+        NileAudio.click();
+        document.getElementById('learner-conclusion-input').value =
+          'Early communities settled along the Nile because the river provided vital water and deposited fertile black silt during Akhet floods, allowing crops to grow in Peret and be harvested in Shemu—whereas the surrounding desert was dry and harsh. Placing mudbrick settlements on elevated levees and digging canals helped people stay safe and grow reliable food.';
+      });
+
+      document.getElementById('copy-nile-summary-btn').addEventListener('click', () => {
+        const qCorrect = Object.values(simState.sourceAnswers).filter((x) => x && x.correct).length;
+        const conclusion = document.getElementById('learner-conclusion-input').value.trim();
+        const report = [
+          'THE NILE RIVER & SETTLEMENT BUILDER (WEEKS 1–2)',
+          '==================================================',
+          `Simulator State: Year ${simState.year}, Season ${SEASONS[simState.seasonIndex].toUpperCase()}, Granary ${simState.granary}, Clay ${simState.clay}`,
+          `Source Questions Answered Correctly: ${qCorrect} / ${SOURCE_CARDS.length}`,
+          '',
+          'LEARNER CONCLUSION:',
+          conclusion || '[No conclusion written yet]'
+        ].join('\n');
+
+        let copied = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = report;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {
+          copied = false;
+        }
+
+        const status = document.getElementById('nile-summary-status');
+        status.classList.remove('hidden');
+        status.className = copied
+          ? 'rounded-xl px-3.5 py-2 text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-400'
+          : 'rounded-xl px-3.5 py-2 text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+        status.textContent = copied
+          ? '✓ Copied your Nile investigation summary to clipboard!'
+          : 'Summary ready—use "Print / Save" to keep a copy of your work.';
+      });
+
+      document.getElementById('print-nile-summary-btn').addEventListener('click', () => {
+        NileAudio.click();
+        window.print();
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      initValleyCanvas();
+      renderEventLog();
+      updateSimulatorHUD();
+      updateSelectedTileInspector();
+      renderSourceQuestionLab();
+      renderCuratedResources();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutankhamen's Tomb: Archaeological Investigation (Weeks 7–8)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Lora, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Three.js & OrbitControls (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --sandstone-dark: #1d140c;
+      --sandstone-mid: #3a2716;
+      --papyrus: #f7efe0;
+      --papyrus-card: #fffaf0;
+      --lapis: #1b365d;
+      --gold: #d4a017;
+      --gold-bright: #f2c94c;
+      --terracotta: #a84a28;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--sandstone-dark);
+      color: var(--papyrus);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-serif-body {
+      font-family: 'Lora', serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(29, 20, 12, 0.7);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 160, 23, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(242, 201, 76, 0.75);
+    }
+
+    /* 3D Canvas Container */
+    #canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 58vh;
+      min-height: 360px;
+      max-height: 640px;
+      background: radial-gradient(circle at 50% 35%, #3c2816 0%, #170f08 100%);
+      border-bottom: 2px solid rgba(212, 160, 23, 0.35);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    @media (min-width: 1024px) {
+      #canvas-wrapper {
+        height: 62vh;
+        min-height: 430px;
+      }
+    }
+
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #three-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating hover tooltip over 3D scene */
+    #hover-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 25;
+      transform: translate(-50%, -135%);
+      transition: opacity 0.14s ease;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    /* Papyrus & Sandstone surface helpers */
+    .papyrus-surface {
+      background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+      color: #24180e;
+      border: 1px solid rgba(154, 111, 34, 0.35);
+    }
+
+    .obsidian-panel {
+      background: linear-gradient(180deg, rgba(35, 24, 14, 0.96) 0%, rgba(20, 13, 8, 0.98) 100%);
+      border: 1px solid rgba(212, 160, 23, 0.28);
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.12); opacity: 0.65; }
+    }
+    .beacon-pulse {
+      animation: pulseBeacon 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-stone-950">
+
+  <!-- TOP HEADER BAR -->
+  <header class="obsidian-panel sticky top-0 z-40 px-3 sm:px-6 py-2.5 shadow-xl">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Ankh / Scarab Emblem SVG -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 flex items-center justify-center text-stone-950 shadow-md shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="7.5" r="3.5" />
+            <path d="M12 11v10" />
+            <path d="M6.5 14.5h11" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              Grade 5 Social Science • Weeks 7–8
+            </span>
+            <span class="text-[11px] text-amber-200/75 hidden sm:inline">Valley of the Kings • 1922 Investigation</span>
+          </div>
+          <h1 class="font-display text-sm sm:text-lg md:text-xl font-bold text-amber-300 truncate">
+            Tutankhamen’s Tomb: Archaeological Investigation
+          </h1>
+        </div>
+      </div>
+
+      <!-- Progress & Sound Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-stone-900/90 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/70 font-semibold">Clues Logged</div>
+            <div class="text-xs sm:text-sm font-bold text-amber-300">
+              <span id="header-clues-count">0</span> / <span id="header-clues-total">5</span>
+            </div>
+          </div>
+          <div class="w-16 sm:w-24 h-2.5 rounded-full bg-stone-800 overflow-hidden border border-amber-500/20">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 w-0 transition-all duration-500"></div>
+          </div>
+        </div>
+
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          title="Toggle gentle Web Audio sound effects"
+          class="p-2.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 border border-amber-500/30 text-amber-300 transition cursor-pointer"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN 3D VIEWPORT SECTION -->
+  <section id="canvas-wrapper" aria-label="Interactive 3D Tomb & Artifact Gallery">
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Hover Tooltip -->
+    <div id="hover-tooltip" class="px-3 py-1.5 rounded-xl bg-stone-950/95 border border-amber-400/60 text-amber-200 text-xs font-semibold shadow-2xl">
+      <span id="tooltip-text">Artifact Name</span>
+    </div>
+
+    <!-- Top-Left 3D Camera & Mode Controls -->
+    <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-[92%]">
+      <div class="inline-flex rounded-xl bg-stone-950/85 backdrop-blur-md p-1 border border-amber-500/35 shadow-lg">
+        <button
+          id="mode-chamber-btn"
+          type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 shadow transition cursor-pointer"
+        >
+          🕯️ Excavation Chamber
+        </button>
+        <button
+          id="mode-gallery-btn"
+          type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-stone-800 transition cursor-pointer"
+        >
+          🏛️ Artifact Gallery
+        </button>
+      </div>
+
+      <button
+        id="reset-camera-btn"
+        type="button"
+        class="px-2.5 sm:px-3 py-2 rounded-xl bg-stone-950/85 hover:bg-stone-900 backdrop-blur-md border border-amber-500/35 text-amber-200 text-xs font-semibold shadow-lg flex items-center gap-1.5 transition cursor-pointer"
+      >
+        <span>↺</span>
+        <span>Reset Chamber View</span>
+      </button>
+
+      <button
+        id="toggle-beacons-btn"
+        type="button"
+        class="px-2.5 py-2 rounded-xl bg-stone-950/85 hover:bg-stone-900 backdrop-blur-md border border-amber-500/35 text-amber-200 text-xs font-semibold shadow-lg transition cursor-pointer"
+        title="Show or hide 3D clue beacons"
+      >
+        <span id="beacon-label">✨ Beacons: ON</span>
+      </button>
+    </div>
+
+    <!-- Bottom Quick-Focus Artifact Pills -->
+    <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+      <div class="pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+        <span class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-stone-950/85 border border-amber-500/25 text-[11px] text-amber-200/80 font-medium shrink-0">
+          Click 3D objects or focus:
+        </span>
+        <div id="quick-focus-pills" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-950/85 border border-amber-500/25 text-[11px] text-amber-200/80 shrink-0">
+        <span>Drag to Orbit</span> • <span>Scroll to Zoom</span> • <span>Click Hotspot to Inspect</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE / JUNIOR ARCHAEOLOGIST INVESTIGATION HUB -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- Mystery Banner & Navigation Tabs -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="font-display text-lg sm:text-2xl font-bold text-amber-300">
+            Junior Archaeologist Mystery Lab
+          </h2>
+          <span id="mystery-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/40">
+            Investigation In Progress
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-amber-100/80 mt-0.5">
+          Inspect artifacts & wall scenes, log who found what, when, and why it matters, weigh evidence, and write a structured historical paragraph.
+        </p>
+      </div>
+
+      <!-- Primary Mode Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center bg-stone-900/95 p-1.5 rounded-2xl border border-amber-500/30 shadow-lg shrink-0">
+        <button
+          data-tab="field-log"
+          class="main-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-stone-950 shadow transition cursor-pointer"
+        >
+          1. Field Log & Clues
+        </button>
+        <button
+          data-tab="clue-board"
+          class="main-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-stone-800 transition cursor-pointer"
+        >
+          2. Clue & Evidence Board
+        </button>
+        <button
+          data-tab="evidence-lab"
+          class="main-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-stone-800 transition cursor-pointer"
+        >
+          3. Evidence & Paragraph Lab
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: FIELD LOG & ARTIFACT CLUES -->
+    <section id="tab-field-log" class="tab-panel space-y-5">
+      <!-- Mystery Summary Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="obsidian-panel rounded-2xl p-4">
+          <div class="text-xs uppercase tracking-wider text-amber-300/80 font-bold">The Mystery Question</div>
+          <p class="font-serif-body text-sm text-amber-50 mt-1.5 leading-relaxed">
+            What do the objects, wall murals, and 1922 excavation records from Tutankhamen’s tomb tell us about <strong class="text-amber-300">royal life</strong>, <strong class="text-amber-300">afterlife beliefs</strong>, and <strong class="text-amber-300">how archaeologists gather evidence</strong>?
+          </p>
+        </div>
+
+        <div class="obsidian-panel rounded-2xl p-4">
+          <div class="text-xs uppercase tracking-wider text-amber-300/80 font-bold">Mystery Checks Passed</div>
+          <div class="flex items-end justify-between mt-1.5">
+            <div class="text-2xl font-display font-bold text-amber-300">
+              <span id="checks-passed-count">0</span> / 5
+            </div>
+            <span class="text-xs text-amber-100/75">Answer each artifact’s mystery check!</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-stone-800 mt-2.5 overflow-hidden">
+            <div id="checks-progress-bar" class="h-full bg-emerald-400 w-0 transition-all duration-500"></div>
+          </div>
+        </div>
+
+        <div class="obsidian-panel rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-amber-300/80 font-bold">Deduction Conclusion</div>
+            <p id="mystery-deduction-text" class="text-xs sm:text-sm text-amber-100/85 mt-1">
+              Log at least 3 clues and pass 3 mystery checks to unlock your Junior Archaeologist Royal Deduction!
+            </p>
+          </div>
+          <button
+            id="unlock-deduction-btn"
+            type="button"
+            disabled
+            class="mt-3 w-full py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300/50 border border-amber-500/25 cursor-not-allowed transition"
+          >
+            🔒 Complete Clues to Unlock Deduction
+          </button>
+        </div>
+      </div>
+
+      <!-- Unlocked Royal Deduction Banner (Hidden until unlocked) -->
+      <div id="royal-deduction-box" class="hidden papyrus-surface rounded-2xl p-5 shadow-2xl border-2 border-amber-600/50">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-200 mb-1.5">
+              🏆 Junior Archaeologist Deduction Unlocked!
+            </span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-stone-900">
+              What Your Field Clues Reveal About Pharaoh Tutankhamen
+            </h3>
+            <p class="font-serif-body text-sm sm:text-base text-stone-800 mt-2 leading-relaxed">
+              Together, Tutankhamen’s burial goods and tomb walls show two connected worlds: <strong>royal power & status</strong> (golden regalia, painted chests, chariots, and rich workshops) and <strong>deep beliefs in a protected journey to the afterlife</strong> (golden mask, canopic shrine, ushabti servants, and offering murals). Meanwhile, Howard Carter and Lord Carnarvon’s <strong>November 1922 records</strong> help historians trace where each discovery came from and how it was catalogued—though we must always check whether a claim comes directly from an ancient object or a later interpretation.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Artifact & Tomb Source Cards -->
+      <div id="artifact-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: CLUE BOARD & EVIDENCE WEIGHER -->
+    <section id="tab-clue-board" class="tab-panel hidden space-y-6">
+      <!-- Part A: Royal Life vs. Afterlife Beliefs Clue Sorter -->
+      <div class="obsidian-panel rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Part A • Piecing Clues Together</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200">
+              Clue Board: Royal Life & Status vs. Afterlife Beliefs
+            </h3>
+            <p class="text-xs sm:text-sm text-amber-100/80 mt-0.5">
+              Select a clue card below, then assign it to <strong>Royal Life & Power</strong> or <strong>Afterlife Beliefs & Protection</strong> to see how archaeologists interpret it.
+            </p>
+          </div>
+          <div class="text-xs font-bold px-3 py-1.5 rounded-xl bg-stone-900 border border-amber-500/30 text-amber-300 shrink-0">
+            Sorted: <span id="sorted-clues-count">0</span> / <span id="sorted-clues-total">6</span>
+          </div>
+        </div>
+
+        <!-- Clue Pool -->
+        <div class="mb-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-200/75 mb-2">Available Clue Cards (Click to select):</div>
+          <div id="clue-pool-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Two Bins -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Bin 1: Royal Life -->
+          <div class="rounded-2xl bg-stone-900/85 border-2 border-amber-500/40 p-4 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-display text-base font-bold text-amber-300">👑 Royal Life & Authority</h4>
+                <p class="text-xs text-amber-100/70">Wealth, pharaoh's role, hunting/chariots, & skilled craft</p>
+              </div>
+              <button
+                type="button"
+                data-bin="royal"
+                class="assign-bin-btn px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition cursor-pointer shrink-0"
+              >
+                + Place Clue Here
+              </button>
+            </div>
+            <div id="bin-royal" class="space-y-2 min-h-[120px] rounded-xl bg-stone-950/60 p-2.5 border border-dashed border-amber-500/25"></div>
+          </div>
+
+          <!-- Bin 2: Afterlife Beliefs -->
+          <div class="rounded-2xl bg-stone-900/85 border-2 border-sky-400/40 p-4 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-display text-base font-bold text-sky-300">✨ Afterlife Beliefs & Protection</h4>
+                <p class="text-xs text-amber-100/70">Protecting the ka/spirit, sacred gods, & journey beyond</p>
+              </div>
+              <button
+                type="button"
+                data-bin="afterlife"
+                class="assign-bin-btn px-3 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-stone-950 text-xs font-bold transition cursor-pointer shrink-0"
+              >
+                + Place Clue Here
+              </button>
+            </div>
+            <div id="bin-afterlife" class="space-y-2 min-h-[120px] rounded-xl bg-stone-950/60 p-2.5 border border-dashed border-sky-400/25"></div>
+          </div>
+        </div>
+
+        <div id="clue-sort-feedback" class="mt-4 hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium"></div>
+      </div>
+
+      <!-- Part B: Evidence Weigher (Comparing Two Claims) -->
+      <div class="obsidian-panel rounded-2xl p-4 sm:p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Part B • Weighing Evidence in Discussions</span>
+        <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-0.5">
+          Evidence Weigher: Which Claim Has Stronger Direct Support?
+        </h3>
+        <p class="text-xs sm:text-sm text-amber-100/80 mt-0.5 mb-4">
+          Historians weigh how closely a claim matches physical evidence without jumping to unsupported guesses. Compare the two claims in each round.
+        </p>
+
+        <div id="evidence-weigher-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVIDENCE & STRUCTURED PARAGRAPH LAB -->
+    <section id="tab-evidence-lab" class="tab-panel hidden space-y-6">
+      <!-- Step 1: Where Information Comes From (Primary vs Secondary / Limits) -->
+      <div class="obsidian-panel rounded-2xl p-4 sm:p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Skill 1 • Investigating Where Information Comes From</span>
+        <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-0.5">
+          Source Detective: Primary Evidence vs. Later Interpretation & Limits
+        </h3>
+        <p class="text-xs sm:text-sm text-amber-100/80 mt-1 mb-4">
+          Every historical investigation asks: <em>Where did this information come from, when was it made, and what might it leave out?</em> Test your source skills below.
+        </p>
+
+        <div id="source-quiz-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Step 2: Weighing Evidence in Discussions (Sentence Starters) -->
+      <div class="obsidian-panel rounded-2xl p-4 sm:p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Skill 2 • Weighing Evidence in Discussions</span>
+        <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-0.5">
+          Discussion & Debate Builder: Careful Historical Language
+        </h3>
+        <p class="text-xs sm:text-sm text-amber-100/80 mt-1 mb-4">
+          Click a sentence starter to insert it into your discussion note or paragraph draft, and practice weighing both what an artifact shows and why caution matters.
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-4" id="sentence-starters-bar"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-stone-900/80 border border-amber-500/25 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Discussion Prompt</div>
+            <p class="font-serif-body text-sm text-amber-50 leading-relaxed">
+              “A classmate says: <em>‘Painted wall scenes in Tutankhamen’s tomb prove that Pharaoh Tutankhamen went hunting in chariots every single week.’</em> How would you respond as a careful historian?”
+            </p>
+            <textarea
+              id="discussion-response-input"
+              rows="3"
+              placeholder="Write your discussion response using a sentence starter above..."
+              class="mt-3 w-full rounded-xl bg-stone-950 border border-amber-500/30 p-3 text-xs sm:text-sm text-amber-100 placeholder-amber-200/35 focus:outline-none focus:border-amber-400"
+            ></textarea>
+          </div>
+
+          <div class="papyrus-surface rounded-2xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1.5">What Makes a Strong Historical Response?</div>
+            <ul class="text-xs sm:text-sm text-stone-800 space-y-1.5 list-disc pl-4 font-serif-body">
+              <li>Names the specific artifact, mural, or 1922 record being discussed.</li>
+              <li>Explains what it suggests about royal status or afterlife beliefs.</li>
+              <li>Notes limits—such as tomb art idealizing the pharaoh or symbolic/afterlife meanings rather than a daily calendar.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Structured Historical Paragraph Builder -->
+      <div class="obsidian-panel rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Skill 3 • Writing a Structured Historical Paragraph</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-0.5">
+              Structured Historical Paragraph Writer
+            </h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="load-model-paragraph-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/35 text-amber-200 text-xs font-semibold transition cursor-pointer"
+            >
+              ✨ Load Model Example
+            </button>
+            <button
+              id="clear-paragraph-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-xs font-semibold transition cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 4 Structured Parts -->
+          <div class="lg:col-span-7 space-y-3.5">
+            <div>
+              <label for="para-topic" class="block text-xs font-bold text-amber-300 mb-1">
+                1. Topic Sentence (Main Claim About Royal Life or Beliefs)
+              </label>
+              <input
+                id="para-topic"
+                type="text"
+                placeholder="e.g., Artifacts and wall scenes from Tutankhamen’s tomb show both royal power and beliefs about life after death."
+                class="w-full rounded-xl bg-stone-950 border border-amber-500/30 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 placeholder-amber-200/35 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <div>
+              <label for="para-evidence" class="block text-xs font-bold text-amber-300 mb-1">
+                2. Specific Evidence (Artifact, Wall Scene, or 1922 Excavation Note)
+              </label>
+              <textarea
+                id="para-evidence"
+                rows="2"
+                placeholder="e.g., For example, the golden burial mask, canopic shrine, painted chest/chariot scenes, and Howard Carter’s November 1922 notes..."
+                class="w-full rounded-xl bg-stone-950 border border-amber-500/30 px-3.5 py-2 text-xs sm:text-sm text-amber-100 placeholder-amber-200/35 focus:outline-none focus:border-amber-400"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="para-explanation" class="block text-xs font-bold text-amber-300 mb-1">
+                3. Explanation & Source Caution (What It Means & Where Info Comes From)
+              </label>
+              <textarea
+                id="para-explanation"
+                rows="2"
+                placeholder="e.g., These show royal wealth and afterlife protection, while Carter’s records help trace finds—though tomb art can be symbolic rather than literal."
+                class="w-full rounded-xl bg-stone-950 border border-amber-500/30 px-3.5 py-2 text-xs sm:text-sm text-amber-100 placeholder-amber-200/35 focus:outline-none focus:border-amber-400"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="para-concluding" class="block text-xs font-bold text-amber-300 mb-1">
+                4. Concluding Sentence (Tie Back to the Investigation)
+              </label>
+              <input
+                id="para-concluding"
+                type="text"
+                placeholder="e.g., Therefore, weighing primary tomb evidence alongside excavation records helps historians understand ancient Egypt carefully."
+                class="w-full rounded-xl bg-stone-950 border border-amber-500/30 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 placeholder-amber-200/35 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+          </div>
+
+          <!-- Live Paragraph Preview & Checklist -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+            <div class="papyrus-surface rounded-2xl p-4 shadow-lg flex-1">
+              <div class="flex items-center justify-between border-b border-amber-900/20 pb-2 mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Live Paragraph Preview</span>
+                <span id="para-word-count" class="text-xs font-semibold text-stone-600">0 words</span>
+              </div>
+              <p id="live-paragraph-preview" class="font-serif-body text-sm text-stone-900 leading-relaxed min-h-[120px]">
+                Your structured historical paragraph will appear here as you type in the four boxes...
+              </p>
+
+              <!-- Live Checklist -->
+              <div class="mt-4 pt-3 border-t border-amber-900/20 space-y-1.5 text-xs">
+                <div class="font-bold uppercase tracking-wider text-amber-900 mb-1">Assessment Checklist</div>
+                <div id="chk-topic" class="flex items-center gap-2 text-stone-600">
+                  <span>☐</span> <span>Topic sentence states a clear historical claim</span>
+                </div>
+                <div id="chk-evidence" class="flex items-center gap-2 text-stone-600">
+                  <span>☐</span> <span>Mentions specific tomb evidence (mask, chest/chariot, canopic/ushabti, wall scene, or 1922 notes)</span>
+                </div>
+                <div id="chk-explanation" class="flex items-center gap-2 text-stone-600">
+                  <span>☐</span> <span>Explains royal life/beliefs or source/evidence limits</span>
+                </div>
+                <div id="chk-conclusion" class="flex items-center gap-2 text-stone-600">
+                  <span>☐</span> <span>Concluding sentence wraps up the point</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="copy-summary-btn"
+                type="button"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-stone-950 font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer"
+              >
+                📋 Copy Investigation Summary
+              </button>
+              <button
+                id="download-summary-btn"
+                type="button"
+                class="py-2.5 px-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/40 text-amber-200 font-semibold text-xs sm:text-sm transition cursor-pointer"
+              >
+                ⬇ Save .TXT
+              </button>
+            </div>
+            <div id="copy-feedback-banner" class="hidden text-xs font-semibold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 rounded-xl px-3 py-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ARTIFACT / SOURCE INSPECTION MODAL -->
+  <div id="inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="papyrus-surface w-full max-w-4xl rounded-3xl shadow-2xl border-2 border-amber-500/60 overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="bg-stone-950 text-amber-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 border-b border-amber-500/35">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modal-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">
+            Clue 1 of 5
+          </span>
+          <h3 id="modal-title" class="font-display text-base sm:text-xl font-bold text-amber-300 truncate">
+            Artifact Title
+          </h3>
+        </div>
+        <button
+          id="close-modal-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 flex items-center justify-center font-bold transition cursor-pointer shrink-0"
+          aria-label="Close inspection window"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 max-h-[82vh] overflow-y-auto">
+        <!-- Left Column: High-DPI Procedural Diagram + Source Origin -->
+        <div class="lg:col-span-5 space-y-3.5">
+          <div class="rounded-2xl overflow-hidden border-2 border-amber-800/35 bg-stone-900 shadow-inner">
+            <canvas id="modal-illustration-canvas" width="600" height="420" class="w-full h-auto block"></canvas>
+          </div>
+
+          <div class="rounded-2xl bg-amber-950/10 border border-amber-900/20 p-3.5 space-y-1.5 text-xs text-stone-800">
+            <div class="font-bold uppercase tracking-wider text-amber-900">Source Origin & Investigation Note</div>
+            <p id="modal-source-type" class="font-semibold text-stone-900"></p>
+            <p id="modal-description" class="font-serif-body text-sm text-stone-800 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Right Column: Mystery Check + Log Who/When/Why -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Step A: Mystery Check Question -->
+          <div class="rounded-2xl bg-white/90 border border-amber-900/25 p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">🔎 Archaeologist Mystery Check</span>
+              <span id="modal-check-status" class="text-xs font-bold text-stone-500">Not checked yet</span>
+            </div>
+            <p id="modal-question-text" class="font-serif-body text-sm font-semibold text-stone-900 mb-3"></p>
+            <div id="modal-options-list" class="space-y-2"></div>
+            <div id="modal-check-feedback" class="hidden mt-3 rounded-xl p-3 text-xs font-medium"></div>
+          </div>
+
+          <!-- Step B: Log Who Found What, When, Why It Matters -->
+          <div class="rounded-2xl bg-white/90 border border-amber-900/25 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">📓 Log This Clue in Your Field Log</span>
+              <span id="modal-logged-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                ✓ Logged
+              </span>
+            </div>
+
+            <div>
+              <label for="log-who-what" class="block text-xs font-bold text-stone-800 mb-1">
+                Who Found What?
+              </label>
+              <input
+                id="log-who-what"
+                type="text"
+                class="w-full rounded-xl bg-amber-50/70 border border-amber-900/25 px-3 py-2 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-amber-700"
+              />
+            </div>
+
+            <div>
+              <label for="log-when" class="block text-xs font-bold text-stone-800 mb-1">
+                When Was It Discovered / Created?
+              </label>
+              <input
+                id="log-when"
+                type="text"
+                class="w-full rounded-xl bg-amber-50/70 border border-amber-900/25 px-3 py-2 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-amber-700"
+              />
+            </div>
+
+            <div>
+              <label for="log-why" class="block text-xs font-bold text-stone-800 mb-1">
+                Why Does It Matter for Royal Life or Beliefs?
+              </label>
+              <textarea
+                id="log-why"
+                rows="2"
+                class="w-full rounded-xl bg-amber-50/70 border border-amber-900/25 px-3 py-2 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-amber-700"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                id="fill-guided-clue-btn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-800/25 transition cursor-pointer"
+              >
+                💡 Fill Guided Field Notes
+              </button>
+              <button
+                id="save-clue-log-btn"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+              >
+                Save Clue to Field Log
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="obsidian-panel border-t border-amber-500/25 py-3 px-4 sm:px-6 text-center text-xs text-amber-200/70">
+    Grade 5 Social Science • Tutankhamen’s Tomb: Archaeological Investigation (Weeks 7–8) • Interactive 3D & Evidence Studio
+  </footer>
+
+  <!-- APPLICATION JAVASCRIPT -->
+  <script>
+    /**
+     * =========================================================================
+     * TUTANKHAMEN'S TOMB: ARCHAEOLOGICAL INVESTIGATION (WEEKS 7–8)
+     * High-DPI Three.js 3D Chamber & Gallery + Junior Archaeologist Mystery Lab
+     * =========================================================================
+     */
+
+    // --- 1. GENTLE WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO FILES) ---
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration = 0.14, type = 'triangle', gainVal = 0.08) {
+        if (!enabled) return;
+        try {
+          const audio = ensureCtx();
+          if (!audio) return;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audio.currentTime);
+          gain.gain.setValueAtTime(gainVal, audio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start();
+          osc.stop(audio.currentTime + duration);
+        } catch (_) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      return {
+        click: () => playTone(520, 0.08, 'sine', 0.06),
+        fly: () => {
+          playTone(392, 0.11, 'triangle', 0.06);
+          setTimeout(() => playTone(587.33, 0.14, 'triangle', 0.06), 70);
+        },
+        success: () => {
+          playTone(523.25, 0.12, 'triangle', 0.08);
+          setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.08), 90);
+          setTimeout(() => playTone(783.99, 0.22, 'sine', 0.09), 180);
+        },
+        gentleWrong: () => playTone(260, 0.18, 'sawtooth', 0.045),
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(600, 0.1, 'sine', 0.06);
+          return enabled;
+        },
+        isEnabled: () => enabled
+      };
+    })();
+
+    // --- 2. CURRICULUM & MYSTERY DATA ---
+    const ARTIFACTS = [
+      {
+        id: 'golden-mask',
+        shortName: 'Golden Burial Mask',
+        title: 'Golden Funerary Mask of Tutankhamen',
+        badge: 'Clue 1 • Royal Regalia & Afterlife',
+        hotspotPos: [0, 2.35, 0.35],
+        beaconColor: 0xffd54f,
+        cameraFocus: { pos: [0, 2.55, 3.3], target: [0, 1.85, 0] },
+        sourceOrigin: 'Primary Archaeological Artifact (c. 1323 BCE, found November 1925 on the mummy)',
+        summary:
+          'Beaten solid gold inlaid with deep lapis lazuli blue glass/stone, turquoise, carnelian, and quartz eyes. It features royal cobra (uraeus) and vulture emblems of Upper and Lower Egypt and a protective spell on the back shoulders.',
+        guidedLog: {
+          whoWhat: 'Howard Carter’s archaeological team uncovered the golden funerary mask over Tutankhamen’s mummy inside the nested coffins.',
+          when: 'Ancient Egypt (New Kingdom, c. 1323 BCE); unmasked during Carter’s tomb examination in late 1925.',
+          why: 'Shows extreme royal wealth and skilled metalwork while acting as a sacred spiritual anchor so the king’s spirit could recognize its body in the afterlife.'
+        },
+        question: 'Why did ancient Egyptians place a golden mask with royal emblems and spells over the pharaoh’s face?',
+        options: [
+          {
+            text: 'To show royal authority and help the king’s spirit recognize its likeness in the afterlife',
+            correct: true,
+            feedback: 'Spot on! The mask combined pharaonic power symbols with afterlife protection.'
+          },
+          {
+            text: 'Because Tutankhamen wore it every morning to read papyrus scrolls in school',
+            correct: false,
+            feedback: 'Not quite—funerary masks were crafted specifically for burial and afterlife beliefs.'
+          },
+          {
+            text: 'Because gold was used only as cheap everyday clay by village potters',
+            correct: false,
+            feedback: 'Gold was precious and controlled by the royal court, not everyday village clay.'
+          }
+        ]
+      },
+      {
+        id: 'painted-chest-chariot',
+        shortName: 'Painted Chest & Chariot',
+        title: 'Painted Wooden Chest & Royal Chariot Relief',
+        badge: 'Clue 2 • Royal Life & Power',
+        hotspotPos: [-3.8, 1.35, 1.6],
+        beaconColor: 0xff8a65,
+        cameraFocus: { pos: [-1.6, 2.1, 4.1], target: [-4.2, 1.15, 1.5] },
+        sourceOrigin: 'Primary Tomb Objects (New Kingdom woodwork & painted gesso, KV62)',
+        summary:
+          'Decorated wooden chests and royal chariot panels depict Pharaoh Tutankhamen riding into battle or hunting desert game, alongside scenes of courtly life and royal splendor.',
+        guidedLog: {
+          whoWhat: 'Howard Carter and Arthur Callender’s team catalogued painted wooden chests and royal chariots in the tomb chambers.',
+          when: 'Ancient Egypt (c. 1323 BCE); excavated and documented in 1922–1923.',
+          why: 'Reveals how royal art celebrated pharaonic strength, military/hunting prestige, and luxury workshops—though scenes were idealized rather than casual snapshots.'
+        },
+        question: 'What should a careful historian keep in mind when looking at royal chariot or hunting scenes on tomb chests?',
+        options: [
+          {
+            text: 'They show royal power and ideals, but may exaggerate or symbolize victory rather than show an everyday photo',
+            correct: true,
+            feedback: 'Great historical thinking! Royal tomb art often idealized the king’s power and triumphs.'
+          },
+          {
+            text: 'Every single detail in a painted scene proves a real event happened every Tuesday',
+            correct: false,
+            feedback: 'Careful—tomb scenes were symbolic and celebratory, not an everyday diary.'
+          },
+          {
+            text: 'They prove ancient Egyptians had no skilled carpenters or painters',
+            correct: false,
+            feedback: 'Quite the opposite—these pieces prove extraordinary skill in joinery and pigment art.'
+          }
+        ]
+      },
+      {
+        id: 'canopic-ushabti',
+        shortName: 'Canopic Shrine & Ushabtis',
+        title: 'Canopic Alabaster Shrine & Ushabti Figures',
+        badge: 'Clue 3 • Afterlife Beliefs',
+        hotspotPos: [3.8, 1.35, 1.6],
+        beaconColor: 0x4fc3f7,
+        cameraFocus: { pos: [1.6, 2.1, 4.1], target: [4.2, 1.15, 1.5] },
+        sourceOrigin: 'Primary Funerary Equipment (Calcite/alabaster shrine & faience/wood ushabtis)',
+        summary:
+          'A gilded canopic shrine guarded four alabaster stoppered compartments holding protected organs, while dozens of small ushabti figurines were buried to act as helpers/servants in the afterlife.',
+        guidedLog: {
+          whoWhat: 'Carter’s excavation team recorded the gilded canopic chest, alabaster jars, and rows of ushabti figures in the treasury/burial area.',
+          when: 'Ancient Egypt (c. 1323 BCE); unearthed during the 1922–1923 excavation.',
+          why: 'Shows strong beliefs that the body’s parts needed protection and that helpers would assist the deceased in the afterlife.'
+        },
+        question: 'What do ushabti figures and the canopic shrine mainly help us understand?',
+        options: [
+          {
+            text: 'Ancient Egyptian beliefs about preparing and helping the deceased in the afterlife',
+            correct: true,
+            feedback: 'Exactly right! Both items point directly to funerary customs and afterlife beliefs.'
+          },
+          {
+            text: 'How modern scientists use satellites to map the Nile River',
+            correct: false,
+            feedback: 'Satellites are modern technology; ushabtis and canopic shrines belong to ancient funerary beliefs.'
+          },
+          {
+            text: 'That ancient Egyptians did not believe in preparing for death or the afterlife',
+            correct: false,
+            feedback: 'Elaborate burial equipment shows how deeply afterlife preparation mattered.'
+          }
+        ]
+      },
+      {
+        id: 'wall-murals',
+        shortName: 'Tomb Wall Murals',
+        title: 'Burial Chamber Wall Scenes: Journey & Offerings',
+        badge: 'Clue 4 • Primary Visual Source',
+        hotspotPos: [0, 2.75, -5.35],
+        beaconColor: 0xffb74d,
+        cameraFocus: { pos: [0, 2.5, -0.8], target: [0, 2.55, -5.5] },
+        sourceOrigin: 'Primary Painted Wall Murals (Painted plaster on the burial chamber walls of KV62)',
+        summary:
+          'Unlike many other royal tombs filled with dense walls of text, Tutankhamen’s burial chamber walls feature vivid painted scenes—including the Opening of the Mouth ritual, gods welcoming the king, and offering scenes.',
+        guidedLog: {
+          whoWhat: 'Recorded and photographed by Howard Carter and Harry Burton’s team inside Tutankhamen’s burial chamber.',
+          when: 'Painted c. 1323 BCE; documented by the expedition in 1923.',
+          why: 'Provides direct visual evidence of sacred rituals and beliefs about the pharaoh’s passage into the afterlife.'
+        },
+        question: 'Why are the painted walls inside the burial chamber a primary source for historians?',
+        options: [
+          {
+            text: 'They were created in ancient Egypt as part of the tomb itself, giving direct visual clues about rituals and beliefs',
+            correct: true,
+            feedback: 'Correct! Because they were made at the time of the burial, they are primary visual evidence.'
+          },
+          {
+            text: 'They were painted by Grade 5 learners last week in a classroom',
+            correct: false,
+            feedback: 'The murals are ancient Egyptian tomb paintings from over 3,300 years ago.'
+          },
+          {
+            text: 'They are modern textbooks written after reading Carter’s memoirs',
+            correct: false,
+            feedback: 'Modern books are secondary sources; the tomb murals themselves are primary sources.'
+          }
+        ]
+      },
+      {
+        id: 'carter-notes',
+        shortName: '1922 Excavation Notes',
+        title: 'Howard Carter & Lord Carnarvon’s 1922 Excavation Ledger',
+        badge: 'Clue 5 • Archaeological Record',
+        hotspotPos: [3.6, 1.15, -2.5],
+        beaconColor: 0x81c784,
+        cameraFocus: { pos: [1.5, 2.0, -0.4], target: [3.9, 1.0, -2.6] },
+        sourceOrigin: 'Primary Expedition Record (November 1922 discovery notes, object cards & photos)',
+        summary:
+          'When Howard Carter and Lord Carnarvon’s team broke through into the tomb in November 1922, Carter kept careful journals, sketches, and numbered object cards recording where each item lay before removal.',
+        guidedLog: {
+          whoWhat: 'Howard Carter, Lord Carnarvon, and their excavation team wrote diaries, lists, and object catalogue cards.',
+          when: 'November 1922 (discovery of the intact tomb entrance and antechamber) into the 1920s.',
+          why: 'Helps investigators trace where objects were found and how they were recorded—showing how archaeological evidence is gathered and catalogued.'
+        },
+        question: 'Why do archaeologists value Carter’s November 1922 excavation notes and object cards?',
+        options: [
+          {
+            text: 'They record where items were found and how the excavation happened, helping trace evidence',
+            correct: true,
+            feedback: 'Well done! Context and excavation records help historians understand what was found where.'
+          },
+          {
+            text: 'They were written by Tutankhamen himself during his reign',
+            correct: false,
+            feedback: 'Carter’s notes are from November 1922, thousands of years after Tutankhamen lived.'
+          },
+          {
+            text: 'They mean we never need to check artifacts or ask questions about bias',
+            correct: false,
+            feedback: 'Historians still examine every source carefully and check its context and limits.'
+          }
+        ]
+      }
+    ];
+
+    const CLUE_SORT_ITEMS = [
+      {
+        id: 'c1',
+        text: 'Solid gold burial mask with royal cobra & vulture emblems',
+        category: 'afterlife',
+        note: 'Protects the king’s likeness and guides his spirit in the afterlife while displaying royal status.'
+      },
+      {
+        id: 'c2',
+        text: 'Painted chariot & hunting scenes showing royal strength',
+        category: 'royal',
+        note: 'Highlights pharaonic power, skill, and royal prestige in court and campaign imagery.'
+      },
+      {
+        id: 'c3',
+        text: 'Ushabti helper figurines placed to assist in the afterlife',
+        category: 'afterlife',
+        note: 'Reflects the belief that spirit-helpers would carry out tasks in the afterlife.'
+      },
+      {
+        id: 'c4',
+        text: 'Luxury chests and fine metalwork made by royal craftsmen',
+        category: 'royal',
+        note: 'Shows royal wealth and specialized workshops supporting the pharaoh’s court.'
+      },
+      {
+        id: 'c5',
+        text: 'Canopic shrine with four stoppered compartments for organs',
+        category: 'afterlife',
+        note: 'Centers on preserving and protecting body parts for the afterlife journey.'
+      },
+      {
+        id: 'c6',
+        text: 'Pharaoh’s golden throne & rich regalia symbolizing kingship',
+        category: 'royal',
+        note: 'Communicates supreme authority and rulership over Egypt.'
+      }
+    ];
+
+    const EVIDENCE_WEIGHER_ROUNDS = [
+      {
+        id: 'w1',
+        topic: 'Comparing Claims About Afterlife Preparation',
+        claimA: {
+          label: 'Claim A',
+          text: '“The canopic shrine and ushabti figures in the tomb were connected to preparing for and assisting in the afterlife.”',
+          stronger: true,
+          reason: 'Directly supported by the funerary function of canopic jars and ushabti figurines found inside the burial.'
+        },
+        claimB: {
+          label: 'Claim B',
+          text: '“Because ushabtis are small figurines, Tutankhamen played with them as board-game dice every evening.”',
+          stronger: false,
+          reason: 'Not supported by archaeological evidence—ushabtis had a clear funerary role rather than acting as dice.'
+        }
+      },
+      {
+        id: 'w2',
+        topic: 'Comparing Claims About Tomb Wall Scenes',
+        claimA: {
+          label: 'Claim A',
+          text: '“The painted burial chamber walls give direct visual clues about sacred funerary rituals and beliefs.”',
+          stronger: true,
+          reason: 'Supported because the murals are primary paintings inside the burial chamber depicting ritual/afterlife themes.'
+        },
+        claimB: {
+          label: 'Claim B',
+          text: '“A painted tomb scene proves what every ordinary farmer ate for breakfast in every village.”',
+          stronger: false,
+          reason: 'Overreaches the evidence—royal tomb murals focus on the king and sacred beliefs, not every village meal.'
+        }
+      }
+    ];
+
+    const SOURCE_QUIZ_ITEMS = [
+      {
+        id: 'sq1',
+        statement: '1. The painted murals on Tutankhamen’s burial chamber walls (c. 1323 BCE).',
+        answer: 'primary',
+        explanation: 'Primary source: created at the time of the tomb burial, giving direct ancient visual evidence.'
+      },
+      {
+        id: 'sq2',
+        statement: '2. A Grade 5 Social Science textbook chapter explaining how archaeologists study Tutankhamen’s tomb today.',
+        answer: 'secondary',
+        explanation: 'Secondary source: written later to explain and interpret historical evidence for learners.'
+      },
+      {
+        id: 'sq3',
+        statement: '3. Howard Carter’s November 1922 excavation notebook recording the discovery steps.',
+        answer: 'primary',
+        explanation: 'Primary record of the 1922 discovery: written at the time of the excavation itself (though we still check its perspective).'
+      },
+      {
+        id: 'sq4',
+        statement: '4. A modern museum video recreating how the tomb might have looked before it was sealed.',
+        answer: 'secondary',
+        explanation: 'Secondary reconstruction: a modern interpretation built from artifacts, records, and expert knowledge.'
+      }
+    ];
+
+    const SENTENCE_STARTERS = [
+      'This artifact suggests... because...',
+      'The 1922 excavation notes show that...',
+      'However, we must be careful because...',
+      'Together, these clues help us see...'
+    ];
+
+    // --- 3. APPLICATION STATE ---
+    const state = {
+      sceneMode: 'chamber', // 'chamber' | 'gallery'
+      beaconsVisible: true,
+      activeTab: 'field-log', // 'field-log' | 'clue-board' | 'evidence-lab'
+      selectedArtifactId: null,
+      checkedAnswers: {}, // artifactId -> { selectedIdx, correct }
+      loggedClues: {}, // artifactId -> { whoWhat, when, why }
+      selectedClueId: null,
+      sortedClues: {}, // clueId -> 'royal' | 'afterlife'
+      weighedRounds: {}, // roundId -> 'A' | 'B'
+      sourceAnswers: {}, // sqId -> 'primary' | 'secondary'
+      paragraph: {
+        topic: '',
+        evidence: '',
+        explanation: '',
+        concluding: ''
+      }
+    };
+
+    // --- 4. PROCEDURAL HIGH-DPI TEXTURES FOR THREE.JS ---
+    function createSandstoneTexture(repeatX = 4, repeatY = 3) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#c89d66';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle mineral grain & desert sand mottling
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const w = 1 + Math.random() * 4;
+        const h = 1 + Math.random() * 3;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 232, 190, 0.08)' : 'rgba(72, 44, 18, 0.10)';
+        ctx.fillRect(x, y, w, h);
+      }
+
+      // Carved stone blocks & mortar joints
+      const rows = 8;
+      const rowH = 512 / rows;
+      for (let r = 0; r < rows; r++) {
+        const y = r * rowH;
+        const offset = (r % 2) * 64;
+        const cols = 4;
+        const colW = 512 / cols;
+
+        for (let c = -1; c <= cols; c++) {
+          const x = c * colW + offset;
+          ctx.strokeStyle = 'rgba(56, 33, 12, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + 1.5, y + 1.5, colW - 3, rowH - 3);
+
+          // Highlight top bevel
+          ctx.strokeStyle = 'rgba(255, 240, 205, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x + 3, y + 3);
+          ctx.lineTo(x + colW - 3, y + 3);
+          ctx.stroke();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createWallMuralTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Warm cream/ochre plaster background
+      ctx.fillStyle = '#e7cfa2';
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Subtle plaster texture
+      for (let i = 0; i < 3000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,250,235,0.08)' : 'rgba(90,55,20,0.07)';
+        ctx.fillRect(Math.random() * 1024, Math.random() * 512, 3, 2);
+      }
+
+      // Top & bottom geometric Egyptian border bands
+      const drawBorder = (yTop) => {
+        ctx.fillStyle = '#1b365d';
+        ctx.fillRect(0, yTop, 1024, 28);
+        ctx.fillStyle = '#d4a017';
+        ctx.fillRect(0, yTop + 4, 1024, 6);
+        ctx.fillRect(0, yTop + 18, 1024, 6);
+        for (let x = 16; x < 1024; x += 32) {
+          ctx.fillStyle = '#b84324';
+          ctx.fillRect(x, yTop + 10, 12, 8);
+        }
+      };
+      drawBorder(12);
+      drawBorder(472);
+
+      // Hieroglyphic column accents on left & right
+      const drawGlyphColumn = (xPos) => {
+        ctx.fillStyle = 'rgba(27, 54, 93, 0.22)';
+        ctx.fillRect(xPos - 22, 48, 44, 416);
+        ctx.strokeStyle = '#a84a28';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(xPos - 22, 48, 44, 416);
+
+        for (let y = 72; y < 440; y += 38) {
+          ctx.fillStyle = '#1b365d';
+          ctx.beginPath();
+          ctx.arc(xPos, y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(xPos - 3, y + 7, 6, 12);
+        }
+      };
+      drawGlyphColumn(56);
+      drawGlyphColumn(968);
+
+      // Central Scene 1: Offering Table & Lotus/Bread Offerings (Left-Center)
+      ctx.fillStyle = '#2d4f7c';
+      ctx.font = 'bold 20px Cinzel, serif';
+      ctx.fillText('OFFERING & JOURNEY SCENE', 120, 82);
+
+      // Offering stand
+      ctx.fillStyle = '#b84324';
+      ctx.fillRect(185, 290, 90, 14);
+      ctx.fillRect(222, 230, 16, 60);
+      ctx.fillStyle = '#d4a017';
+      ctx.beginPath();
+      ctx.ellipse(230, 226, 52, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Loaves & lotus blooms
+      ctx.fillStyle = '#c87d32';
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.arc(230 + i * 24, 210, 12, Math.PI, 0);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#2b7a78';
+      ctx.beginPath();
+      ctx.moveTo(230, 200);
+      ctx.lineTo(212, 168);
+      ctx.lineTo(230, 178);
+      ctx.lineTo(248, 168);
+      ctx.closePath();
+      ctx.fill();
+
+      // Central Scene 2: Stylized Pharaoh & Deity Figure in Profile (Right-Center)
+      const fx = 520;
+      // Solar sun disk with uraeus
+      ctx.fillStyle = '#e5a916';
+      ctx.beginPath();
+      ctx.arc(fx, 115, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#9c2b1b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Head in classic profile
+      ctx.fillStyle = '#b85d2b';
+      ctx.beginPath();
+      ctx.arc(fx, 170, 22, 0, Math.PI * 2);
+      ctx.fill();
+      // Eye
+      ctx.fillStyle = '#fffdf7';
+      ctx.beginPath();
+      ctx.ellipse(fx + 8, 167, 7, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(fx + 9, 167, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nemes headdress stripes
+      ctx.fillStyle = '#1b365d';
+      ctx.fillRect(fx - 22, 148, 44, 10);
+      ctx.fillStyle = '#e5a916';
+      ctx.fillRect(fx - 22, 158, 44, 6);
+      ctx.fillStyle = '#1b365d';
+      ctx.fillRect(fx - 24, 164, 10, 42);
+
+      // Tunic & kilt
+      ctx.fillStyle = '#fff8e7';
+      ctx.fillRect(fx - 20, 194, 40, 110);
+      ctx.fillStyle = '#d4a017';
+      ctx.fillRect(fx - 22, 265, 44, 38);
+      ctx.fillStyle = '#1b365d';
+      ctx.fillRect(fx - 22, 294, 44, 10);
+
+      // Legs
+      ctx.fillStyle = '#b85d2b';
+      ctx.fillRect(fx - 14, 304, 11, 130);
+      ctx.fillRect(fx + 4, 304, 11, 130);
+      // Sandals
+      ctx.fillStyle = '#5c3416';
+      ctx.fillRect(fx - 18, 430, 18, 8);
+      ctx.fillRect(fx + 2, 430, 18, 8);
+
+      // Sacred Ankh held by welcoming deity figure on right
+      const dx = 760;
+      ctx.fillStyle = '#2d6a7a';
+      ctx.beginPath();
+      ctx.arc(dx, 165, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f2f7f9';
+      ctx.fillRect(dx - 20, 192, 40, 112);
+      ctx.fillStyle = '#d4a017';
+      ctx.fillRect(dx - 22, 268, 44, 36);
+      ctx.fillStyle = '#2d6a7a';
+      ctx.fillRect(dx - 14, 304, 11, 130);
+      ctx.fillRect(dx + 4, 304, 11, 130);
+
+      // Ankh symbol
+      ctx.strokeStyle = '#d4a017';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(dx - 55, 205, 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(dx - 55, 216);
+      ctx.lineTo(dx - 55, 246);
+      ctx.moveTo(dx - 70, 226);
+      ctx.lineTo(dx - 40, 226);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createLedgerTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f3e5c2';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Ruled lines
+      ctx.strokeStyle = 'rgba(92, 64, 35, 0.25)';
+      ctx.lineWidth = 1.5;
+      for (let y = 70; y < 480; y += 26) {
+        ctx.beginPath();
+        ctx.moveTo(32, y);
+        ctx.lineTo(480, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#3b2310';
+      ctx.font = 'bold 22px Cinzel, serif';
+      ctx.fillText('KV62 EXCAVATION LEDGER', 42, 46);
+
+      ctx.font = 'italic 17px Lora, serif';
+      ctx.fillText('Nov 1922 — Valley of the Kings', 42, 92);
+      ctx.fillText('Carter & Carnarvon Expedition Log:', 42, 118);
+      ctx.fillText('• Step 12 cleared; sealed doorway', 42, 144);
+      ctx.fillText('• Antechamber & burial finds catalogued', 42, 170);
+      ctx.fillText('• Check source origin & context', 42, 196);
+
+      // Small sketch box
+      ctx.strokeStyle = '#7c4d20';
+      ctx.strokeRect(42, 225, 180, 120);
+      ctx.strokeStyle = '#7c4d20';
+      ctx.beginPath();
+      ctx.moveTo(65, 315);
+      ctx.lineTo(132, 250);
+      ctx.lineTo(198, 315);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // --- 5. HIGH-DPI MODAL ILLUSTRATION RENDERER ---
+    function renderArtifactModalCanvas(artifactId) {
+      const canvas = document.getElementById('modal-illustration-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Rich museum backdrop
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, w * 0.7);
+      grad.addColorStop(0, '#3b2613');
+      grad.addColorStop(1, '#140c06');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Decorative gold frame
+      ctx.strokeStyle = '#d4a017';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+
+      if (artifactId === 'golden-mask') {
+        // Golden Nemes Headdress & Face
+        ctx.fillStyle = '#1b365d';
+        ctx.beginPath();
+        ctx.moveTo(190, 95);
+        ctx.lineTo(410, 95);
+        ctx.lineTo(465, 355);
+        ctx.lineTo(395, 355);
+        ctx.lineTo(375, 225);
+        ctx.lineTo(225, 225);
+        ctx.lineTo(205, 355);
+        ctx.lineTo(135, 355);
+        ctx.closePath();
+        ctx.fill();
+
+        // Gold stripes on headdress
+        ctx.fillStyle = '#f2c94c';
+        for (let y = 112; y < 210; y += 16) {
+          ctx.fillRect(202, y, 196, 6);
+        }
+
+        // Golden face
+        ctx.fillStyle = '#e5b324';
+        ctx.beginPath();
+        ctx.ellipse(300, 205, 62, 78, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lapis & white eyes
+        [-30, 30].forEach((dx) => {
+          ctx.fillStyle = '#f9fafb';
+          ctx.beginPath();
+          ctx.ellipse(300 + dx, 192, 18, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1b365d';
+          ctx.beginPath();
+          ctx.arc(300 + dx, 192, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Royal uraeus cobra & vulture
+        ctx.fillStyle = '#d4a017';
+        ctx.beginPath();
+        ctx.arc(286, 122, 9, 0, Math.PI * 2);
+        ctx.arc(314, 122, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Broad collar
+        for (let r = 0; r < 3; r++) {
+          ctx.strokeStyle = r % 2 === 0 ? '#f2c94c' : '#2b6cb0';
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(300, 285, 85 + r * 14, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+      } else if (artifactId === 'painted-chest-chariot') {
+        // Painted Wooden Chest & Chariot Wheel
+        ctx.fillStyle = '#8b4513';
+        ctx.fillRect(85, 165, 255, 165);
+        ctx.strokeStyle = '#f2c94c';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(85, 165, 255, 165);
+
+        // Scene inside chest panel
+        ctx.fillStyle = '#e7cfa2';
+        ctx.fillRect(105, 188, 215, 118);
+        ctx.fillStyle = '#a84a28';
+        ctx.beginPath();
+        ctx.arc(165, 240, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(154, 256, 22, 36);
+
+        // Chariot wheel on right
+        ctx.strokeStyle = '#e5b324';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(435, 250, 74, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 5;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
+          ctx.beginPath();
+          ctx.moveTo(435, 250);
+          ctx.lineTo(435 + Math.cos(a) * 74, 250 + Math.sin(a) * 74);
+          ctx.stroke();
+        }
+      } else if (artifactId === 'canopic-ushabti') {
+        // Alabaster Canopic Shrine & Ushabtis
+        ctx.fillStyle = '#f3ead8';
+        ctx.fillRect(110, 130, 190, 210);
+        ctx.strokeStyle = '#d4a017';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(110, 130, 190, 210);
+
+        // 4 Stoppered compartments
+        for (let i = 0; i < 4; i++) {
+          const cx = 142 + i * 42;
+          ctx.fillStyle = '#d8c39e';
+          ctx.fillRect(cx - 12, 175, 24, 125);
+          ctx.fillStyle = '#2b6cb0';
+          ctx.beginPath();
+          ctx.arc(cx, 166, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ushabti figurines on right
+        [375, 455].forEach((ux, idx) => {
+          ctx.fillStyle = idx === 0 ? '#38b2ac' : '#e5b324';
+          ctx.beginPath();
+          ctx.ellipse(ux, 245, 24, 78, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1a202c';
+          ctx.fillRect(ux - 14, 185, 28, 7);
+        });
+      } else if (artifactId === 'wall-murals') {
+        const muralTex = createWallMuralTexture();
+        ctx.drawImage(muralTex.image, 32, 75, w - 64, h - 140);
+      } else {
+        const ledgerTex = createLedgerTexture();
+        ctx.drawImage(ledgerTex.image, 115, 25, 370, 370);
+      }
+
+      ctx.fillStyle = '#f2c94c';
+      ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('JUNIOR ARCHAEOLOGIST VISUAL INSPECTION PLATE', 28, h - 24);
+    }
+
+    // --- 6. THREE.JS 3D CHAMBER & ARTIFACT GALLERY ---
+    let scene, camera, renderer, controls;
+    let chamberLightGroup, galleryLightGroup, beaconGroup;
+    let hotspotMeshes = [];
+    let raycaster, pointer;
+    let hoveredArtifactId = null;
+    let cameraAnim = null;
+
+    function initThreeScene() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      const canvas = document.getElementById('three-canvas');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x160e07);
+      scene.fog = new THREE.FogExp2(0x160e07, 0.024);
+
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+
+      camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+      camera.position.set(0, 3.1, 7.6);
+
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+
+      controls = new THREE.OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.minDistance = 2.0;
+      controls.maxDistance = 13.5;
+      controls.target.set(0, 1.65, -0.8);
+      controls.update();
+
+      // Cancel automatic camera glide if user starts dragging
+      controls.addEventListener('start', () => {
+        cameraAnim = null;
+      });
+
+      // Procedural PBR-like textures
+      const sandstoneTex = createSandstoneTexture(4, 2.5);
+      const floorTex = createSandstoneTexture(6, 6);
+      const muralTex = createWallMuralTexture();
+      const ledgerTex = createLedgerTexture();
+
+      const sandstoneMat = new THREE.MeshStandardMaterial({
+        map: sandstoneTex,
+        roughness: 0.85,
+        metalness: 0.05
+      });
+
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: floorTex,
+        color: 0xb88952,
+        roughness: 0.9,
+        metalness: 0.04
+      });
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xe6b422,
+        roughness: 0.25,
+        metalness: 0.85
+      });
+
+      const lapisMat = new THREE.MeshStandardMaterial({
+        color: 0x1b3f7a,
+        roughness: 0.35,
+        metalness: 0.25
+      });
+
+      const alabasterMat = new THREE.MeshStandardMaterial({
+        color: 0xf4ead5,
+        roughness: 0.4,
+        metalness: 0.08
+      });
+
+      const woodMat = new THREE.MeshStandardMaterial({
+        color: 0x6e3b18,
+        roughness: 0.65,
+        metalness: 0.08
+      });
+
+      // --- CHAMBER ARCHITECTURE ---
+      // Floor
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Back Wall (North)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.5, 0.5), sandstoneMat);
+      backWall.position.set(0, 2.75, -6.2);
+      backWall.receiveShadow = true;
+      backWall.castShadow = true;
+      scene.add(backWall);
+
+      // Left & Right Walls
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.5, 14), sandstoneMat);
+      leftWall.position.set(-6.5, 2.75, 0);
+      leftWall.receiveShadow = true;
+      scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.5, 14), sandstoneMat);
+      rightWall.position.set(6.5, 2.75, 0);
+      rightWall.receiveShadow = true;
+      scene.add(rightWall);
+
+      // Carved Stone Pillars
+      [
+        [-3.2, -3.5],
+        [3.2, -3.5]
+      ].forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.85, 5.4, 0.85), sandstoneMat);
+        pillar.position.set(px, 2.7, pz);
+        pillar.castShadow = true;
+        pillar.receiveShadow = true;
+        scene.add(pillar);
+      });
+
+      // --- TOMB WALL MURAL PANEL (HOTSPOT 4) ---
+      const muralFrame = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.85, 0.14), goldMat);
+      muralFrame.position.set(0, 2.65, -5.88);
+      scene.add(muralFrame);
+
+      const muralMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.35, 2.62),
+        new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.65 })
+      );
+      muralMesh.position.set(0, 2.65, -5.79);
+      muralMesh.userData = { artifactId: 'wall-murals' };
+      scene.add(muralMesh);
+
+      // --- CENTRAL GILDED SHRINE & GOLDEN BURIAL MASK (HOTSPOT 1) ---
+      const dais = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 3.2), sandstoneMat);
+      dais.position.set(0, 0.175, 0);
+      dais.receiveShadow = true;
+      dais.castShadow = true;
+      scene.add(dais);
+
+      const shrineBase = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.15, 2.4), goldMat);
+      shrineBase.position.set(0, 0.92, 0);
+      shrineBase.castShadow = true;
+      shrineBase.receiveShadow = true;
+      scene.add(shrineBase);
+
+      // Sculpted Golden Mask Bust atop pedestal
+      const maskGroup = new THREE.Group();
+      maskGroup.position.set(0, 1.85, 0.35);
+
+      const headdress = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.88, 6), lapisMat);
+      headdress.rotation.y = Math.PI / 6;
+      headdress.scale.set(1.15, 1, 0.72);
+      headdress.castShadow = true;
+      maskGroup.add(headdress);
+
+      const facePlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.36), goldMat);
+      facePlate.position.set(0, -0.04, 0.1);
+      facePlate.castShadow = true;
+      maskGroup.add(facePlate);
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 12, 24, Math.PI), goldMat);
+      collar.rotation.z = Math.PI;
+      collar.position.set(0, -0.34, 0.12);
+      maskGroup.add(collar);
+
+      maskGroup.traverse((child) => {
+        if (child.isMesh) child.userData = { artifactId: 'golden-mask' };
+      });
+      scene.add(maskGroup);
+
+      // --- LEFT GALLERY: PAINTED WOODEN CHEST & ROYAL CHARIOT (HOTSPOT 2) ---
+      const chestGroup = new THREE.Group();
+      chestGroup.position.set(-4.3, 0, 1.6);
+      chestGroup.rotation.y = Math.PI * 0.32;
+
+      const chestBody = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.85, 0.95), woodMat);
+      chestBody.position.y = 0.65;
+      chestBody.castShadow = true;
+      chestBody.receiveShadow = true;
+      chestGroup.add(chestBody);
+
+      const chestLid = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.2, 1.0), goldMat);
+      chestLid.position.y = 1.15;
+      chestLid.castShadow = true;
+      chestGroup.add(chestLid);
+
+      // Chariot wheel prop beside chest
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 10, 24), goldMat);
+      wheel.position.set(0.95, 0.6, 0.45);
+      wheel.rotation.y = Math.PI / 2;
+      wheel.castShadow = true;
+      chestGroup.add(wheel);
+
+      chestGroup.traverse((child) => {
+        if (child.isMesh) child.userData = { artifactId: 'painted-chest-chariot' };
+      });
+      scene.add(chestGroup);
+
+      // --- RIGHT GALLERY: CANOPIC ALABASTER SHRINE & USHABTIS (HOTSPOT 3) ---
+      const canopicGroup = new THREE.Group();
+      canopicGroup.position.set(4.3, 0, 1.6);
+      canopicGroup.rotation.y = -Math.PI * 0.32;
+
+      const shrineBox = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.05, 1.25), alabasterMat);
+      shrineBox.position.y = 0.525;
+      shrineBox.castShadow = true;
+      shrineBox.receiveShadow = true;
+      canopicGroup.add(shrineBox);
+
+      const shrineTrim = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 1.3), goldMat);
+      shrineTrim.position.y = 1.08;
+      canopicGroup.add(shrineTrim);
+
+      // Two Ushabti figurines beside shrine
+      [-0.85, -0.55].forEach((ux, idx) => {
+        const ushabti = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.11, 0.52, 12),
+          idx === 0 ? lapisMat : goldMat
+        );
+        ushabti.position.set(ux, 0.26, 0.55);
+        ushabti.castShadow = true;
+        canopicGroup.add(ushabti);
+      });
+
+      canopicGroup.traverse((child) => {
+        if (child.isMesh) child.userData = { artifactId: 'canopic-ushabti' };
+      });
+      scene.add(canopicGroup);
+
+      // --- EXCAVATION TABLE & 1922 LEDGER (HOTSPOT 5) ---
+      const ledgerGroup = new THREE.Group();
+      ledgerGroup.position.set(3.9, 0, -2.5);
+      ledgerGroup.rotation.y = -0.55;
+
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 1.05), woodMat);
+      tableTop.position.y = 0.85;
+      tableTop.castShadow = true;
+      tableTop.receiveShadow = true;
+      ledgerGroup.add(tableTop);
+
+      [
+        [-0.65, -0.42],
+        [0.65, -0.42],
+        [-0.65, 0.42],
+        [0.65, 0.42]
+      ].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.1), woodMat);
+        leg.position.set(lx, 0.425, lz);
+        leg.castShadow = true;
+        ledgerGroup.add(leg);
+      });
+
+      const ledgerSheet = new THREE.Mesh(
+        new THREE.BoxGeometry(0.72, 0.04, 0.52),
+        new THREE.MeshStandardMaterial({ map: ledgerTex, roughness: 0.75 })
+      );
+      ledgerSheet.position.set(0, 0.92, 0.05);
+      ledgerSheet.castShadow = true;
+      ledgerGroup.add(ledgerSheet);
+
+      ledgerGroup.traverse((child) => {
+        if (child.isMesh) child.userData = { artifactId: 'carter-notes' };
+      });
+      scene.add(ledgerGroup);
+
+      // --- LIGHTING GROUPS (CHAMBER TORCH vs ARTIFACT GALLERY SPOTLIGHTS) ---
+      chamberLightGroup = new THREE.Group();
+      const ambientWarm = new THREE.AmbientLight(0xffdfad, 0.45);
+      chamberLightGroup.add(ambientWarm);
+
+      const torch1 = new THREE.PointLight(0xff9d3b, 2.2, 16, 1.5);
+      torch1.position.set(-3.8, 3.3, -1.5);
+      torch1.castShadow = true;
+      torch1.shadow.mapSize.set(1024, 1024);
+      chamberLightGroup.add(torch1);
+
+      const torch2 = new THREE.PointLight(0xffa94d, 2.0, 16, 1.5);
+      torch2.position.set(3.8, 3.3, -1.5);
+      chamberLightGroup.add(torch2);
+
+      const dirLight = new THREE.DirectionalLight(0xffe4b5, 1.15);
+      dirLight.position.set(2.5, 6.5, 4.5);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      chamberLightGroup.add(dirLight);
+
+      scene.add(chamberLightGroup);
+
+      galleryLightGroup = new THREE.Group();
+      galleryLightGroup.visible = false;
+      const galleryAmbient = new THREE.AmbientLight(0xfff5e4, 0.85);
+      galleryLightGroup.add(galleryAmbient);
+
+      const galleryKey = new THREE.DirectionalLight(0xffffff, 1.55);
+      galleryKey.position.set(0, 7.5, 3.0);
+      galleryKey.castShadow = true;
+      galleryLightGroup.add(galleryKey);
+
+      const galleryFill = new THREE.PointLight(0xfff0cc, 1.8, 18, 1.2);
+      galleryFill.position.set(0, 3.6, 2.5);
+      galleryLightGroup.add(galleryFill);
+
+      scene.add(galleryLightGroup);
+
+      // --- CLICKABLE 3D BEACON MARKERS ---
+      beaconGroup = new THREE.Group();
+      hotspotMeshes = [];
+
+      ARTIFACTS.forEach((art) => {
+        const markerHolder = new THREE.Group();
+        markerHolder.position.set(...art.hotspotPos);
+
+        const orb = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.16, 1),
+          new THREE.MeshStandardMaterial({
+            color: art.beaconColor,
+            emissive: art.beaconColor,
+            emissiveIntensity: 0.65,
+            roughness: 0.2
+          })
+        );
+        orb.userData = { artifactId: art.id };
+        markerHolder.add(orb);
+
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.21, 0.27, 24),
+          new THREE.MeshBasicMaterial({
+            color: art.beaconColor,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.75
+          })
+        );
+        ring.userData = { artifactId: art.id, isRing: true };
+        markerHolder.add(ring);
+
+        beaconGroup.add(markerHolder);
+        hotspotMeshes.push(orb, ring);
+      });
+
+      scene.add(beaconGroup);
+
+      // Raycasting for hover & click
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2();
+
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('click', onCanvasClick);
+      window.addEventListener('resize', onWindowResize);
+
+      animateScene();
+    }
+
+    function flyCameraTo(focusObj) {
+      SoundFX.fly();
+      cameraAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...focusObj.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...focusObj.target),
+        progress: 0
+      };
+    }
+
+    function setSceneMode(mode) {
+      state.sceneMode = mode;
+      SoundFX.click();
+      const chamberBtn = document.getElementById('mode-chamber-btn');
+      const galleryBtn = document.getElementById('mode-gallery-btn');
+
+      if (mode === 'chamber') {
+        chamberLightGroup.visible = true;
+        galleryLightGroup.visible = false;
+        scene.fog.color.setHex(0x160e07);
+        chamberBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 shadow transition cursor-pointer';
+        galleryBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-stone-800 transition cursor-pointer';
+      } else {
+        chamberLightGroup.visible = false;
+        galleryLightGroup.visible = true;
+        scene.fog.color.setHex(0x231910);
+        galleryBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 shadow transition cursor-pointer';
+        chamberBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:bg-stone-800 transition cursor-pointer';
+      }
+    }
+
+    function onPointerMove(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const targets = [...hotspotMeshes];
+      scene.traverse((obj) => {
+        if (obj.isMesh && obj.userData && obj.userData.artifactId) {
+          targets.push(obj);
+        }
+      });
+
+      const hits = raycaster.intersectObjects(targets, false);
+      const tooltip = document.getElementById('hover-tooltip');
+      const tooltipText = document.getElementById('tooltip-text');
+
+      if (hits.length > 0) {
+        const hitId = hits[0].object.userData.artifactId;
+        const art = ARTIFACTS.find((a) => a.id === hitId);
+        if (art) {
+          hoveredArtifactId = hitId;
+          renderer.domElement.style.cursor = 'pointer';
+          tooltipText.textContent = `${art.shortName} — Click to Inspect`;
+          tooltip.style.left = `${e.clientX - rect.left}px`;
+          tooltip.style.top = `${e.clientY - rect.top}px`;
+          tooltip.style.opacity = '1';
+          return;
+        }
+      }
+
+      hoveredArtifactId = null;
+      renderer.domElement.style.cursor = 'grab';
+      tooltip.style.opacity = '0';
+    }
+
+    function onCanvasClick() {
+      if (hoveredArtifactId) {
+        const art = ARTIFACTS.find((a) => a.id === hoveredArtifactId);
+        if (art) {
+          flyCameraTo(art.cameraFocus);
+          openArtifactModal(art.id);
+        }
+      }
+    }
+
+    function onWindowResize() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper || !renderer || !camera) return;
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+    }
+
+    function animateScene() {
+      requestAnimationFrame(animateScene);
+      const t = performance.now() * 0.002;
+
+      // Animate beacon orbs & face rings toward camera
+      if (beaconGroup && beaconGroup.visible) {
+        beaconGroup.children.forEach((holder, idx) => {
+          const orb = holder.children[0];
+          const ring = holder.children[1];
+          if (orb) {
+            orb.rotation.y = t + idx * 0.5;
+            orb.position.y = Math.sin(t * 1.6 + idx) * 0.06;
+          }
+          if (ring) {
+            ring.lookAt(camera.position);
+            const s = 1 + Math.sin(t * 2.2 + idx) * 0.14;
+            ring.scale.set(s, s, 1);
+          }
+        });
+      }
+
+      // Smooth camera fly-to transition
+      if (cameraAnim) {
+        cameraAnim.progress = Math.min(1, cameraAnim.progress + 0.032);
+        const ease = 1 - Math.pow(1 - cameraAnim.progress, 3);
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, ease);
+        controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, ease);
+        if (cameraAnim.progress >= 1) {
+          cameraAnim = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // --- 7. UI RENDERING & INTERACTIVITY ---
+    function renderQuickFocusPills() {
+      const container = document.getElementById('quick-focus-pills');
+      container.innerHTML = '';
+
+      ARTIFACTS.forEach((art, index) => {
+        const isLogged = Boolean(state.loggedClues[art.id]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
+          isLogged
+            ? 'bg-emerald-950/90 border-emerald-400/50 text-emerald-200 hover:bg-emerald-900'
+            : 'bg-stone-950/85 border-amber-500/35 text-amber-200 hover:bg-stone-800'
+        }`;
+        btn.innerHTML = `<span>${index + 1}.</span><span>${art.shortName}</span>${isLogged ? '<span>✓</span>' : ''}`;
+        btn.addEventListener('click', () => {
+          flyCameraTo(art.cameraFocus);
+          openArtifactModal(art.id);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderArtifactCards() {
+      const grid = document.getElementById('artifact-cards-grid');
+      grid.innerHTML = '';
+
+      ARTIFACTS.forEach((art, idx) => {
+        const logged = state.loggedClues[art.id];
+        const checked = state.checkedAnswers[art.id];
+
+        const card = document.createElement('article');
+        card.className = 'obsidian-panel rounded-2xl p-4 flex flex-col justify-between gap-3.5 hover:border-amber-400/60 transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                ${art.badge}
+              </span>
+              <span class="text-xs font-bold ${logged ? 'text-emerald-300' : 'text-amber-200/50'}">
+                ${logged ? '✓ Logged' : 'Unlogged'}
+              </span>
+            </div>
+            <h4 class="font-display text-base font-bold text-amber-200">${idx + 1}. ${art.title}</h4>
+            <p class="text-[11px] text-amber-300/80 font-medium mt-0.5">${art.sourceOrigin}</p>
+            <p class="font-serif-body text-xs sm:text-sm text-amber-100/85 mt-2 leading-relaxed line-clamp-3">
+              ${art.summary}
+            </p>
+          </div>
+
+          <div class="pt-2 border-t border-amber-500/15 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-amber-200/75">Mystery Check:</span>
+              <span class="font-bold ${checked && checked.correct ? 'text-emerald-300' : 'text-amber-300'}">
+                ${checked && checked.correct ? 'Passed ★' : 'Ready to Check'}
+              </span>
+            </div>
+            ${
+              logged
+                ? `<div class="rounded-xl bg-stone-950/75 border border-amber-500/20 p-2.5 text-xs text-amber-100/90 space-y-1">
+                    <div><strong class="text-amber-300">Who/What:</strong> ${escapeHtml(logged.whoWhat)}</div>
+                    <div><strong class="text-amber-300">When:</strong> ${escapeHtml(logged.when)}</div>
+                    <div><strong class="text-amber-300">Why It Matters:</strong> ${escapeHtml(logged.why)}</div>
+                   </div>`
+                : ''
+            }
+            <div class="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                data-inspect-id="${art.id}"
+                class="inspect-btn flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition cursor-pointer"
+              >
+                🔍 Inspect & Log Clue
+              </button>
+              <button
+                type="button"
+                data-focus-id="${art.id}"
+                class="focus-btn py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold text-xs transition cursor-pointer"
+                title="Fly 3D camera to this clue"
+              >
+                3D View
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.inspect-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-inspect-id');
+          const art = ARTIFACTS.find((a) => a.id === id);
+          if (art) flyCameraTo(art.cameraFocus);
+          openArtifactModal(id);
+        });
+      });
+
+      grid.querySelectorAll('.focus-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-focus-id');
+          const art = ARTIFACTS.find((a) => a.id === id);
+          if (art) flyCameraTo(art.cameraFocus);
+        });
+      });
+    }
+
+    function openArtifactModal(artifactId) {
+      const art = ARTIFACTS.find((a) => a.id === artifactId);
+      if (!art) return;
+      state.selectedArtifactId = artifactId;
+      SoundFX.click();
+
+      const idx = ARTIFACTS.findIndex((a) => a.id === artifactId);
+      document.getElementById('modal-badge').textContent = `Clue ${idx + 1} of ${ARTIFACTS.length}`;
+      document.getElementById('modal-title').textContent = art.title;
+      document.getElementById('modal-source-type').textContent = art.sourceOrigin;
+      document.getElementById('modal-description').textContent = art.summary;
+
+      renderArtifactModalCanvas(artifactId);
+
+      // Render Mystery Check question
+      document.getElementById('modal-question-text').textContent = art.question;
+      const optionsList = document.getElementById('modal-options-list');
+      const feedbackBox = document.getElementById('modal-check-feedback');
+      const checkStatus = document.getElementById('modal-check-status');
+      feedbackBox.className = 'hidden mt-3 rounded-xl p-3 text-xs font-medium';
+      optionsList.innerHTML = '';
+
+      const priorCheck = state.checkedAnswers[artifactId];
+      checkStatus.textContent = priorCheck && priorCheck.correct ? '✓ Passed' : 'Select an answer';
+      checkStatus.className = `text-xs font-bold ${priorCheck && priorCheck.correct ? 'text-emerald-700' : 'text-amber-900'}`;
+
+      art.options.forEach((opt, optIdx) => {
+        const optBtn = document.createElement('button');
+        optBtn.type = 'button';
+        const isPicked = priorCheck && priorCheck.selectedIdx === optIdx;
+        optBtn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer ${
+          isPicked
+            ? opt.correct
+              ? 'bg-emerald-100 border-emerald-600 text-emerald-950 font-bold'
+              : 'bg-rose-100 border-rose-500 text-rose-950'
+            : 'bg-amber-50/60 hover:bg-amber-100/80 border-amber-900/20 text-stone-900'
+        }`;
+        optBtn.textContent = opt.text;
+
+        optBtn.addEventListener('click', () => {
+          state.checkedAnswers[artifactId] = { selectedIdx: optIdx, correct: opt.correct };
+          feedbackBox.classList.remove('hidden');
+          if (opt.correct) {
+            SoundFX.success();
+            feedbackBox.className = 'mt-3 rounded-xl p-3 text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-400';
+            feedbackBox.textContent = `✓ ${opt.feedback}`;
+            checkStatus.textContent = '✓ Passed';
+            checkStatus.className = 'text-xs font-bold text-emerald-700';
+          } else {
+            SoundFX.gentleWrong();
+            feedbackBox.className = 'mt-3 rounded-xl p-3 text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+            feedbackBox.textContent = `↻ ${opt.feedback}`;
+          }
+          // Refresh option highlights
+          optionsList.querySelectorAll('button').forEach((b, bIdx) => {
+            b.className = 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-amber-50/60 hover:bg-amber-100/80 border-amber-900/20 text-stone-900';
+            if (bIdx === optIdx) {
+              b.className = opt.correct
+                ? 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition cursor-pointer bg-emerald-100 border-emerald-600 text-emerald-950 font-bold'
+                : 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition cursor-pointer bg-rose-100 border-rose-500 text-rose-950';
+            }
+          });
+          updateProgressHUD();
+          renderArtifactCards();
+        });
+
+        optionsList.appendChild(optBtn);
+      });
+
+      if (priorCheck) {
+        const pickedOpt = art.options[priorCheck.selectedIdx];
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = pickedOpt.correct
+          ? 'mt-3 rounded-xl p-3 text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-400'
+          : 'mt-3 rounded-xl p-3 text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-400';
+        feedbackBox.textContent = `${pickedOpt.correct ? '✓' : '↻'} ${pickedOpt.feedback}`;
+      }
+
+      // Populate Field Log fields
+      const existingLog = state.loggedClues[artifactId];
+      document.getElementById('log-who-what').value = existingLog ? existingLog.whoWhat : '';
+      document.getElementById('log-when').value = existingLog ? existingLog.when : '';
+      document.getElementById('log-why').value = existingLog ? existingLog.why : '';
+      document.getElementById('modal-logged-badge').classList.toggle('hidden', !existingLog);
+
+      const modal = document.getElementById('inspect-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeArtifactModal() {
+      const modal = document.getElementById('inspect-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.selectedArtifactId = null;
+    }
+
+    function updateProgressHUD() {
+      const loggedCount = Object.keys(state.loggedClues).length;
+      const total = ARTIFACTS.length;
+      const passedCount = Object.values(state.checkedAnswers).filter((v) => v && v.correct).length;
+
+      document.getElementById('header-clues-count').textContent = loggedCount;
+      document.getElementById('header-clues-total').textContent = total;
+      document.getElementById('header-progress-bar').style.width = `${(loggedCount / total) * 100}%`;
+
+      document.getElementById('checks-passed-count').textContent = passedCount;
+      document.getElementById('checks-progress-bar').style.width = `${(passedCount / total) * 100}%`;
+
+      const unlockBtn = document.getElementById('unlock-deduction-btn');
+      const deductionNote = document.getElementById('mystery-deduction-text');
+      const statusBadge = document.getElementById('mystery-status-badge');
+
+      const readyToUnlock = loggedCount >= 3 && passedCount >= 3;
+      if (readyToUnlock) {
+        unlockBtn.disabled = false;
+        unlockBtn.className =
+          'mt-3 w-full py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-stone-950 shadow cursor-pointer transition';
+        unlockBtn.textContent = '🔓 View Royal Deduction';
+        deductionNote.textContent = 'You have gathered strong evidence! Open your Junior Archaeologist Royal Deduction below.';
+      } else {
+        unlockBtn.disabled = true;
+        unlockBtn.className =
+          'mt-3 w-full py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300/50 border border-amber-500/25 cursor-not-allowed transition';
+        unlockBtn.textContent = '🔒 Log ≥3 Clues & Pass ≥3 Checks';
+      }
+
+      if (loggedCount === total && passedCount === total) {
+        statusBadge.textContent = '★ Master Junior Archaeologist';
+        statusBadge.className =
+          'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+      }
+    }
+
+    // --- TAB 2: CLUE BOARD & EVIDENCE WEIGHER ---
+    function renderClueBoard() {
+      const poolEl = document.getElementById('clue-pool-list');
+      const royalBin = document.getElementById('bin-royal');
+      const afterlifeBin = document.getElementById('bin-afterlife');
+      poolEl.innerHTML = '';
+      royalBin.innerHTML = '';
+      afterlifeBin.innerHTML = '';
+
+      let sortedCount = 0;
+
+      CLUE_SORT_ITEMS.forEach((item) => {
+        const placedBin = state.sortedClues[item.id];
+        if (placedBin) sortedCount++;
+
+        const isSelected = state.selectedClueId === item.id;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2.5 text-xs border transition cursor-pointer ${
+          isSelected
+            ? 'bg-amber-400/20 border-amber-300 text-amber-100 ring-2 ring-amber-300/50'
+            : 'bg-stone-950/85 hover:bg-stone-900 border-amber-500/25 text-amber-100/90'
+        }`;
+        card.innerHTML = `
+          <div class="font-semibold leading-snug">${item.text}</div>
+          ${
+            placedBin
+              ? `<div class="mt-1 text-[11px] ${
+                  placedBin === item.category ? 'text-emerald-300' : 'text-amber-300'
+                }">
+                  ${placedBin === item.category ? '✓ Matches:' : 'Placed in:'} ${
+                  placedBin === 'royal' ? 'Royal Life' : 'Afterlife Beliefs'
+                }
+                 </div>`
+              : `<div class="mt-1 text-[11px] text-amber-300/70">Click to select</div>`
+          }
+        `;
+
+        card.addEventListener('click', () => {
+          SoundFX.click();
+          state.selectedClueId = state.selectedClueId === item.id ? null : item.id;
+          renderClueBoard();
+        });
+
+        if (!placedBin) {
+          poolEl.appendChild(card);
+        } else if (placedBin === 'royal') {
+          royalBin.appendChild(card);
+        } else {
+          afterlifeBin.appendChild(card);
+        }
+      });
+
+      if (royalBin.children.length === 0) {
+        royalBin.innerHTML = '<p class="text-xs text-amber-200/45 italic p-2">No clues placed here yet.</p>';
+      }
+      if (afterlifeBin.children.length === 0) {
+        afterlifeBin.innerHTML = '<p class="text-xs text-amber-200/45 italic p-2">No clues placed here yet.</p>';
+      }
+
+      document.getElementById('sorted-clues-count').textContent = sortedCount;
+      document.getElementById('sorted-clues-total').textContent = CLUE_SORT_ITEMS.length;
+    }
+
+    function assignSelectedClueToBin(binName) {
+      if (!state.selectedClueId) {
+        const fb = document.getElementById('clue-sort-feedback');
+        fb.classList.remove('hidden');
+        fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm font-medium bg-amber-950/80 border border-amber-400/40 text-amber-200';
+        fb.textContent = 'Select a clue card from the pool first, then click "+ Place Clue Here".';
+        return;
+      }
+
+      const clue = CLUE_SORT_ITEMS.find((c) => c.id === state.selectedClueId);
+      state.sortedClues[clue.id] = binName;
+      state.selectedClueId = null;
+
+      const fb = document.getElementById('clue-sort-feedback');
+      fb.classList.remove('hidden');
+      if (clue.category === binName) {
+        SoundFX.success();
+        fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm font-medium bg-emerald-950/80 border border-emerald-400/40 text-emerald-200';
+        fb.textContent = `✓ Strong link: ${clue.note}`;
+      } else {
+        SoundFX.gentleWrong();
+        fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm font-medium bg-amber-950/80 border border-amber-400/40 text-amber-200';
+        fb.textContent = `↻ Think about its main purpose: ${clue.note}`;
+      }
+
+      renderClueBoard();
+    }
+
+    function renderEvidenceWeigher() {
+      const container = document.getElementById('evidence-weigher-container');
+      container.innerHTML = '';
+
+      EVIDENCE_WEIGHER_ROUNDS.forEach((round) => {
+        const picked = state.weighedRounds[round.id];
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-stone-900/80 border border-amber-500/25 p-4 space-y-3';
+        card.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">${round.topic}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-round="${round.id}"
+              data-choice="A"
+              class="weigh-btn text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                picked === 'A'
+                  ? 'bg-amber-500/20 border-amber-300 text-amber-100'
+                  : 'bg-stone-950/80 hover:bg-stone-900 border-amber-500/25 text-amber-100/90'
+              }"
+            >
+              <div class="text-xs font-bold text-amber-300 mb-1">${round.claimA.label}</div>
+              <p class="font-serif-body text-xs sm:text-sm leading-relaxed">${round.claimA.text}</p>
+            </button>
+
+            <button
+              type="button"
+              data-round="${round.id}"
+              data-choice="B"
+              class="weigh-btn text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                picked === 'B'
+                  ? 'bg-amber-500/20 border-amber-300 text-amber-100'
+                  : 'bg-stone-950/80 hover:bg-stone-900 border-amber-500/25 text-amber-100/90'
+              }"
+            >
+              <div class="text-xs font-bold text-amber-300 mb-1">${round.claimB.label}</div>
+              <p class="font-serif-body text-xs sm:text-sm leading-relaxed">${round.claimB.text}</p>
+            </button>
+          </div>
+          <div id="weigh-fb-${round.id}" class="${
+            picked ? '' : 'hidden'
+          } rounded-xl p-3 text-xs sm:text-sm ${
+            picked === 'A'
+              ? 'bg-emerald-950/80 border border-emerald-400/40 text-emerald-200'
+              : 'bg-amber-950/80 border border-amber-400/40 text-amber-200'
+          }">
+            ${
+              picked === 'A'
+                ? `✓ Stronger direct support: ${round.claimA.reason}`
+                : picked === 'B'
+                ? `↻ Careful weighing: ${round.claimB.reason} (${round.claimA.reason})`
+                : ''
+            }
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.weigh-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rId = btn.getAttribute('data-round');
+          const choice = btn.getAttribute('data-choice');
+          state.weighedRounds[rId] = choice;
+          if (choice === 'A') SoundFX.success();
+          else SoundFX.gentleWrong();
+          renderEvidenceWeigher();
+        });
+      });
+    }
+
+    // --- TAB 3: EVIDENCE & STRUCTURED PARAGRAPH LAB ---
+    function renderSourceQuiz() {
+      const list = document.getElementById('source-quiz-list');
+      list.innerHTML = '';
+
+      SOURCE_QUIZ_ITEMS.forEach((item) => {
+        const chosen = state.sourceAnswers[item.id];
+        const box = document.createElement('div');
+        box.className = 'rounded-2xl bg-stone-900/85 border border-amber-500/25 p-4 flex flex-col justify-between gap-3';
+        box.innerHTML = `
+          <div>
+            <p class="font-serif-body text-xs sm:text-sm text-amber-100 font-medium leading-relaxed">${item.statement}</p>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-sq="${item.id}"
+                data-val="primary"
+                class="sq-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  chosen === 'primary'
+                    ? item.answer === 'primary'
+                      ? 'bg-emerald-500 text-stone-950 border-emerald-300'
+                      : 'bg-rose-500/80 text-white border-rose-300'
+                    : 'bg-stone-950 hover:bg-stone-800 text-amber-200 border-amber-500/30'
+                }"
+              >
+                Primary Source
+              </button>
+              <button
+                type="button"
+                data-sq="${item.id}"
+                data-val="secondary"
+                class="sq-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  chosen === 'secondary'
+                    ? item.answer === 'secondary'
+                      ? 'bg-emerald-500 text-stone-950 border-emerald-300'
+                      : 'bg-rose-500/80 text-white border-rose-300'
+                    : 'bg-stone-950 hover:bg-stone-800 text-amber-200 border-amber-500/30'
+                }"
+              >
+                Secondary / Later
+              </button>
+            </div>
+            ${
+              chosen
+                ? `<p class="mt-2.5 text-xs ${
+                    chosen === item.answer ? 'text-emerald-300' : 'text-amber-200'
+                  } leading-relaxed">${chosen === item.answer ? '✓ ' : '↻ '}${item.explanation}</p>`
+                : ''
+            }
+          </div>
+        `;
+        list.appendChild(box);
+      });
+
+      list.querySelectorAll('.sq-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sqId = btn.getAttribute('data-sq');
+          const val = btn.getAttribute('data-val');
+          const target = SOURCE_QUIZ_ITEMS.find((x) => x.id === sqId);
+          state.sourceAnswers[sqId] = val;
+          if (target && target.answer === val) SoundFX.success();
+          else SoundFX.gentleWrong();
+          renderSourceQuiz();
+        });
+      });
+    }
+
+    function renderSentenceStarters() {
+      const bar = document.getElementById('sentence-starters-bar');
+      bar.innerHTML = '';
+
+      SENTENCE_STARTERS.forEach((starter) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className =
+          'px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 text-xs font-semibold transition cursor-pointer';
+        chip.textContent = `+ ${starter}`;
+        chip.addEventListener('click', () => {
+          SoundFX.click();
+          const discInput = document.getElementById('discussion-response-input');
+          const current = discInput.value.trim();
+          discInput.value = current ? `${current} ${starter}` : starter;
+          discInput.focus();
+        });
+        bar.appendChild(chip);
+      });
+    }
+
+    function updateParagraphPreview() {
+      const topic = document.getElementById('para-topic').value.trim();
+      const evidence = document.getElementById('para-evidence').value.trim();
+      const explanation = document.getElementById('para-explanation').value.trim();
+      const concluding = document.getElementById('para-concluding').value.trim();
+
+      state.paragraph = { topic, evidence, explanation, concluding };
+
+      const parts = [topic, evidence, explanation, concluding].filter(Boolean);
+      const combined = parts.join(' ');
+      const previewEl = document.getElementById('live-paragraph-preview');
+      const wordCountEl = document.getElementById('para-word-count');
+
+      if (combined) {
+        previewEl.textContent = combined;
+      } else {
+        previewEl.textContent = 'Your structured historical paragraph will appear here as you type in the four boxes...';
+      }
+
+      const words = combined ? combined.split(/\s+/).length : 0;
+      wordCountEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+
+      // Update checklist indicators
+      const setCheck = (id, ok) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = `flex items-center gap-2 ${ok ? 'text-emerald-800 font-semibold' : 'text-stone-600'}`;
+        el.firstElementChild.textContent = ok ? '☑' : '☐';
+      };
+
+      setCheck('chk-topic', topic.length >= 12);
+      setCheck('chk-evidence', evidence.length >= 12);
+      setCheck('chk-explanation', explanation.length >= 12);
+      setCheck('chk-conclusion', concluding.length >= 10);
+    }
+
+    function buildInvestigationSummaryText() {
+      const lines = [
+        "TUTANKHAMEN'S TOMB: ARCHAEOLOGICAL INVESTIGATION (WEEKS 7–8)",
+        '==============================================================',
+        `Clues Logged: ${Object.keys(state.loggedClues).length} / ${ARTIFACTS.length}`,
+        `Mystery Checks Passed: ${Object.values(state.checkedAnswers).filter((x) => x && x.correct).length} / ${ARTIFACTS.length}`,
+        '',
+        'FIELD LOG ENTRIES:'
+      ];
+
+      ARTIFACTS.forEach((art, idx) => {
+        const entry = state.loggedClues[art.id];
+        lines.push(`${idx + 1}. ${art.title}`);
+        if (entry) {
+          lines.push(`   - Who Found What: ${entry.whoWhat}`);
+          lines.push(`   - When: ${entry.when}`);
+          lines.push(`   - Why It Matters: ${entry.why}`);
+        } else {
+          lines.push('   - [Not logged yet]');
+        }
+      });
+
+      const disc = document.getElementById('discussion-response-input').value.trim();
+      if (disc) {
+        lines.push('', 'EVIDENCE DISCUSSION NOTE:', disc);
+      }
+
+      const para = [
+        state.paragraph.topic,
+        state.paragraph.evidence,
+        state.paragraph.explanation,
+        state.paragraph.concluding
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      lines.push('', 'STRUCTURED HISTORICAL PARAGRAPH:', para || '[Draft in progress]');
+      return lines.join('\n');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- 8. EVENT BINDINGS & INITIALIZATION ---
+    function bindEvents() {
+      // Top sound toggle
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        const on = SoundFX.toggle();
+        document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      });
+
+      // 3D Camera & Mode controls
+      document.getElementById('mode-chamber-btn').addEventListener('click', () => setSceneMode('chamber'));
+      document.getElementById('mode-gallery-btn').addEventListener('click', () => setSceneMode('gallery'));
+
+      document.getElementById('reset-camera-btn').addEventListener('click', () => {
+        flyCameraTo({ pos: [0, 3.1, 7.6], target: [0, 1.65, -0.8] });
+      });
+
+      document.getElementById('toggle-beacons-btn').addEventListener('click', () => {
+        SoundFX.click();
+        state.beaconsVisible = !state.beaconsVisible;
+        beaconGroup.visible = state.beaconsVisible;
+        document.getElementById('beacon-label').textContent = state.beaconsVisible ? '✨ Beacons: ON' : '✨ Beacons: OFF';
+      });
+
+      // Main workspace tabs
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const tab = btn.getAttribute('data-tab');
+          state.activeTab = tab;
+
+          document.querySelectorAll('.main-tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-tab') === tab;
+            b.className = active
+              ? 'main-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-stone-950 shadow transition cursor-pointer'
+              : 'main-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-stone-800 transition cursor-pointer';
+          });
+
+          document.querySelectorAll('.tab-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+          });
+        });
+      });
+
+      // Unlock deduction button
+      document.getElementById('unlock-deduction-btn').addEventListener('click', () => {
+        SoundFX.success();
+        const box = document.getElementById('royal-deduction-box');
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      // Modal controls
+      document.getElementById('close-modal-btn').addEventListener('click', closeArtifactModal);
+      document.getElementById('inspect-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'inspect-modal') closeArtifactModal();
+      });
+
+      document.getElementById('fill-guided-clue-btn').addEventListener('click', () => {
+        if (!state.selectedArtifactId) return;
+        SoundFX.click();
+        const art = ARTIFACTS.find((a) => a.id === state.selectedArtifactId);
+        if (!art) return;
+        document.getElementById('log-who-what').value = art.guidedLog.whoWhat;
+        document.getElementById('log-when').value = art.guidedLog.when;
+        document.getElementById('log-why').value = art.guidedLog.why;
+      });
+
+      document.getElementById('save-clue-log-btn').addEventListener('click', () => {
+        if (!state.selectedArtifactId) return;
+        const whoWhat = document.getElementById('log-who-what').value.trim();
+        const when = document.getElementById('log-when').value.trim();
+        const why = document.getElementById('log-why').value.trim();
+
+        if (!whoWhat || !when || !why) {
+          SoundFX.gentleWrong();
+          document.getElementById('log-who-what').focus();
+          return;
+        }
+
+        SoundFX.success();
+        state.loggedClues[state.selectedArtifactId] = { whoWhat, when, why };
+        document.getElementById('modal-logged-badge').classList.remove('hidden');
+        updateProgressHUD();
+        renderArtifactCards();
+        renderQuickFocusPills();
+      });
+
+      // Clue Board bin buttons
+      document.querySelectorAll('.assign-bin-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          assignSelectedClueToBin(btn.getAttribute('data-bin'));
+        });
+      });
+
+      // Paragraph inputs
+      ['para-topic', 'para-evidence', 'para-explanation', 'para-concluding'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateParagraphPreview);
+      });
+
+      document.getElementById('load-model-paragraph-btn').addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('para-topic').value =
+          'Objects, murals, and 1922 records from Tutankhamen’s tomb show both royal status and ancient Egyptian afterlife beliefs.';
+        document.getElementById('para-evidence').value =
+          'For example, the golden burial mask, canopic shrine, ushabtis, painted chest/chariot scenes, and Howard Carter’s November 1922 excavation notes provide rich evidence.';
+        document.getElementById('para-explanation').value =
+          'Together, these clues point to royal authority and preparation for the afterlife, while Carter’s records help trace where items were found—though historians still check limits such as idealized or symbolic tomb art.';
+        document.getElementById('para-concluding').value =
+          'Carefully weighing these sources helps learners build accurate conclusions about ancient Egypt.';
+        updateParagraphPreview();
+      });
+
+      document.getElementById('clear-paragraph-btn').addEventListener('click', () => {
+        SoundFX.click();
+        ['para-topic', 'para-evidence', 'para-explanation', 'para-concluding'].forEach((id) => {
+          document.getElementById(id).value = '';
+        });
+        updateParagraphPreview();
+      });
+
+      // Copy & Download summary
+      document.getElementById('copy-summary-btn').addEventListener('click', () => {
+        const text = buildInvestigationSummaryText();
+        const banner = document.getElementById('copy-feedback-banner');
+        let copied = false;
+
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = text;
+          tempArea.style.position = 'fixed';
+          tempArea.style.opacity = '0';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(tempArea);
+        } catch (_) {
+          copied = false;
+        }
+
+        if (copied) {
+          SoundFX.success();
+          banner.className =
+            'text-xs font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 rounded-xl px-3 py-2';
+          banner.textContent = '✓ Copied your full investigation & paragraph summary to clipboard!';
+        } else {
+          SoundFX.click();
+          banner.className =
+            'text-xs font-semibold text-amber-200 bg-amber-950/80 border border-amber-500/40 rounded-xl px-3 py-2';
+          banner.textContent = 'Summary prepared—use "Save .TXT" to download your work directly.';
+        }
+      });
+
+      document.getElementById('download-summary-btn').addEventListener('click', () => {
+        SoundFX.click();
+        const text = buildInvestigationSummaryText();
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tutankhamen-archaeological-investigation.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        initThreeScene();
+      } catch (err) {
+        const wrapper = document.getElementById('canvas-wrapper');
+        if (wrapper) {
+          wrapper.innerHTML = `<div class="p-6 text-center text-amber-200">Unable to initialize 3D WebGL viewport on this device. You can still complete the Junior Archaeologist Mystery Lab below!</div>`;
+        }
+      }
+
+      bindEvents();
+      renderQuickFocusPills();
+      renderArtifactCards();
+      renderClueBoard();
+      renderEvidenceWeigher();
+      renderSourceQuiz();
+      renderSentenceStarters();
+      updateParagraphPreview();
+      updateProgressHUD();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monuments, Hieroglyphics, Maths &amp; Medicine Hub — Grade 5 CAPS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel for museum titles & Inter for high legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sandstone: {
+              50: '#fdf9f0',
+              100: '#f7eedc',
+              200: '#ebd8b5',
+              300: '#d8bc8a',
+              800: '#4a351d',
+              900: '#261a0d',
+            },
+            nile: {
+              600: '#166578',
+              700: '#124e5e',
+              800: '#0d3744',
+              900: '#08222b',
+            },
+            ochre: {
+              400: '#f5b942',
+              500: '#d6921d',
+              600: '#a86d0c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #171009;
+    }
+    .font-museum { font-family: 'Cinzel', serif; }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glass-papyrus {
+      background: rgba(251, 244, 229, 0.91);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(173, 122, 48, 0.42);
+      box-shadow: 0 12px 28px rgba(15, 10, 4, 0.35);
+    }
+
+    .glass-nile {
+      background: rgba(11, 37, 46, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      box-shadow: 0 12px 28px rgba(4, 12, 16, 0.5);
+    }
+
+    .zone-marker {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      z-index: 15;
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+    .zone-marker:hover {
+      transform: translate(-50%, -110%) scale(1.06);
+      z-index: 25;
+    }
+
+    @keyframes softRing {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      70% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .marker-ring::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      border: 2px solid #f5b942;
+      animation: softRing 2.2s infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(215, 190, 145, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(145, 102, 42, 0.55); border-radius: 9999px; }
+  </style>
+
+  <!-- Three.js Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="text-sandstone-900">
+
+  <!-- Full-Viewport 3D Canvas -->
+  <div id="scene-container"></div>
+
+  <!-- Projected 3D Interactive Zone Pins -->
+  <div id="pins-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- Fallback / Error Banner (Used if WebGL or CDN has an issue) -->
+  <div id="fallback-box" class="fixed inset-4 z-50 hidden items-center justify-center">
+    <div class="glass-papyrus rounded-3xl max-w-md w-full p-6 text-center border-2 border-ochre-500">
+      <h2 class="font-museum text-lg font-bold text-nile-900 mb-2">3D Viewport Fallback</h2>
+      <p id="fallback-reason" class="text-xs text-sandstone-800 mb-4 leading-relaxed">
+        WebGL could not be initialized on this device. You can still explore the stations and CAPS Source &amp; Paragraph Lab below.
+      </p>
+      <button id="btn-fallback-lab" class="px-4 py-2 rounded-xl bg-nile-800 text-ochre-400 text-xs font-bold">
+        Open CAPS Lab
+      </button>
+    </div>
+  </div>
+
+  <!-- TOP HUD BAR -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Title & Curriculum Badge -->
+    <div class="glass-papyrus rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+      <div class="w-9 h-9 rounded-xl bg-nile-800 text-ochre-400 flex items-center justify-center font-museum font-bold text-base shrink-0 shadow">
+        𓂀
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-museum text-xs sm:text-sm md:text-base font-bold text-nile-900 leading-tight">
+            Monuments, Hieroglyphics, Maths &amp; Medicine Hub
+          </h1>
+          <span class="hidden lg:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-nile-800 text-ochre-400">
+            CAPS Gr 5 • Weeks 5–6
+          </span>
+        </div>
+        <p class="text-[11px] text-sandstone-800 leading-tight">
+          Ancient Egypt in Africa • Interactive 3D Learning &amp; Assessment Hub
+        </p>
+      </div>
+    </div>
+
+    <!-- Mastery & Progress Summary -->
+    <div class="glass-papyrus rounded-2xl px-3 py-1.5 flex items-center gap-3 sm:gap-4 pointer-events-auto">
+      <div class="text-center" title="Completed Station Challenges">
+        <div class="text-[9px] uppercase tracking-wider font-bold text-sandstone-800">Stations</div>
+        <div id="hud-stations" class="text-xs sm:text-sm font-bold text-nile-800">0 / 3</div>
+      </div>
+      <div class="w-px h-6 bg-sandstone-300"></div>
+      <div class="text-center" title="Hub Mastery Score">
+        <div class="text-[9px] uppercase tracking-wider font-bold text-sandstone-800">Hub Points</div>
+        <div id="hud-points" class="text-xs sm:text-sm font-bold text-ochre-600">0 pts</div>
+      </div>
+      <div class="w-px h-6 bg-sandstone-300"></div>
+      <div class="text-center" title="CAPS Source & Paragraph Score">
+        <div class="text-[9px] uppercase tracking-wider font-bold text-sandstone-800">CAPS Lab</div>
+        <div id="hud-caps" class="text-xs sm:text-sm font-bold text-emerald-700">0 / 10</div>
+      </div>
+    </div>
+
+    <!-- Primary Hub Mode & Graphics Quality Controls -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-open-hub" class="px-3 py-2 rounded-2xl bg-nile-800 hover:bg-nile-700 text-ochre-400 text-xs font-bold flex items-center gap-1.5 shadow-lg transition">
+        <span>🏛️</span>
+        <span>Station Challenges</span>
+      </button>
+
+      <button id="btn-open-caps" class="px-3 py-2 rounded-2xl bg-gradient-to-r from-ochre-500 to-ochre-400 hover:brightness-105 text-sandstone-900 text-xs font-bold flex items-center gap-1.5 shadow-lg transition">
+        <span>📝</span>
+        <span>CAPS Lab</span>
+      </button>
+
+      <button id="btn-quality-toggle" class="glass-papyrus hover:bg-sandstone-50 px-2.5 py-2 rounded-2xl text-xs font-bold text-nile-900 transition" title="Switch Graphics Quality">
+        ✨ <span id="quality-label">High</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST FEEDBACK BANNER -->
+  <div id="toast-bar" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 max-w-md w-[92%] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div class="glass-nile text-sandstone-50 rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-2xl">
+      <span id="toast-emoji" class="text-lg">🏺</span>
+      <div class="text-xs leading-snug">
+        <div id="toast-title" class="font-bold text-ochre-400 uppercase tracking-wide text-[10px]">Hub Update</div>
+        <div id="toast-msg" class="text-sandstone-100 mt-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CAMERA CONTROLS DOCK -->
+  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-4xl glass-papyrus rounded-2xl px-2.5 py-2 pointer-events-auto">
+    <div class="flex items-center justify-between gap-1.5 overflow-x-auto">
+      <button data-cam="overview" class="cam-btn flex-1 min-w-[92px] py-1.5 px-2 rounded-xl text-[11px] font-bold bg-nile-800 text-ochre-400 transition">
+        🗺️ Overview Hub
+      </button>
+      <button data-cam="monuments" class="cam-btn flex-1 min-w-[106px] py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 transition">
+        🔺 Monuments &amp; Sphinx
+      </button>
+      <button data-cam="scribes" class="cam-btn flex-1 min-w-[108px] py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 transition">
+        📜 Scribes, Maths &amp; Sky
+      </button>
+      <button data-cam="healing" class="cam-btn flex-1 min-w-[96px] py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 transition">
+        ⚕️ Healing House
+      </button>
+      <button id="btn-eye-level" class="py-1.5 px-3 rounded-xl text-[11px] font-bold bg-ochre-500/25 hover:bg-ochre-500/40 border border-ochre-600/40 text-nile-900 transition shrink-0">
+        👁️ Eye-Level
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL / DRAWER 1: INTERACTIVE 3-STATION CHALLENGE HUB -->
+  <div id="hub-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-5">
+    <div class="glass-papyrus rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-ochre-500">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-sandstone-300 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-ochre-600">
+            Weeks 5–6 • Interactive Historical Challenges
+          </span>
+          <h2 class="font-museum text-lg sm:text-2xl font-bold text-nile-900">
+            Ancient Egyptian Knowledge &amp; Monuments Hub
+          </h2>
+        </div>
+        <button id="close-hub-modal" class="w-8 h-8 rounded-xl bg-sandstone-200 hover:bg-sandstone-300 text-sandstone-900 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- 3 Station Selector Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
+        <button data-station="A" class="st-tab p-3 rounded-2xl bg-nile-800 text-ochre-400 text-left transition shadow">
+          <div class="text-xs font-bold">Station A: Monuments &amp; Temple</div>
+          <div class="text-[11px] opacity-90 mt-0.5">Pyramid, Sphinx, Sledges &amp; Procession</div>
+        </button>
+        <button data-station="B" class="st-tab p-3 rounded-2xl bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 text-left transition">
+          <div class="text-xs font-bold">Station B: Hieroglyphics, Maths &amp; Sky</div>
+          <div class="text-[11px] text-sandstone-800 mt-0.5">Signs, Cubits/Fractions &amp; Nile Timekeeping</div>
+        </button>
+        <button data-station="C" class="st-tab p-3 rounded-2xl bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 text-left transition">
+          <div class="text-xs font-bold">Station C: Physician’s Casebook</div>
+          <div class="text-[11px] text-sandstone-800 mt-0.5">3 Clinical Cases &amp; Ancient Treatments</div>
+        </button>
+      </div>
+
+      <!-- STATION A CONTENT: MONUMENTS, SPHINX & TEMPLE BUILDER -->
+      <div id="station-panel-A" class="station-panel space-y-4">
+        <div class="rounded-2xl bg-sandstone-100 border border-sandstone-300 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-museum text-base font-bold text-nile-900">
+              🔺 Station A: Moving Stone, Building Pyramids &amp; Temple Processions
+            </h3>
+            <span id="stA-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              In Progress
+            </span>
+          </div>
+          <p class="text-xs text-sandstone-800 leading-relaxed mb-3">
+            Pyramids were royal burial monuments built with limestone, granite, construction ramps, wooden sledges, and skilled workers—not shortcuts. Complete all 3 steps below:
+          </p>
+
+          <!-- Step A1: Stone & Sledge Material Choice -->
+          <div class="p-3 rounded-xl bg-white/80 border border-sandstone-300 mb-3">
+            <div class="text-xs font-bold text-nile-900 mb-1.5">
+              1. How did builders haul heavy stone blocks across the desert edge?
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <button data-a1="wrong1" class="a1-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Flying magic carpets or aliens
+              </button>
+              <button data-a1="correct" class="a1-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Wooden sledges on dampened sand + ramps &amp; levers
+              </button>
+              <button data-a1="wrong2" class="a1-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Rolling square blocks up loose dry dunes alone
+              </button>
+            </div>
+            <div id="a1-fb" class="text-[11px] font-semibold mt-1.5"></div>
+          </div>
+
+          <!-- Step A2: Interactive Pyramid Course Alignment -->
+          <div class="p-3 rounded-xl bg-white/80 border border-sandstone-300 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-nile-900">
+                2. Raise &amp; Align Pyramid Casing Courses (<span id="pyramid-course-num">2</span> / 5 Courses)
+              </span>
+              <button id="btn-raise-course" class="px-3 py-1 rounded-lg bg-nile-800 hover:bg-nile-700 text-ochre-400 text-xs font-bold">
+                + Place Limestone Course
+              </button>
+            </div>
+            <div class="w-full h-3 bg-sandstone-200 rounded-full overflow-hidden">
+              <div id="pyramid-progress-bar" class="h-full bg-ochre-500 transition-all duration-300" style="width: 40%;"></div>
+            </div>
+            <p class="text-[11px] text-sandstone-800 mt-1">
+              Placing each course updates the 3D pyramid in the Monuments Precinct!
+            </p>
+          </div>
+
+          <!-- Step A3: Sphinx & Temple Role -->
+          <div class="p-3 rounded-xl bg-white/80 border border-sandstone-300">
+            <div class="text-xs font-bold text-nile-900 mb-1.5">
+              3. What were the Sphinx and temple complexes mainly used for?
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <button data-a3="correct" class="a3-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                The Sphinx guarded sacred ground with royal strength; temples housed gods’ statues, offerings, and priests
+              </button>
+              <button data-a3="wrong" class="a3-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Ordinary families lived inside pyramid chambers as regular apartment blocks
+              </button>
+            </div>
+            <div id="a3-fb" class="text-[11px] font-semibold mt-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATION B CONTENT: HIEROGLYPHICS, MATHS & SKY-WATCH -->
+      <div id="station-panel-B" class="station-panel hidden space-y-4">
+        <div class="rounded-2xl bg-sandstone-100 border border-sandstone-300 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-museum text-base font-bold text-nile-900">
+              📜 Station B: Hieroglyphics, Scribal Maths &amp; Nile Sky-Watch
+            </h3>
+            <span id="stB-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              In Progress
+            </span>
+          </div>
+          <p class="text-xs text-sandstone-800 leading-relaxed mb-3">
+            Scribes used hieroglyphics (sound signs, word signs, and meaning determinatives), practical fractions and cubit measurements, and star/shadow observations tied to the Nile seasons.
+          </p>
+
+          <!-- Puzzle B1: Hieroglyphic Determinative & Scribe Fix -->
+          <div class="p-3 rounded-xl bg-white/80 border border-sandstone-300 mb-3">
+            <div class="text-xs font-bold text-nile-900 mb-1">
+              1. Scribe Sign Check: A scribe writes a word about the <em>Nile River flowing</em> and adds a <strong>water-ripple determinative (≋)</strong> at the end. Why?
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mt-1.5">
+              <button data-b1="correct" class="b1-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Determinatives are silent meaning signs that show the word relates to water/liquid, helping readers understand context
+              </button>
+              <button data-b1="wrong" class="b1-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Every hieroglyph is only a single alphabet letter and never shows meaning
+              </button>
+            </div>
+            <div id="b1-fb" class="text-[11px] font-semibold mt-1.5"></div>
+          </div>
+
+          <!-- Puzzle B2: Scribal Maths (Fractions & Cubits) -->
+          <div class="p-3 rounded-xl bg-white/80 border border-sandstone-300 mb-3">
+            <div class="text-xs font-bold text-nile-900 mb-1">
+              2. Scribal Granary Maths: A harvest yields <strong>12 sacks of emmer wheat</strong>. One-quarter (<strong>¼</strong>) is set aside for seed grain. How many sacks is that?
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs mt-1.5">
+              <button data-b2="wrong1" class="b2-opt px-3 py-1.5 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 font-bold">2 sacks</button>
+              <button data-b2="correct" class="b2-opt px-3 py-1.5 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 font-bold">3 sacks</button>
+              <button data-b2="wrong2" class="b2-opt px-3 py-1.5 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 font-bold">6 sacks</button>
+            </div>
+            <div id="b2-fb" class="text-[11px] font-semibold mt-1.5"></div>
+          </div>
+
+          <!-- Puzzle B3: Astrology / Calendar & Timekeeping -->
+          <div class="p-3 rounded-xl bg-white/80 border border-sandstone-300">
+            <div class="text-xs font-bold text-nile-900 mb-1">
+              3. Sky-Watch &amp; Nile Calendar: Why did priests and scribes watch the stars and shadow clocks?
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mt-1.5">
+              <button data-b3="correct" class="b3-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                To track time during day and night and anticipate the annual Nile flood and farming seasons
+              </button>
+              <button data-b3="wrong" class="b3-opt p-2 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium">
+                Because ancient Egyptians had no seasons and never needed to measure time
+              </button>
+            </div>
+            <div id="b3-fb" class="text-[11px] font-semibold mt-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATION C CONTENT: PHYSICIAN'S CLINICAL CASEBOOK -->
+      <div id="station-panel-C" class="station-panel hidden space-y-4">
+        <div class="rounded-2xl bg-sandstone-100 border border-sandstone-300 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-museum text-base font-bold text-nile-900">
+              ⚕️ Station C: Per-Ankh (Healing House) — Physician’s Casebook
+            </h3>
+            <span id="stC-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              In Progress
+            </span>
+          </div>
+          <p class="text-xs text-sandstone-800 leading-relaxed mb-3">
+            Ancient Egyptian physicians examined symptoms, noted anatomy/body observations in medical papyri, used practical remedies (like honey, grease/oils, herbs, and bandages), and also offered protective prayers when healing was uncertain.
+          </p>
+
+          <!-- Case Switcher -->
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button data-case="0" class="case-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-nile-800 text-ochre-400">
+              Case 1: Mason’s Shoulder Cut
+            </button>
+            <button data-case="1" class="case-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sandstone-200 text-sandstone-900">
+              Case 2: Farmer’s Stiff Joint &amp; Fever
+            </button>
+            <button data-case="2" class="case-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sandstone-200 text-sandstone-900">
+              Case 3: Kitchen Burn &amp; Stomach Ache
+            </button>
+          </div>
+
+          <div id="case-card" class="p-3.5 rounded-xl bg-white/85 border border-sandstone-300 space-y-2.5">
+            <div id="case-title" class="text-sm font-bold text-nile-900"></div>
+            <p id="case-symptom" class="text-xs text-sandstone-800"></p>
+            <div class="text-xs font-bold text-nile-900 pt-1">Choose the best clinical care step:</div>
+            <div id="case-options" class="grid grid-cols-1 gap-2 text-xs"></div>
+            <div id="case-fb" class="text-[11px] font-semibold pt-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CAPS SOURCE-BASED & PARAGRAPH LAB -->
+  <div id="caps-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-5">
+    <div class="glass-papyrus rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-ochre-500">
+      <div class="flex items-start justify-between gap-3 border-b border-sandstone-300 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-ochre-600">
+            Grade 5 CAPS Assessment Practice • Source-Based &amp; Paragraph Writing
+          </span>
+          <h2 class="font-museum text-lg sm:text-xl font-bold text-nile-900">
+            CAPS Source Evidence, Two Views &amp; 5-Mark Paragraph Lab
+          </h2>
+        </div>
+        <button id="close-caps-modal" class="w-8 h-8 rounded-xl bg-sandstone-200 hover:bg-sandstone-300 text-sandstone-900 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- Part 1: Source-Based Questions (Low & Middle Order) -->
+      <div class="rounded-2xl bg-sandstone-100 border border-sandstone-300 p-4 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-nile-900">
+            Part A: Source-Based Questions (5 Marks)
+          </h3>
+          <span class="text-[11px] font-semibold text-ochre-600">Investigate Sources &amp; Meaning</span>
+        </div>
+
+        <p class="text-xs text-sandstone-800 bg-white/80 p-3 rounded-xl border border-sandstone-200 mb-3 italic">
+          <strong>Source 1 (Adapted from an Ancient Egyptian Medical &amp; Scribal Record):</strong> “Examine the wound carefully; bind it with fresh linen and soothing honey, and let the patient rest in the shade while the scribe records the case.”
+        </p>
+
+        <div class="space-y-2 text-xs">
+          <div class="font-semibold text-nile-900">
+            According to Source 1 and CAPS historical skills, why should learners also check <em>who</em> wrote a source?
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button data-src="correct" class="src-opt p-2.5 rounded-xl border border-sandstone-300 bg-white hover:bg-sandstone-200 text-left font-medium">
+              To see where information comes from and why writers or historians may have different viewpoints
+            </button>
+            <button data-src="wrong" class="src-opt p-2.5 rounded-xl border border-sandstone-300 bg-white hover:bg-sandstone-200 text-left font-medium">
+              Because ancient sources are never written by people and never need checking
+            </button>
+          </div>
+          <div id="src-fb" class="text-[11px] font-semibold"></div>
+        </div>
+      </div>
+
+      <!-- Part 2: Two Views / Historian's Lens -->
+      <div class="rounded-2xl bg-nile-900 text-sandstone-50 p-4 mb-4 border border-ochre-400/50">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-ochre-400 mb-1">
+          Two Views / Historian’s Lens (High-Order Skill)
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-white/10">
+            <div class="font-bold text-ochre-400 mb-1">Temple Wall Inscription</div>
+            <p class="text-sandstone-100 leading-relaxed">
+              Praises the Pharaoh’s great monuments, offerings to the gods, and divine order across the land.
+            </p>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10">
+            <div class="font-bold text-sky-300 mb-1">Archaeological &amp; Worker Evidence</div>
+            <p class="text-sandstone-100 leading-relaxed">
+              Shows quarrymen, builders, and scribes working in teams with sledges, ramps, rations, and written records.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 3: 5-Mark Paragraph Builder -->
+      <div class="rounded-2xl bg-sandstone-100 border border-sandstone-300 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-nile-900">
+            Part B: 5-Mark Paragraph Builder — Monuments, Hieroglyphics, Maths &amp; Medicine
+          </h3>
+          <span class="text-[11px] font-semibold text-nile-800">Order: Intro → 3 Evidence Points → Conclusion</span>
+        </div>
+
+        <div id="p5-choices" class="space-y-1.5 mb-3"></div>
+
+        <div class="p-3 rounded-xl bg-white border border-sandstone-300 mb-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sandstone-800 mb-1">
+            Assembled Paragraph:
+          </div>
+          <div id="p5-preview" class="text-xs text-sandstone-900 leading-relaxed min-h-[48px] italic">
+            Click the sentences above in logical order (Introduction, 3 supporting points, Conclusion)...
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-2">
+            <button id="btn-p5-reset" class="px-3 py-1.5 rounded-xl bg-sandstone-200 hover:bg-sandstone-300 text-xs font-bold text-sandstone-900">
+              ↺ Reset
+            </button>
+            <button id="btn-p5-copy" class="px-3 py-1.5 rounded-xl bg-sandstone-200 hover:bg-sandstone-300 text-xs font-bold text-sandstone-900">
+              📋 Copy Text
+            </button>
+          </div>
+          <div id="p5-fb" class="text-xs font-bold"></div>
+          <button id="btn-p5-grade" class="px-4 py-1.5 rounded-xl bg-nile-800 hover:bg-nile-700 text-ochre-400 text-xs font-bold">
+            Grade Paragraph (5 Marks)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREE.JS 3D SCENE & INTERACTIVE LOGIC -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. STATE & CURRICULUM DATA
+    // =========================================================================
+    const state = {
+      quality: 'high',
+      eyeLevel: false,
+      hubPoints: 0,
+      capsScore: 0,
+      pyramidCourses: 2, // 1..5 courses in 3D scene
+      stationDone: { A: false, B: false, C: false },
+      subChecks: { a1: false, a3: false, b1: false, b2: false, b3: false, src: false },
+      solvedCases: new Set(),
+      activeCaseIdx: 0,
+      p5Order: []
+    };
+
+    const PHYSICIAN_CASES = [
+      {
+        title: 'Case 1: Mason’s Shoulder Cut (Monuments Quarry)',
+        symptom: 'A stone-worker has a clean cut on the shoulder from a slipped chisel, with mild bleeding.',
+        options: [
+          {
+            correct: true,
+            text: 'Clean the wound, apply soothing honey/oil dressing and linen bandage, and let the mason rest'
+          },
+          {
+            correct: false,
+            text: 'Leave the open cut uncovered in blowing desert dust and keep hauling heavy blocks'
+          }
+        ],
+        feedback: 'Accurate! Ancient Egyptian physicians combined practical wound cleaning, soothing dressings like honey, and bandaging with rest.'
+      },
+      {
+        title: 'Case 2: Farmer’s Stiff Joint & Fever (Floodplain)',
+        symptom: 'After long hours standing in cool canal water and bending over crops, a farmer has joint stiffness and warmth.',
+        options: [
+          {
+            correct: true,
+            text: 'Provide rest, fluids, and herbal/warm compresses while recording symptoms in the medical papyrus'
+          },
+          {
+            correct: false,
+            text: 'Ignore all symptoms and forbid any rest or water'
+          }
+        ],
+        feedback: 'Well reasoned! Physicians observed symptoms and body signs carefully and prescribed rest and remedies.'
+      },
+      {
+        title: 'Case 3: Kitchen Burn & Stomach Ache (Household)',
+        symptom: 'A helper suffers a minor scald near the cooking hearth and a mild stomach ache.',
+        options: [
+          {
+            correct: true,
+            text: 'Cool/soothe with water and cooling oils/herbs, offer light food/rest, and add protective comfort'
+          },
+          {
+            correct: false,
+            text: 'Press hot embers directly onto the burn'
+          }
+        ],
+        feedback: 'Spot on! Soothing oils/herbs and rest helped recovery, alongside protective prayers/charms for reassurance.'
+      }
+    ];
+
+    const P5_SENTENCES = [
+      {
+        id: 'intro',
+        text: 'Ancient Egypt achieved remarkable skills in building monuments, writing, mathematics, and medicine along the Nile River.'
+      },
+      {
+        id: 'ev1',
+        text: 'Builders used stone, ramps, and sledges to construct pyramids, the Sphinx, and temples.'
+      },
+      {
+        id: 'ev2',
+        text: 'Scribes used hieroglyphics, fractions, cubit measures, and sky observations to keep records and track seasons.'
+      },
+      {
+        id: 'ev3',
+        text: 'Physicians at the Healing House examined patients and treated wounds and illnesses with practical remedies and care.'
+      },
+      {
+        id: 'conc',
+        text: 'Together, these skills helped ancient Egyptian society stay organized, prosperous, and lasting in northeastern Africa.'
+      }
+    ];
+
+    const shuffledP5 = [...P5_SENTENCES].sort(() => Math.random() - 0.5);
+
+    // =========================================================================
+    // 2. PROCEDURAL CANVAS PBR TEXTURES
+    // =========================================================================
+    function createLimestoneTexture(baseHex = '#e6c992', mortarHex = '#b89458') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const rows = 8;
+      const cols = 4;
+      const bh = 256 / rows;
+      const bw = 256 / cols;
+      for (let r = 0; r < rows; r++) {
+        const shift = (r % 2) * (bw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const jitter = 215 + Math.floor(Math.random() * 25);
+          ctx.fillStyle = `rgb(${jitter}, ${Math.floor(jitter * 0.86)}, ${Math.floor(jitter * 0.62)})`;
+          ctx.fillRect(c * bw + shift + 1.5, r * bh + 1.5, bw - 3, bh - 3);
+        }
+      }
+      ctx.strokeStyle = mortarHex;
+      ctx.lineWidth = 1.5;
+      for (let r = 0; r <= rows; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, r * bh);
+        ctx.lineTo(256, r * bh);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      return tex;
+    }
+
+    function createSandBumpTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 4) {
+        ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(30,30,30,0.12)';
+        ctx.fillRect(0, y, 256, 2);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(20, 20);
+      return tex;
+    }
+
+    function createWaterTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1b6d7c';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = 'rgba(210, 248, 255, 0.28)';
+      ctx.lineWidth = 2;
+      for (let y = 12; y < 256; y += 22) {
+        ctx.beginPath();
+        for (let x = 0; x <= 256; x += 16) {
+          const wy = y + Math.sin(x * 0.05 + y * 0.1) * 3;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 14);
+      return tex;
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, LIGHTING, ATMOSPHERE & TERRAIN
+    // =========================================================================
+    const container = document.getElementById('scene-container');
+    let scene, camera, renderer, controls;
+    let waterTex, pyramidGroup, sledgeGroup;
+
+    function init3DScene() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xebd09e);
+      scene.fog = new THREE.FogExp2(0xe6c892, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.2, 260);
+      camera.position.set(0, 26, 36);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1.5, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.465;
+      controls.minDistance = 6;
+      controls.maxDistance = 68;
+
+      // Warm Golden Egyptian Sunlight & Sky Hemisphere Light
+      const hemi = new THREE.HemisphereLight(0xfff6e0, 0x9b7242, 0.82);
+      scene.add(hemi);
+
+      const sun = new THREE.DirectionalLight(0xfff0cc, 2.2);
+      sun.position.set(28, 38, 22);
+      sun.castShadow = true;
+      sun.shadow.mapSize.width = 2048;
+      sun.shadow.mapSize.height = 2048;
+      sun.shadow.camera.near = 5;
+      sun.shadow.camera.far = 110;
+      const d = 34;
+      sun.shadow.camera.left = -d;
+      sun.shadow.camera.right = d;
+      sun.shadow.camera.top = d;
+      sun.shadow.camera.bottom = -d;
+      sun.shadow.bias = -0.0004;
+      scene.add(sun);
+
+      // Shared PBR Materials
+      const limeTex = createLimestoneTexture('#e7ca93', '#b59052');
+      const sandBump = createSandBumpTexture();
+      waterTex = createWaterTexture();
+
+      const limeMat = new THREE.MeshStandardMaterial({
+        map: limeTex,
+        bumpMap: limeTex,
+        bumpScale: 0.04,
+        roughness: 0.72,
+        metalness: 0.04
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xf0be45,
+        roughness: 0.32,
+        metalness: 0.72
+      });
+      const woodMat = new THREE.MeshStandardMaterial({
+        color: 0x7a512a,
+        roughness: 0.85
+      });
+      const papyrusMat = new THREE.MeshStandardMaterial({
+        color: 0xf3e2b3,
+        roughness: 0.78
+      });
+      const clayMat = new THREE.MeshStandardMaterial({
+        color: 0xb85e38,
+        roughness: 0.65
+      });
+      const foliageMat = new THREE.MeshStandardMaterial({
+        color: 0x3b7328,
+        roughness: 0.72
+      });
+
+      // Ground & Desert Cliffs
+      const groundGeo = new THREE.PlaneGeometry(110, 110, 96, 96);
+      groundGeo.rotateX(-Math.PI / 2);
+      const gPos = groundGeo.attributes.position;
+      const gCols = new Float32Array(gPos.count * 3);
+      const cRiver = new THREE.Color(0x3a2d1e);
+      const cGreen = new THREE.Color(0x4f7835);
+      const cTerrace = new THREE.Color(0xdcb97b);
+      const cDesert = new THREE.Color(0xe6be77);
+
+      for (let i = 0; i < gPos.count; i++) {
+        const x = gPos.getX(i);
+        const z = gPos.getZ(i);
+        let y = 0.8;
+        const c = new THREE.Color();
+
+        if (x < -21) {
+          y = -0.9;
+          c.copy(cRiver);
+        } else if (x < -14) {
+          y = 0.25;
+          c.copy(cGreen);
+        } else if (Math.abs(x) < 22 && Math.abs(z) < 20) {
+          y = 1.0;
+          c.copy(cTerrace);
+        } else {
+          // Outer desert hills & cliffs
+          const edge = Math.max(Math.abs(x) - 22, Math.abs(z) - 20);
+          y = 1.0 + Math.max(0, edge) * 0.24 + Math.sin(x * 0.14) * Math.cos(z * 0.14) * 0.9;
+          c.copy(cDesert);
+        }
+        gPos.setY(i, y);
+        gCols[i * 3] = c.r;
+        gCols[i * 3 + 1] = c.g;
+        gCols[i * 3 + 2] = c.b;
+      }
+      groundGeo.setAttribute('color', new THREE.BufferAttribute(gCols, 3));
+      groundGeo.computeVertexNormals();
+
+      const groundMesh = new THREE.Mesh(
+        groundGeo,
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          bumpMap: sandBump,
+          bumpScale: 0.12,
+          roughness: 0.88
+        })
+      );
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // Nile River Ribbon on West Side
+      const riverMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 110, 16, 40),
+        new THREE.MeshStandardMaterial({
+          map: waterTex,
+          roughness: 0.18,
+          metalness: 0.55
+        })
+      );
+      riverMesh.rotation.x = -Math.PI / 2;
+      riverMesh.position.set(-27.5, -0.05, 0);
+      scene.add(riverMesh);
+
+      // Stone Causeway & Pathways Linking All 3 Zones
+      const path1 = new THREE.Mesh(new THREE.BoxGeometry(16, 0.08, 2.2), limeMat);
+      path1.position.set(-6, 1.02, -4);
+      path1.receiveShadow = true;
+      const path2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 14), limeMat);
+      path2.position.set(6, 1.02, 2);
+      path2.receiveShadow = true;
+      scene.add(path1, path2);
+
+      // -----------------------------------------------------------------------
+      // ZONE 1: MONUMENTS PRECINCT (West/North-West: Pyramid, Ramp, Sledge, Sphinx, Temple)
+      // -----------------------------------------------------------------------
+      pyramidGroup = new THREE.Group();
+      pyramidGroup.position.set(-11.5, 1.02, -7.5);
+      scene.add(pyramidGroup);
+      rebuildPyramidCourses();
+
+      // Inclined Construction Ramp & Sledge with Stone Block
+      const ramp = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.25, 2.0), limeMat);
+      ramp.position.set(5.2, 1.4, 0);
+      ramp.rotation.z = 0.26;
+      ramp.castShadow = true;
+      ramp.receiveShadow = true;
+      scene.add(ramp);
+
+      sledgeGroup = new THREE.Group();
+      sledgeGroup.position.set(-3.2, 1.12, 1.6);
+      const runnerL = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.16), woodMat);
+      runnerL.position.set(0, 0.07, -0.45);
+      const runnerR = runnerL.clone();
+      runnerR.position.z = 0.45;
+      const block = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 0.95), limeMat);
+      block.position.set(0, 0.55, 0);
+      block.castShadow = true;
+      sledgeGroup.add(runnerL, runnerR, block);
+      scene.add(sledgeGroup);
+
+      // Recumbent Golden Limestone Sphinx
+      const sphinx = new THREE.Group();
+      sphinx.position.set(-3.5, 1.02, -6.5);
+      const sBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.35, 1.45), limeMat);
+      sBody.position.set(0, 0.68, 0);
+      sBody.castShadow = true;
+      const sHead = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.25, 1.15), limeMat);
+      sHead.position.set(1.65, 1.75, 0);
+      sHead.castShadow = true;
+      const nemes = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.35, 1.35), goldMat);
+      nemes.position.set(1.62, 2.38, 0);
+      sphinx.add(sBody, sHead, nemes);
+      scene.add(sphinx);
+
+      // Pillared Temple Court & Obelisk
+      const templeBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.3, 5.2), limeMat);
+      templeBase.position.set(-11.5, 1.15, 5.5);
+      templeBase.receiveShadow = true;
+      scene.add(templeBase);
+
+      for (let px of [-13.2, -9.8]) {
+        for (let pz of [3.8, 7.2]) {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 2.6, 10), limeMat);
+          col.position.set(px, 2.55, pz);
+          col.castShadow = true;
+          scene.add(col);
+        }
+      }
+      const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 3.4, 4), limeMat);
+      obelisk.position.set(-7.5, 2.7, 5.5);
+      obelisk.rotation.y = Math.PI / 4;
+      obelisk.castShadow = true;
+      const obTip = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.45, 4), goldMat);
+      obTip.position.set(-7.5, 4.6, 5.5);
+      obTip.rotation.y = Math.PI / 4;
+      scene.add(obelisk, obTip);
+
+      // -----------------------------------------------------------------------
+      // ZONE 2: HOUSE OF LIFE & SCRIBAL COURTYARD (Center/East)
+      // -----------------------------------------------------------------------
+      const scribeFloor = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.16, 8.5), limeMat);
+      scribeFloor.position.set(6.5, 1.08, -5.5);
+      scribeFloor.receiveShadow = true;
+      scene.add(scribeFloor);
+
+      // Hieroglyphic Relief Stele Wall
+      const stele = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.5, 3.6), limeMat);
+      stele.position.set(10.2, 2.35, -5.5);
+      stele.castShadow = true;
+      scene.add(stele);
+
+      // Scribal Desks & Papyrus Scrolls
+      for (let dz of [-7.2, -3.8]) {
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.75, 0.9), woodMat);
+        desk.position.set(5.2, 1.52, dz);
+        desk.castShadow = true;
+        const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.55, 8), papyrusMat);
+        scroll.rotation.z = Math.PI / 2;
+        scroll.position.set(5.2, 1.96, dz);
+        scene.add(desk, scroll);
+      }
+
+      // Sky-Observation Courtyard Shadow Clock / Obelisk Gnomon
+      const gnomon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 2.1, 8), limeMat);
+      gnomon.position.set(7.8, 2.2, -3.2);
+      gnomon.castShadow = true;
+      scene.add(gnomon);
+
+      // -----------------------------------------------------------------------
+      // ZONE 3: PER-ANKH / HEALING HOUSE (South/South-East)
+      // -----------------------------------------------------------------------
+      const healFloor = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.16, 7.8), limeMat);
+      healFloor.position.set(6.5, 1.08, 6.2);
+      healFloor.receiveShadow = true;
+      scene.add(healFloor);
+
+      const healRoof = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.16, 5.6), woodMat);
+      healRoof.position.set(6.5, 3.1, 6.2);
+      healRoof.castShadow = true;
+      scene.add(healRoof);
+
+      for (let hx of [3.5, 9.5]) {
+        for (let hz of [3.9, 8.5]) {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.0, 8), limeMat);
+          p.position.set(hx, 2.12, hz);
+          p.castShadow = true;
+          scene.add(p);
+        }
+      }
+
+      // Examination Couch & Honey/Herb/Oil Jars
+      const couch = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.45, 0.9), woodMat);
+      couch.position.set(5.6, 1.38, 6.2);
+      couch.castShadow = true;
+      const matPad = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.82), papyrusMat);
+      matPad.position.set(5.6, 1.64, 6.2);
+      scene.add(couch, matPad);
+
+      for (let j = 0; j < 3; j++) {
+        const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.42, 10), clayMat);
+        jar.position.set(7.8 + j * 0.45, 1.38, 5.2);
+        jar.castShadow = true;
+        scene.add(jar);
+      }
+
+      // Palms & Papyrus Clusters near Riverbank
+      function addPalm(px, pz) {
+        const g = new THREE.Group();
+        g.position.set(px, 0.25, pz);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 3.2, 6), woodMat);
+        trunk.position.y = 1.6;
+        trunk.castShadow = true;
+        g.add(trunk);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.5, 4), foliageMat);
+          frond.position.set(Math.cos(ang) * 0.5, 3.1, Math.sin(ang) * 0.5);
+          frond.rotation.z = -Math.PI * 0.35;
+          frond.rotation.y = -ang;
+          frond.castShadow = true;
+          g.add(frond);
+        }
+        scene.add(g);
+      }
+      [[-16.5, -12], [-17.2, 2], [-16.0, 13], [14.5, -12], [15.2, 11]].forEach(([x, z]) => addPalm(x, z));
+
+      // Resize Handler
+      window.addEventListener('resize', () => {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function rebuildPyramidCourses() {
+      if (!pyramidGroup) return;
+      while (pyramidGroup.children.length > 0) {
+        pyramidGroup.remove(pyramidGroup.children[0]);
+      }
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xe6c68a,
+        roughness: 0.72
+      });
+      const baseSize = 7.6;
+      const stepH = 0.78;
+      for (let i = 0; i < state.pyramidCourses; i++) {
+        const w = Math.max(1.2, baseSize - i * 1.35);
+        const layer = new THREE.Mesh(new THREE.BoxGeometry(w, stepH, w), mat);
+        layer.position.y = i * stepH + stepH * 0.5;
+        layer.castShadow = true;
+        layer.receiveShadow = true;
+        pyramidGroup.add(layer);
+      }
+    }
+
+    // =========================================================================
+    // 4. PROJECTED 3D ZONE PINS & CAMERA PRESETS
+    // =========================================================================
+    const ZONE_PINS = [
+      { id: 'A', label: '🔺 Monuments & Sphinx', pos: new THREE.Vector3(-9.5, 5.2, -5.5), cam: 'monuments' },
+      { id: 'B', label: '📜 Scribes, Maths & Sky', pos: new THREE.Vector3(6.5, 3.8, -5.5), cam: 'scribes' },
+      { id: 'C', label: '⚕️ Healing House (Per-Ankh)', pos: new THREE.Vector3(6.5, 4.1, 6.2), cam: 'healing' }
+    ];
+
+    const pinsLayer = document.getElementById('pins-layer');
+    const pinRefs = ZONE_PINS.map((z) => {
+      const btn = document.createElement('button');
+      btn.className = 'zone-marker marker-ring pointer-events-auto px-3 py-1.5 rounded-full glass-nile text-sandstone-50 text-xs font-bold shadow-xl whitespace-nowrap';
+      btn.textContent = z.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openHubModal(z.id);
+      });
+      pinsLayer.appendChild(btn);
+      return { z, btn };
+    });
+
+    function updatePinsPosition() {
+      if (!camera) return;
+      const v = new THREE.Vector3();
+      pinRefs.forEach(({ z, btn }) => {
+        v.copy(z.pos).project(camera);
+        if (v.z > 1) {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+          return;
+        }
+        const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+        btn.style.left = `${x}px`;
+        btn.style.top = `${y}px`;
+      });
+    }
+
+    const CAM_PRESETS = {
+      overview: { pos: new THREE.Vector3(0, 26, 36), target: new THREE.Vector3(0, 1.5, 0) },
+      monuments: { pos: new THREE.Vector3(-1.5, 11.5, 9.5), target: new THREE.Vector3(-9.5, 2.5, -4.5) },
+      scribes: { pos: new THREE.Vector3(12.5, 8.5, 2.5), target: new THREE.Vector3(6.5, 1.8, -5.5) },
+      healing: { pos: new THREE.Vector3(12.5, 8.2, 13.5), target: new THREE.Vector3(6.5, 1.8, 6.2) }
+    };
+
+    function applyCameraPreset(key) {
+      if (!camera || !controls) return;
+      state.eyeLevel = false;
+      document.getElementById('btn-eye-level').classList.remove('bg-nile-800', 'text-ochre-400');
+      const p = CAM_PRESETS[key] || CAM_PRESETS.overview;
+      camera.position.copy(p.pos);
+      controls.target.copy(p.target);
+      controls.update();
+
+      document.querySelectorAll('.cam-btn').forEach((b) => {
+        const active = b.dataset.cam === key;
+        b.className = active
+          ? 'cam-btn flex-1 min-w-[92px] py-1.5 px-2 rounded-xl text-[11px] font-bold bg-nile-800 text-ochre-400 transition'
+          : 'cam-btn flex-1 min-w-[92px] py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 transition';
+      });
+    }
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+    });
+
+    document.getElementById('btn-eye-level').addEventListener('click', (e) => {
+      if (!camera || !controls) return;
+      state.eyeLevel = !state.eyeLevel;
+      if (state.eyeLevel) {
+        camera.position.set(1.2, 2.7, 11.5);
+        controls.target.set(-4.5, 2.6, -4.0);
+        e.currentTarget.classList.add('bg-nile-800', 'text-ochre-400');
+        showToast('👁️ Ground Eye-Level View', 'Viewing the terrace, monuments, and courtyards from a walker’s height.');
+      } else {
+        applyCameraPreset('overview');
+      }
+    });
+
+    document.getElementById('btn-quality-toggle').addEventListener('click', () => {
+      if (!renderer) return;
+      state.quality = state.quality === 'high' ? 'medium' : 'high';
+      document.getElementById('quality-label').textContent = state.quality === 'high' ? 'High' : 'Medium';
+      if (state.quality === 'high') {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+      } else {
+        renderer.setPixelRatio(1);
+        renderer.shadowMap.enabled = false;
+      }
+      showToast('✨ Graphics Quality', `Switched to ${state.quality.toUpperCase()} rendering profile.`);
+    });
+
+    // =========================================================================
+    // 5. STATION CHALLENGES & CAPS ASSESSMENT LOGIC
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(title, msg, emoji = '🏺') {
+      const bar = document.getElementById('toast-bar');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-emoji').textContent = emoji;
+      bar.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => bar.classList.add('opacity-0', '-translate-y-2'), 4000);
+    }
+
+    function updateHeaderStats() {
+      const doneCount = Object.values(state.stationDone).filter(Boolean).length;
+      document.getElementById('hud-stations').textContent = `${doneCount} / 3`;
+      document.getElementById('hud-points').textContent = `${state.hubPoints} pts`;
+      document.getElementById('hud-caps').textContent = `${state.capsScore} / 10`;
+
+      ['A', 'B', 'C'].forEach((k) => {
+        const badge = document.getElementById(`st${k}-status`);
+        if (state.stationDone[k]) {
+          badge.textContent = 'Completed ✓';
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+      });
+    }
+
+    function checkStationCompletion() {
+      if (!state.stationDone.A && state.subChecks.a1 && state.subChecks.a3 && state.pyramidCourses >= 5) {
+        state.stationDone.A = true;
+        state.hubPoints += 30;
+        showToast('🔺 Station A Complete!', '+30 Hub Points for mastering monument materials, pyramid courses & temple roles.', '🔺');
+      }
+      if (!state.stationDone.B && state.subChecks.b1 && state.subChecks.b2 && state.subChecks.b3) {
+        state.stationDone.B = true;
+        state.hubPoints += 30;
+        showToast('📜 Station B Complete!', '+30 Hub Points for decoding hieroglyphics, cubit/fraction maths & sky-watch.', '📜');
+      }
+      if (!state.stationDone.C && state.solvedCases.size >= 3) {
+        state.stationDone.C = true;
+        state.hubPoints += 30;
+        showToast('⚕️ Station C Complete!', '+30 Hub Points for completing all 3 physician clinical cases.', '⚕️');
+      }
+      updateHeaderStats();
+    }
+
+    function switchStationTab(stKey) {
+      document.querySelectorAll('.st-tab').forEach((t) => {
+        const isAct = t.dataset.station === stKey;
+        t.className = isAct
+          ? 'st-tab p-3 rounded-2xl bg-nile-800 text-ochre-400 text-left transition shadow'
+          : 'st-tab p-3 rounded-2xl bg-sandstone-200/80 hover:bg-sandstone-200 text-sandstone-900 text-left transition';
+      });
+      document.querySelectorAll('.station-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`station-panel-${stKey}`).classList.remove('hidden');
+    }
+
+    function openHubModal(stKey = 'A') {
+      switchStationTab(stKey);
+      const m = document.getElementById('hub-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('btn-open-hub').addEventListener('click', () => openHubModal('A'));
+    document.getElementById('close-hub-modal').addEventListener('click', () => {
+      const m = document.getElementById('hub-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.querySelectorAll('.st-tab').forEach((t) => {
+      t.addEventListener('click', () => switchStationTab(t.dataset.station));
+    });
+
+    // Station A Handlers
+    document.querySelectorAll('.a1-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fb = document.getElementById('a1-fb');
+        if (btn.dataset.a1 === 'correct') {
+          fb.className = 'text-[11px] font-semibold mt-1.5 text-emerald-700';
+          fb.textContent = 'Correct! Dampening sand reduced friction so sledges could slide heavy blocks smoothly.';
+          if (!state.subChecks.a1) {
+            state.subChecks.a1 = true;
+            state.hubPoints += 10;
+            checkStationCompletion();
+          }
+        } else {
+          fb.className = 'text-[11px] font-semibold mt-1.5 text-rose-700';
+          fb.textContent = 'Try again — think about sledges, ramps, and wet sand rather than dry dunes or myth.';
+        }
+      });
+    });
+
+    document.getElementById('btn-raise-course').addEventListener('click', () => {
+      if (state.pyramidCourses < 5) {
+        state.pyramidCourses++;
+        state.hubPoints += 5;
+        rebuildPyramidCourses();
+        document.getElementById('pyramid-course-num').textContent = state.pyramidCourses;
+        document.getElementById('pyramid-progress-bar').style.width = `${(state.pyramidCourses / 5) * 100}%`;
+        checkStationCompletion();
+      } else {
+        showToast('🔺 Pyramid Complete!', 'All 5 limestone courses are aligned on the 3D pyramid.', '🔺');
+      }
+    });
+
+    document.querySelectorAll('.a3-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fb = document.getElementById('a3-fb');
+        if (btn.dataset.a3 === 'correct') {
+          fb.className = 'text-[11px] font-semibold mt-1.5 text-emerald-700';
+          fb.textContent = 'Correct! The Sphinx protected sacred monuments while temples served deities and priests.';
+          if (!state.subChecks.a3) {
+            state.subChecks.a3 = true;
+            state.hubPoints += 10;
+            checkStationCompletion();
+          }
+        } else {
+          fb.className = 'text-[11px] font-semibold mt-1.5 text-rose-700';
+          fb.textContent = 'Not quite — pyramids were royal tombs, and temples were sacred complexes.';
+        }
+      });
+    });
+
+    // Station B Handlers
+    function bindSimpleCheck(selector, attr, okMsg, badMsg, fbId, checkKey) {
+      document.querySelectorAll(selector).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fb = document.getElementById(fbId);
+          if (btn.dataset[attr] === 'correct') {
+            fb.className = 'text-[11px] font-semibold mt-1.5 text-emerald-700';
+            fb.textContent = okMsg;
+            if (!state.subChecks[checkKey]) {
+              state.subChecks[checkKey] = true;
+              state.hubPoints += 10;
+              checkStationCompletion();
+            }
+          } else {
+            fb.className = 'text-[11px] font-semibold mt-1.5 text-rose-700';
+            fb.textContent = badMsg;
+          }
+        });
+      });
+    }
+
+    bindSimpleCheck(
+      '.b1-opt', 'b1',
+      'Correct! Determinatives clarify word meaning so scribes and readers tell similar-sounding words apart.',
+      'Try again — hieroglyphs combined sound signs, word signs, and determinative meaning signs.',
+      'b1-fb', 'b1'
+    );
+    bindSimpleCheck(
+      '.b2-opt', 'b2',
+      'Correct! One-quarter (¼) of 12 sacks is 3 sacks (12 ÷ 4 = 3).',
+      'Check the fraction: ¼ means dividing 12 into 4 equal parts.',
+      'b2-fb', 'b2'
+    );
+    bindSimpleCheck(
+      '.b3-opt', 'b3',
+      'Correct! Observing stars and shadows helped track time and align farming with the Nile’s seasons.',
+      'Try again — ancient Egyptians carefully tracked time and the Nile’s seasonal cycle.',
+      'b3-fb', 'b3'
+    );
+
+    // Station C Clinical Casebook Handlers
+    function renderCase(idx) {
+      state.activeCaseIdx = idx;
+      const c = PHYSICIAN_CASES[idx];
+      document.getElementById('case-title').textContent = c.title;
+      document.getElementById('case-symptom').textContent = c.symptom;
+      document.getElementById('case-fb').textContent = state.solvedCases.has(idx) ? c.feedback : '';
+      document.getElementById('case-fb').className = 'text-[11px] font-semibold pt-1 text-emerald-700';
+
+      document.querySelectorAll('.case-btn').forEach((b, i) => {
+        b.className = i === idx
+          ? 'case-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-nile-800 text-ochre-400'
+          : 'case-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sandstone-200 text-sandstone-900';
+      });
+
+      const optsBox = document.getElementById('case-options');
+      optsBox.innerHTML = '';
+      c.options.forEach((opt) => {
+        const b = document.createElement('button');
+        b.className = 'p-2.5 rounded-xl border border-sandstone-300 bg-sandstone-50 hover:bg-sandstone-200 text-left font-medium text-sandstone-900';
+        b.textContent = opt.text;
+        b.addEventListener('click', () => {
+          const fb = document.getElementById('case-fb');
+          if (opt.correct) {
+            fb.className = 'text-[11px] font-semibold pt-1 text-emerald-700';
+            fb.textContent = c.feedback;
+            if (!state.solvedCases.has(idx)) {
+              state.solvedCases.add(idx);
+              state.hubPoints += 10;
+              checkStationCompletion();
+            }
+          } else {
+            fb.className = 'text-[11px] font-semibold pt-1 text-rose-700';
+            fb.textContent = 'Reconsider the clinical care: clean/soothe gently and allow rest.';
+          }
+        });
+        optsBox.appendChild(b);
+      });
+    }
+
+    document.querySelectorAll('.case-btn').forEach((btn) => {
+      btn.addEventListener('click', () => renderCase(Number(btn.dataset.case)));
+    });
+
+    // CAPS Modal & 5-Mark Paragraph Builder
+    function openCapsModal() {
+      renderP5Pool();
+      const m = document.getElementById('caps-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('btn-open-caps').addEventListener('click', openCapsModal);
+    document.getElementById('btn-fallback-lab').addEventListener('click', openCapsModal);
+    document.getElementById('close-caps-modal').addEventListener('click', () => {
+      const m = document.getElementById('caps-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    document.querySelectorAll('.src-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fb = document.getElementById('src-fb');
+        if (btn.dataset.src === 'correct') {
+          fb.className = 'text-[11px] font-semibold text-emerald-700';
+          fb.textContent = 'Correct! Investigating origins and viewpoints helps learners see why conclusions can differ.';
+          if (!state.subChecks.src) {
+            state.subChecks.src = true;
+            state.capsScore += 5;
+            updateHeaderStats();
+          }
+        } else {
+          fb.className = 'text-[11px] font-semibold text-rose-700';
+          fb.textContent = 'Not quite — checking source origins is a key CAPS historical skill.';
+        }
+      });
+    });
+
+    function renderP5Pool() {
+      const pool = document.getElementById('p5-choices');
+      pool.innerHTML = '';
+      shuffledP5.forEach((s) => {
+        const used = state.p5Order.includes(s.id);
+        const btn = document.createElement('button');
+        btn.disabled = used;
+        btn.className = used
+          ? 'w-full text-left p-2 rounded-xl bg-sandstone-200/40 text-sandstone-800/40 text-xs cursor-not-allowed'
+          : 'w-full text-left p-2 rounded-xl bg-white hover:bg-sandstone-200 border border-sandstone-300 text-xs text-sandstone-900 font-medium transition';
+        btn.textContent = s.text;
+        btn.addEventListener('click', () => {
+          state.p5Order.push(s.id);
+          renderP5Pool();
+        });
+        pool.appendChild(btn);
+      });
+
+      const preview = document.getElementById('p5-preview');
+      if (state.p5Order.length === 0) {
+        preview.textContent = 'Click the sentences above in logical order (Introduction, 3 supporting points, Conclusion)...';
+        preview.classList.add('italic');
+      } else {
+        preview.classList.remove('italic');
+        preview.textContent = state.p5Order
+          .map((id) => P5_SENTENCES.find((item) => item.id === id).text)
+          .join(' ');
+      }
+    }
+
+    document.getElementById('btn-p5-reset').addEventListener('click', () => {
+      state.p5Order = [];
+      document.getElementById('p5-fb').textContent = '';
+      renderP5Pool();
+    });
+
+    document.getElementById('btn-p5-copy').addEventListener('click', () => {
+      const text = state.p5Order
+        .map((id) => P5_SENTENCES.find((item) => item.id === id).text)
+        .join(' ');
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Copied!', 'Paragraph copied to clipboard.', '📋');
+      } catch (err) {
+        showToast('Info', 'Select the paragraph text to copy manually.', 'ℹ️');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('btn-p5-grade').addEventListener('click', () => {
+      const fb = document.getElementById('p5-fb');
+      if (state.p5Order.length < 5) {
+        fb.className = 'text-xs font-bold text-ochre-600';
+        fb.textContent = 'Select all 5 sentences first!';
+        return;
+      }
+      const expected = ['intro', 'ev1', 'ev2', 'ev3', 'conc'];
+      const exactMatch = state.p5Order.every((id, idx) => id === expected[idx]);
+      if (exactMatch) {
+        fb.className = 'text-xs font-bold text-emerald-700';
+        fb.textContent = '5 / 5 Marks — Clear Introduction, logical evidence & Conclusion!';
+        state.capsScore = Math.max(state.capsScore, state.subChecks.src ? 10 : 5);
+      } else {
+        fb.className = 'text-xs font-bold text-amber-700';
+        fb.textContent = '3 / 5 Marks — Check order: Intro → Monuments → Scribes/Maths/Sky → Medicine → Conclusion.';
+        state.capsScore = Math.max(state.capsScore, (state.subChecks.src ? 5 : 0) + 3);
+      }
+      updateHeaderStats();
+    });
+
+    // =========================================================================
+    // 6. ANIMATION LOOP & SAFE INITIALIZATION
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!renderer || !scene || !camera) return;
+      const dt = Math.min(clock.getDelta(), 0.08);
+      const t = clock.getElapsedTime();
+
+      if (waterTex) {
+        waterTex.offset.y -= dt * 0.08;
+      }
+      if (sledgeGroup) {
+        sledgeGroup.position.x = -3.2 + Math.sin(t * 0.7) * 1.4;
+      }
+
+      controls.update();
+      updatePinsPosition();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      try {
+        init3DScene();
+        renderCase(0);
+        updateHeaderStats();
+        animate();
+        showToast(
+          '🏛️ Welcome to the Weeks 5–6 Hub!',
+          'Click 3D zone pins or open Station Challenges to explore Monuments, Hieroglyphics, Maths & Medicine.',
+          '𓂀'
+        );
+      } catch (err) {
+        console.error('3D initialization error:', err);
+        const fb = document.getElementById('fallback-box');
+        fb.classList.remove('hidden');
+        fb.classList.add('flex');
+      }
+    };
+  </script>
+</body>
+</html>
